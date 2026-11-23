@@ -55,7 +55,7 @@ import { WorkersListModal } from "../Project/CreateProjectScreen.parts";
 import { layout } from "../../../theme/spacing";
 import { getApiErrorMessage } from "../../../utils/apiError";
 import { clientDisplayName } from "../../../utils/clientName";
-import { getDateLocale } from "../../../utils/dateLocale";
+import { getDateLocale, formatYmd, formatYmdTime } from "../../../utils/dateLocale";
 import { pickUploadAssets } from "../../../utils/uploadPicker";
 import { addDays, daysBetween, normalizeId } from "../../../utils/schedule";
 import {
@@ -590,11 +590,7 @@ export default function BookingScreen() {
     );
 
   const dateText = (day) =>
-    day.toLocaleDateString(getDateLocale(), {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
+    formatYmd(day);
   const timeRow = (field, label, day, time) => (
     <View style={styles.timeRow}>
       <Text style={styles.timeLabel}>{label}</Text>
@@ -759,15 +755,7 @@ export default function BookingScreen() {
                         </Text>
                         {task.due ? (
                           <Text style={styles.taskMeta} numberOfLines={1}>
-                            {new Date(task.due).toLocaleString(
-                              getDateLocale(),
-                              {
-                                day: "numeric",
-                                month: "numeric",
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              },
-                            )}
+                            {new formatYmdTime(Date(task.due))}
                           </Text>
                         ) : null}
                       </View>

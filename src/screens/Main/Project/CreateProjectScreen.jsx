@@ -1,4 +1,4 @@
-import { getDateLocale } from "../../../utils/dateLocale";
+import { formatYmd } from "../../../utils/dateLocale";
 import {
   View,
   Text,
@@ -1279,7 +1279,7 @@ export default function CreateProjectScreen() {
                   </Text>
                   <Text style={styles.dateValue}>
                     {beginningDate
-                      ? beginningDate.toLocaleDateString(getDateLocale())
+                      ? formatYmd(beginningDate)
                       : t("createTask.selectDate")}
                   </Text>
                 </View>
@@ -1312,7 +1312,7 @@ export default function CreateProjectScreen() {
                   </Text>
                   <Text style={styles.dateValue}>
                     {endDate
-                      ? endDate.toLocaleDateString(getDateLocale())
+                      ? formatYmd(endDate)
                       : t("createTask.selectDate")}
                   </Text>
                 </View>

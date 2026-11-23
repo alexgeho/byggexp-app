@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { getDateLocale } from "../../../utils/dateLocale";
+import { getDateLocale, formatYmd } from "../../../utils/dateLocale";
 import {
   View,
   Text,
@@ -65,11 +65,7 @@ export const GroupRow = ({ children, isLast = false }) => {
 };
 
 const formatScheduleDate = (date) =>
-  date.toLocaleDateString(getDateLocale(), {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  formatYmd(date);
 
 const formatScheduleTime = (date) =>
   date.toLocaleTimeString(getDateLocale(), {

@@ -19,7 +19,7 @@ import Icon from "react-native-vector-icons/Feather";
 import { useTheme } from "../../../theme/ThemeContext";
 import { notesService } from "../../../services";
 import { ReminderSheet } from "../ReminderSheet/ReminderSheet";
-import { getDateLocale } from "../../../utils/dateLocale";
+import { formatYmd } from "../../../utils/dateLocale";
 // Reuse the shift-history preview styles for an identical look.
 import { createStyles } from "../ShiftHistoryPreview/ShiftHistoryPreview.styles";
 
@@ -61,11 +61,7 @@ const formatDate = (value) => {
   if (Number.isNaN(date.getTime())) {
     return "";
   }
-  return new Intl.DateTimeFormat(getDateLocale(), {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(date);
+  return formatYmd(date);
 };
 
 // Home-screen preview of the user's personal notes. Everything happens inline —

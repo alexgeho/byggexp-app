@@ -1,5 +1,5 @@
 import React, { useCallback, useContext, useMemo, useState } from "react";
-import { getDateLocale } from "../../utils/dateLocale";
+import { formatYmdTime } from "../../utils/dateLocale";
 import {
   ActivityIndicator,
   Alert,
@@ -55,13 +55,7 @@ const formatDate = (value) => {
     return "";
   }
 
-  return date.toLocaleString(getDateLocale(), {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return formatYmdTime(date);
 };
 
 const getWorkStatusLabel = (workPresence, t) => {

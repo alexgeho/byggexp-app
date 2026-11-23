@@ -16,7 +16,7 @@ import AuthContext from "../../../contexts/AuthContext";
 import { supplierInvoiceService, taskService } from "../../../services";
 import { paymentsDue } from "../../../utils/paymentDue";
 import { formatMoney } from "../../../utils/billingTotals";
-import { getDateLocale } from "../../../utils/dateLocale";
+import { formatYmd } from "../../../utils/dateLocale";
 // Reuse the shift-history preview styles for an identical look.
 import { createStyles } from "../ShiftHistoryPreview/ShiftHistoryPreview.styles";
 
@@ -28,10 +28,7 @@ const formatDay = (value) => {
   if (Number.isNaN(date.getTime())) {
     return "";
   }
-  return new Intl.DateTimeFormat(getDateLocale(), {
-    day: "numeric",
-    month: "short",
-  }).format(date);
+  return formatYmd(date);
 };
 
 // "Mitt arbete" — the app's version of the admin panel's Mitt-arbete surface,

@@ -1,5 +1,5 @@
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { getDateLocale } from "../../../utils/dateLocale";
+import { getDateLocale, formatYmd } from "../../../utils/dateLocale";
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -74,11 +74,7 @@ const formatDateParts = (value) => {
   }
 
   return {
-    date: date.toLocaleDateString(getDateLocale(), {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    }),
+    date: formatYmd(date),
     time: date.toLocaleTimeString(getDateLocale(), {
       hour: "2-digit",
       minute: "2-digit",

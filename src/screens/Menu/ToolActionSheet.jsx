@@ -1,5 +1,5 @@
 import React, { useContext, useMemo, useState } from "react";
-import { getDateLocale } from "../../utils/dateLocale";
+import { formatYmdTime } from "../../utils/dateLocale";
 import {
   ActivityIndicator,
   Modal,
@@ -151,7 +151,7 @@ export default function ToolActionSheet({ visible, tool, onClose, onUpdated }) {
                     </Text>
                     <Text style={styles.historyDate}>
                       {e.createdAt
-                        ? new Date(e.createdAt).toLocaleString(getDateLocale())
+                        ? new formatYmdTime(Date(e.createdAt))
                         : ""}
                       {e.note ? ` · ${e.note}` : ""}
                     </Text>

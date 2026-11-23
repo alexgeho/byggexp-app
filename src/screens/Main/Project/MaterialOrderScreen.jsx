@@ -43,7 +43,7 @@ import {
 } from "../../../components/common/ui";
 import { layout } from "../../../theme/spacing";
 import { getApiErrorMessage } from "../../../utils/apiError";
-import { getDateLocale } from "../../../utils/dateLocale";
+import { getDateLocale, formatYmd } from "../../../utils/dateLocale";
 import { formatMoney } from "../../../utils/billingTotals";
 import {
   addArticle,
@@ -295,11 +295,7 @@ function MaterialOrderForm({ order, projectId, projectAddress, fromPush }) {
     ? t("materialOrders.orderTitle", { number: order.orderNumber ?? "" })
     : t("materialOrders.newTitle");
 
-  const dateLabel = desiredDate.toLocaleDateString(getDateLocale(), {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  const dateLabel = formatYmd(desiredDate);
 
   return (
     <FormScreen style={styles.safe} edges={["top"]}>

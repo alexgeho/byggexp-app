@@ -3,7 +3,7 @@ import {
   useNavigation,
   useRoute,
 } from "@react-navigation/native";
-import { getDateLocale } from "../../utils/dateLocale";
+import { formatYmd } from "../../utils/dateLocale";
 import {
   getTaskDisplayStatus,
   taskAssigneeLabel,
@@ -253,7 +253,7 @@ export default function TasksScreen() {
 
   const formatTaskDate = (date) => {
     if (!date) return t("task.noDueDate");
-    return new Date(date).toLocaleDateString(getDateLocale());
+    return new formatYmd(Date(date));
   };
 
   if (authLoading || loading) {

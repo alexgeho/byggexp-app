@@ -16,7 +16,7 @@ import AuthContext from "../../../contexts/AuthContext";
 import { taskService } from "../../../services";
 import { ReminderSheet } from "../ReminderSheet/ReminderSheet";
 import { normalizeId } from "../../../utils/schedule";
-import { getDateLocale } from "../../../utils/dateLocale";
+import { formatYmd } from "../../../utils/dateLocale";
 // Reuse the shift-history preview styles for an identical look.
 import { createStyles } from "../ShiftHistoryPreview/ShiftHistoryPreview.styles";
 
@@ -36,11 +36,7 @@ const formatDue = (value) => {
   if (Number.isNaN(date.getTime())) {
     return "";
   }
-  return new Intl.DateTimeFormat(getDateLocale(), {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(date);
+  return formatYmd(date);
 };
 
 // Home-screen preview of open tasks, mirroring ShiftHistoryPreview.

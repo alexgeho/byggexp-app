@@ -17,7 +17,7 @@ import { useTheme } from "../../theme/ThemeContext";
 import { notesService } from "../../services";
 import { BackButton } from "../../components/common/BackButton/BackButton";
 import { BottomBar } from "../../components/common/BottomBar/BottomBar";
-import { getDateLocale } from "../../utils/dateLocale";
+import { formatYmd } from "../../utils/dateLocale";
 import { getEntityId } from "../../utils/entityId";
 import { createStyles } from "./NotesScreen.styles";
 
@@ -29,11 +29,7 @@ const formatDate = (value) => {
   if (Number.isNaN(date.getTime())) {
     return "";
   }
-  return new Intl.DateTimeFormat(getDateLocale(), {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(date);
+  return formatYmd(date);
 };
 
 export default function NotesScreen() {

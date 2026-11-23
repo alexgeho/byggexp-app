@@ -5,7 +5,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { getDateLocale } from "../../utils/dateLocale";
+import { formatYmd } from "../../utils/dateLocale";
 import {
   ActivityIndicator,
   Alert,
@@ -56,11 +56,7 @@ const formatDate = (value) => {
     return null;
   }
 
-  return new Intl.DateTimeFormat(getDateLocale(), {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(date);
+  return formatYmd(date);
 };
 
 const normalizeDocuments = ({

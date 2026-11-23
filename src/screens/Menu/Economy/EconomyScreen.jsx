@@ -21,7 +21,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { offerService, invoiceService, clientService } from "../../../services";
 import { EntityListScreen } from "../../../components/common/EntityListScreen/EntityListScreen";
-import { getDateLocale } from "../../../utils/dateLocale";
+import { getDateLocale, formatYmd } from "../../../utils/dateLocale";
 import { sortByNewest } from "../../../utils/sortByNewest";
 import { createStyles } from "./EconomyScreen.styles";
 import { downloadAndShareDocument } from "../../../utils/documentPreview";
@@ -59,11 +59,7 @@ const formatDate = (value) => {
   if (Number.isNaN(date.getTime())) {
     return typeof value === "string" ? value : "";
   }
-  return date.toLocaleDateString(getDateLocale(), {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  return formatYmd(date);
 };
 
 export default function EconomyScreen() {

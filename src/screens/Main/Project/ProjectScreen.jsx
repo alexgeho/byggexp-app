@@ -1,4 +1,4 @@
-import { getDateLocale } from "../../../utils/dateLocale";
+import { getDateLocale, formatYmd, formatYmdTime } from "../../../utils/dateLocale";
 import {
   useFocusEffect,
   useNavigation,
@@ -106,17 +106,8 @@ const formatDate = (value, withTime = false, t = null) => {
   if (Number.isNaN(date.getTime())) return noDate;
 
   return withTime
-    ? date.toLocaleString(getDateLocale(), {
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      })
-    : date.toLocaleDateString(getDateLocale(), {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      });
+    ? formatYmdTime(date)
+    : formatYmd(date);
 };
 
 // Draft = waiting for an admin to send it; sent = on its way.

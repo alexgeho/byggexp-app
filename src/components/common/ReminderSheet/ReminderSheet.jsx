@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import Icon from "react-native-vector-icons/Feather";
 
 import { useTheme } from "../../../theme/ThemeContext";
+import { formatYmdTime } from "../../../utils/dateLocale";
 
 // Repeat cadences, same set the admin panel's task-reminder popover offers.
 // 0 = a single ping at the chosen time; the rest re-nag every N minutes until
@@ -94,7 +95,7 @@ export function ReminderSheet({
                 onPress={() => setPicking("date")}
                 activeOpacity={0.85}
               >
-                <Text style={styles.androidValue}>{when.toLocaleString()}</Text>
+                <Text style={styles.androidValue}>{formatYmdTime(when)}</Text>
               </TouchableOpacity>
               {picking ? (
                 <DateTimePicker
