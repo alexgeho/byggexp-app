@@ -1117,7 +1117,12 @@
     "deleteAccountErrorTitle": "Det gick inte att ta bort kontot",
     "deleteAccountErrorMessage": "Något gick fel. Försök igen.",
     "deleteAccountSuccessTitle": "Kontot har raderats",
-    "deleteAccountSuccessMessage": "Ditt konto har raderats. Du loggas nu ut."
+    "deleteAccountSuccessMessage": "Ditt konto har raderats. Du loggas nu ut.",
+    "carRegNumber": "Registreringsnummer",
+    "carCo2": "CO₂ (g/km)",
+    "korjournal": "Körjournal",
+    "korjournalDownload": "Ladda ner PDF",
+    "korjournalFailed": "Kunde inte hämta körjournalen."
   },
   "employeeProfile": {
     "noPhone": "Inget telefonnummer",
@@ -1782,7 +1787,16 @@
     "amount": "Belopp",
     "supplier": "Leverantör",
     "saveExpense": "Spara utlägg",
-    "expenseFailed": "Kunde inte spara utlägget."
+    "expenseFailed": "Kunde inte spara utlägget.",
+    "tripFrom": "Från",
+    "tripTo": "Till",
+    "tripPurpose": "Ärende",
+    "tripKm": "Km",
+    "addTrip": "Lägg till resa",
+    "removeTrip": "Ta bort resa",
+    "odometer": "Mätarställning",
+    "odometerStart": "Mätare start",
+    "odometerEnd": "Mätare slut"
   },
   "geofence": {
     "serviceTitle": "Arbetspasset följer platsen",

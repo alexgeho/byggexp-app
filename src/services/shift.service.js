@@ -160,6 +160,54 @@ export const shiftService = {
     return downloadResult;
   },
 
+  // Körjournal — the worker's own car trips for a period, as a PDF (or Excel)
+  // downloaded and handed to the share sheet, the same way as exportReport.
+  downloadKorjournal: async ({ from, to, format = "pdf" } = {}) => {
+    const token = await getToken();
+    if (!token) {
+      throw new Error("Authentication token is missing.");
+    }
+
+    const baseDirectory =
+      FileSystem.cacheDirectory || FileSystem.documentDirectory;
+    if (!baseDirectory) {
+      throw new Error("Local file storage is unavailable on this device.");
+    }
+
+    const extension = format === "xlsx" ? "xlsx" : "pdf";
+    const fileName = `korjournal-${sanitizeFilePart(from)}_${sanitizeFilePart(to)}.${extension}`;
+    const queryString = buildQueryString({ from, to });
+    const downloadResult = await FileSystem.downloadAsync(
+      `${API_BASE_URL}/shifts/korjournal/${extension}?${queryString}`,
+      `${baseDirectory}${fileName}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+
+    if (downloadResult.status < 200 || downloadResult.status >= 300) {
+      throw new Error("Failed to download the körjournal.");
+    }
+
+    if (await Sharing.isAvailableAsync()) {
+      await Sharing.shareAsync(downloadResult.uri, {
+        mimeType:
+          extension === "xlsx"
+            ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            : "application/pdf",
+        dialogTitle: "Körjournal",
+        UTI:
+          extension === "xlsx"
+            ? "org.openxmlformats.spreadsheetml.sheet"
+            : "com.adobe.pdf",
+      });
+    }
+
+    return downloadResult;
+  },
+
   // ÄTA options for the shift's project — number and title only.
   getAtaOptions: async (shiftId) => {
     const { data } = await api.get(`/shifts/${shiftId}/ata-options`);

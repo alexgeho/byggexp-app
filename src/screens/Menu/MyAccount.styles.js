@@ -98,6 +98,15 @@ export const createStyles = (c) =>
     readOnlyInput: {
       color: c.textMuted,
     },
+    // Körjournal row: the action reads blue (an action, design system §7).
+    korjournalAction: {
+      color: "#0785F4",
+    },
+    korjournalSpinner: {
+      marginTop: 6,
+      alignSelf: "flex-start",
+      height: 27,
+    },
     rowContainer: {
       width: "100%",
       flexDirection: "row",

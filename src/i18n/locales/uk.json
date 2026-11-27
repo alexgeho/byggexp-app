@@ -1121,7 +1121,12 @@
     "deleteAccountErrorTitle": "Не вдалося видалити обліковий запис",
     "deleteAccountErrorMessage": "Щось пішло не так. Спробуйте ще раз.",
     "deleteAccountSuccessTitle": "Обліковий запис видалено",
-    "deleteAccountSuccessMessage": "Ваш обліковий запис видалено. Зараз ви вийдете з системи."
+    "deleteAccountSuccessMessage": "Ваш обліковий запис видалено. Зараз ви вийдете з системи.",
+    "carRegNumber": "Номерний знак",
+    "carCo2": "CO₂ (г/км)",
+    "korjournal": "Журнал поїздок",
+    "korjournalDownload": "Завантажити PDF",
+    "korjournalFailed": "Не вдалося завантажити журнал поїздок."
   },
   "employeeProfile": {
     "noPhone": "Немає телефону",
@@ -1786,7 +1791,16 @@
     "amount": "Сума",
     "supplier": "Постачальник",
     "saveExpense": "Зберегти витрату",
-    "expenseFailed": "Не вдалося зберегти витрату."
+    "expenseFailed": "Не вдалося зберегти витрату.",
+    "tripFrom": "Звідки",
+    "tripTo": "Куди",
+    "tripPurpose": "Мета",
+    "tripKm": "Км",
+    "addTrip": "Додати поїздку",
+    "removeTrip": "Видалити поїздку",
+    "odometer": "Одометр",
+    "odometerStart": "Одометр початок",
+    "odometerEnd": "Одометр кінець"
   },
   "geofence": {
     "serviceTitle": "Зміна стежить за місцем",

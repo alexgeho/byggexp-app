@@ -1120,7 +1120,12 @@
     "deleteAccountErrorTitle": "Nije moguće obrisati nalog",
     "deleteAccountErrorMessage": "Nešto je pošlo po zlu. Pokušajte ponovo.",
     "deleteAccountSuccessTitle": "Nalog obrisan",
-    "deleteAccountSuccessMessage": "Vaš nalog je obrisan. Sada ćete biti odjavljeni."
+    "deleteAccountSuccessMessage": "Vaš nalog je obrisan. Sada ćete biti odjavljeni.",
+    "carRegNumber": "Registarski broj",
+    "carCo2": "CO₂ (g/km)",
+    "korjournal": "Putni nalog",
+    "korjournalDownload": "Preuzmi PDF",
+    "korjournalFailed": "Preuzimanje putnog naloga nije uspjelo."
   },
   "employeeProfile": {
     "noPhone": "Nema broja telefona",
@@ -1785,7 +1790,16 @@
     "amount": "Iznos",
     "supplier": "Dobavljač",
     "saveExpense": "Sačuvaj trošak",
-    "expenseFailed": "Nije moguće sačuvati trošak."
+    "expenseFailed": "Nije moguće sačuvati trošak.",
+    "tripFrom": "Od",
+    "tripTo": "Do",
+    "tripPurpose": "Svrha",
+    "tripKm": "Km",
+    "addTrip": "Dodaj vožnju",
+    "removeTrip": "Ukloni vožnju",
+    "odometer": "Kilometraža",
+    "odometerStart": "Kilometraža početak",
+    "odometerEnd": "Kilometraža kraj"
   },
   "geofence": {
     "serviceTitle": "Smjena prati lokaciju",

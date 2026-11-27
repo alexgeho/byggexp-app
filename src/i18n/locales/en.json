@@ -1117,7 +1117,12 @@
     "deleteAccountErrorTitle": "Unable to delete account",
     "deleteAccountErrorMessage": "Something went wrong. Please try again.",
     "deleteAccountSuccessTitle": "Account deleted",
-    "deleteAccountSuccessMessage": "Your account has been deleted. You will now be signed out."
+    "deleteAccountSuccessMessage": "Your account has been deleted. You will now be signed out.",
+    "carRegNumber": "Registration number",
+    "carCo2": "CO₂ (g/km)",
+    "korjournal": "Mileage log",
+    "korjournalDownload": "Download PDF",
+    "korjournalFailed": "Could not download the mileage log."
   },
   "employeeProfile": {
     "noPhone": "No phone",
@@ -1782,7 +1787,16 @@
     "amount": "Amount",
     "supplier": "Supplier",
     "saveExpense": "Save expense",
-    "expenseFailed": "Could not save the expense."
+    "expenseFailed": "Could not save the expense.",
+    "tripFrom": "From",
+    "tripTo": "To",
+    "tripPurpose": "Purpose",
+    "tripKm": "Km",
+    "addTrip": "Add trip",
+    "removeTrip": "Remove trip",
+    "odometer": "Odometer",
+    "odometerStart": "Odometer start",
+    "odometerEnd": "Odometer end"
   },
   "geofence": {
     "serviceTitle": "Shift is following your location",

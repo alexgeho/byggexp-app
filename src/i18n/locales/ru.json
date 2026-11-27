@@ -1121,7 +1121,12 @@
     "deleteAccountErrorTitle": "Не удалось удалить учётную запись",
     "deleteAccountErrorMessage": "Что-то пошло не так. Попробуйте снова.",
     "deleteAccountSuccessTitle": "Учётная запись удалена",
-    "deleteAccountSuccessMessage": "Ваша учётная запись удалена. Сейчас вы будете выведены из системы."
+    "deleteAccountSuccessMessage": "Ваша учётная запись удалена. Сейчас вы будете выведены из системы.",
+    "carRegNumber": "Госномер",
+    "carCo2": "CO₂ (г/км)",
+    "korjournal": "Путевой журнал",
+    "korjournalDownload": "Скачать PDF",
+    "korjournalFailed": "Не удалось скачать путевой журнал."
   },
   "employeeProfile": {
     "noPhone": "Нет номера телефона",
@@ -1786,7 +1791,16 @@
     "amount": "Сумма",
     "supplier": "Поставщик",
     "saveExpense": "Сохранить расход",
-    "expenseFailed": "Не удалось сохранить расход."
+    "expenseFailed": "Не удалось сохранить расход.",
+    "tripFrom": "Откуда",
+    "tripTo": "Куда",
+    "tripPurpose": "Цель",
+    "tripKm": "Км",
+    "addTrip": "Добавить поездку",
+    "removeTrip": "Удалить поездку",
+    "odometer": "Одометр",
+    "odometerStart": "Одометр начало",
+    "odometerEnd": "Одометр конец"
   },
   "geofence": {
     "serviceTitle": "Смена следит за местом",

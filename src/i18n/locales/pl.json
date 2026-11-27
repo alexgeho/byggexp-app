@@ -1121,7 +1121,12 @@
     "deleteAccountErrorTitle": "Nie można usunąć konta",
     "deleteAccountErrorMessage": "Coś poszło nie tak. Spróbuj ponownie.",
     "deleteAccountSuccessTitle": "Konto usunięte",
-    "deleteAccountSuccessMessage": "Twoje konto zostało usunięte. Zostaniesz teraz wylogowany."
+    "deleteAccountSuccessMessage": "Twoje konto zostało usunięte. Zostaniesz teraz wylogowany.",
+    "carRegNumber": "Numer rejestracyjny",
+    "carCo2": "CO₂ (g/km)",
+    "korjournal": "Ewidencja przebiegu",
+    "korjournalDownload": "Pobierz PDF",
+    "korjournalFailed": "Nie udało się pobrać ewidencji przebiegu."
   },
   "employeeProfile": {
     "noPhone": "Brak numeru telefonu",
@@ -1786,7 +1791,16 @@
     "amount": "Kwota",
     "supplier": "Dostawca",
     "saveExpense": "Zapisz wydatek",
-    "expenseFailed": "Nie udało się zapisać wydatku."
+    "expenseFailed": "Nie udało się zapisać wydatku.",
+    "tripFrom": "Skąd",
+    "tripTo": "Dokąd",
+    "tripPurpose": "Cel",
+    "tripKm": "Km",
+    "addTrip": "Dodaj przejazd",
+    "removeTrip": "Usuń przejazd",
+    "odometer": "Licznik",
+    "odometerStart": "Licznik start",
+    "odometerEnd": "Licznik koniec"
   },
   "geofence": {
     "serviceTitle": "Zmiana śledzi lokalizację",

@@ -1121,7 +1121,12 @@
     "deleteAccountErrorTitle": "Nepavyko ištrinti paskyros",
     "deleteAccountErrorMessage": "Kažkas nepavyko. Bandykite dar kartą.",
     "deleteAccountSuccessTitle": "Paskyra ištrinta",
-    "deleteAccountSuccessMessage": "Jūsų paskyra buvo ištrinta. Dabar būsite atjungti."
+    "deleteAccountSuccessMessage": "Jūsų paskyra buvo ištrinta. Dabar būsite atjungti.",
+    "carRegNumber": "Valstybinis numeris",
+    "carCo2": "CO₂ (g/km)",
+    "korjournal": "Kelionių žurnalas",
+    "korjournalDownload": "Atsisiųsti PDF",
+    "korjournalFailed": "Nepavyko atsisiųsti kelionių žurnalo."
   },
   "employeeProfile": {
     "noPhone": "Nėra telefono",
@@ -1786,7 +1791,16 @@
     "amount": "Suma",
     "supplier": "Tiekėjas",
     "saveExpense": "Išsaugoti išlaidas",
-    "expenseFailed": "Nepavyko išsaugoti išlaidų."
+    "expenseFailed": "Nepavyko išsaugoti išlaidų.",
+    "tripFrom": "Iš",
+    "tripTo": "Į",
+    "tripPurpose": "Tikslas",
+    "tripKm": "Km",
+    "addTrip": "Pridėti kelionę",
+    "removeTrip": "Pašalinti kelionę",
+    "odometer": "Odometras",
+    "odometerStart": "Odometras pradžioje",
+    "odometerEnd": "Odometras pabaigoje"
   },
   "geofence": {
     "serviceTitle": "Pamaina seka vietą",

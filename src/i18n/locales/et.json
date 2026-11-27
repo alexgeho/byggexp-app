@@ -1117,7 +1117,12 @@
     "deleteAccountErrorTitle": "Kontot ei õnnestunud kustutada",
     "deleteAccountErrorMessage": "Midagi läks valesti. Proovi uuesti.",
     "deleteAccountSuccessTitle": "Konto kustutatud",
-    "deleteAccountSuccessMessage": "Sinu konto on kustutatud. Nüüd logitakse sind välja."
+    "deleteAccountSuccessMessage": "Sinu konto on kustutatud. Nüüd logitakse sind välja.",
+    "carRegNumber": "Registreerimisnumber",
+    "carCo2": "CO₂ (g/km)",
+    "korjournal": "Sõidupäevik",
+    "korjournalDownload": "Laadi alla PDF",
+    "korjournalFailed": "Sõidupäeviku allalaadimine ebaõnnestus."
   },
   "employeeProfile": {
     "noPhone": "Telefoninumber puudub",
@@ -1782,7 +1787,16 @@
     "amount": "Summa",
     "supplier": "Tarnija",
     "saveExpense": "Salvesta kulu",
-    "expenseFailed": "Kulu salvestamine ebaõnnestus."
+    "expenseFailed": "Kulu salvestamine ebaõnnestus.",
+    "tripFrom": "Kust",
+    "tripTo": "Kuhu",
+    "tripPurpose": "Eesmärk",
+    "tripKm": "Km",
+    "addTrip": "Lisa sõit",
+    "removeTrip": "Eemalda sõit",
+    "odometer": "Odomeeter",
+    "odometerStart": "Odomeeter algus",
+    "odometerEnd": "Odomeeter lõpp"
   },
   "geofence": {
     "serviceTitle": "Vahetus jälgib asukohta",

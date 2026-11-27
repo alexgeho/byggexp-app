@@ -20,10 +20,24 @@ import {
 } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
+import Icon from "react-native-vector-icons/Feather";
 
 import { useTheme } from "../../../theme/ThemeContext";
 import { useFeedback } from "../../../contexts/FeedbackContext";
-import { expenseService, shiftService } from "../../../services";
+import {
+  expenseService,
+  projectService,
+  shiftService,
+} from "../../../services";
+import useHiddenReportFields from "../../../hooks/useHiddenReportFields";
+import {
+  MAX_TRIPS,
+  newTrip,
+  sumTripsKm,
+  tripsForSave,
+  tripsToForm,
+  withOdometerKm,
+} from "../../../utils/trips";
 import { pickUploadAssets } from "../../../utils/uploadPicker";
 import { FilterSelector } from "../../../components/common/FilterSelector/FilterSelector";
 import { BackButton } from "../../../components/common/BackButton/BackButton";
@@ -85,6 +99,18 @@ export default function DayReportScreen() {
   const [travelKm, setTravelKm] = useState(
     shift.travelKm ? String(shift.travelKm) : "",
   );
+  // Körjournal — the day's trips. With at least one trip the km field is
+  // their sum (read-only); with none it stays a plain manual input.
+  const [trips, setTrips] = useState(() => tripsToForm(shift.trips));
+  // Odometer inputs per trip stay folded away unless already filled in.
+  const [odometerOpen, setOdometerOpen] = useState(() =>
+    tripsToForm(shift.trips).map(
+      (trip) => trip.odometerStart !== "" || trip.odometerEnd !== "",
+    ),
+  );
+  const [projectAddress, setProjectAddress] = useState("");
+  const hiddenReportFields = useHiddenReportFields();
+  const showMileage = !hiddenReportFields.includes("mileage");
   const [travelHours, setTravelHours] = useState(
     shift.travelMinutes ? String(shift.travelMinutes / 60) : "",
   );
@@ -148,6 +174,58 @@ export default function DayReportScreen() {
 
   const projectId = shift.projectId;
   const shiftDate = shift.shiftDate;
+
+  // The project's address prefills «Till» on a new trip.
+  useEffect(() => {
+    if (!projectId || !showMileage) return undefined;
+    let active = true;
+    Promise.resolve(projectService.getById(projectId))
+      .then((project) => {
+        if (active) setProjectAddress(String(project?.location || ""));
+      })
+      .catch(() => {
+        /* the prefill is a convenience — the field can simply be typed */
+      });
+    return () => {
+      active = false;
+    };
+  }, [projectId, showMileage]);
+
+  const tripsKm = sumTripsKm(trips);
+
+  const addTrip = () => {
+    if (trips.length >= MAX_TRIPS) return;
+    setTrips((previous) => [
+      ...previous,
+      newTrip({
+        address: projectAddress,
+        projectName: shift.projectNameSnapshot || "",
+      }),
+    ]);
+    setOdometerOpen((previous) => [...previous, false]);
+  };
+
+  const removeTrip = (index) => {
+    setTrips((previous) => previous.filter((_, at) => at !== index));
+    setOdometerOpen((previous) => previous.filter((_, at) => at !== index));
+  };
+
+  const changeTrip = (index, field, value) => {
+    setTrips((previous) =>
+      previous.map((trip, at) => {
+        if (at !== index) return trip;
+        const next = { ...trip, [field]: value };
+        return field === "odometerStart" || field === "odometerEnd"
+          ? withOdometerKm(next)
+          : next;
+      }),
+    );
+  };
+
+  const openOdometer = (index) =>
+    setOdometerOpen((previous) =>
+      previous.map((open, at) => (at === index ? true : open)),
+    );
 
   // Today's out-of-pocket total for this site, so the number is visible the
   // moment the day is reported rather than at the end of the month.
@@ -256,6 +334,15 @@ export default function DayReportScreen() {
       lastReport.travelMinutes ? String(lastReport.travelMinutes / 60) : "",
     );
     setPerDiem(lastReport.perDiem || "none");
+    // Yesterday's trips again — without the odometer, which is never the
+    // same two days running.
+    const lastTrips = tripsToForm(lastReport.trips).map((trip) => ({
+      ...trip,
+      odometerStart: "",
+      odometerEnd: "",
+    }));
+    setTrips(lastTrips);
+    setOdometerOpen(lastTrips.map(() => false));
   }, [lastReport]);
 
   const save = async () => {
@@ -263,10 +350,15 @@ export default function DayReportScreen() {
     submittingRef.current = true;
     setSaving(true);
     try {
+      const savedTrips = tripsForSave(trips);
       await shiftService.saveDayReport(shiftId, {
         hourType,
         ataId: ataId || null,
-        travelKm: toNumber(travelKm),
+        // Always the sum too, so a backend without `trips` keeps the km right.
+        travelKm: savedTrips.length
+          ? sumTripsKm(savedTrips)
+          : toNumber(travelKm),
+        trips: savedTrips,
         travelMinutes: Math.round(toNumber(travelHours) * 60),
         perDiem,
         dayNote: dayNote.trim(),
@@ -384,19 +476,151 @@ export default function DayReportScreen() {
               {t("dayReport.travelLabel")}
             </Text>
             <View style={styles.card}>
-              <View style={styles.fieldRow}>
-                <Text style={styles.fieldLabel}>{t("dayReport.km")}</Text>
-                <TextInput
-                  style={styles.fieldInput}
-                  value={travelKm}
-                  onChangeText={setTravelKm}
-                  placeholder="0"
-                  placeholderTextColor={theme.content.placeholder}
-                  keyboardType="decimal-pad"
-                />
-              </View>
+              {showMileage ? (
+                <>
+                  <View style={styles.fieldRow}>
+                    <Text style={styles.fieldLabel}>{t("dayReport.km")}</Text>
+                    {trips.length ? (
+                      <Text testID="day-report-km-sum" style={styles.kmSum}>
+                        {String(tripsKm)}
+                      </Text>
+                    ) : (
+                      <TextInput
+                        style={styles.fieldInput}
+                        value={travelKm}
+                        onChangeText={setTravelKm}
+                        placeholder="0"
+                        placeholderTextColor={theme.content.placeholder}
+                        keyboardType="decimal-pad"
+                      />
+                    )}
+                  </View>
 
-              <View style={styles.rowSep} />
+                  {/* Körjournal — one block per trip, every input one line. */}
+                  {trips.map((trip, index) => (
+                    <View key={trip.key}>
+                      <View style={styles.rowSep} />
+                      <View style={styles.trip}>
+                        <View style={styles.tripRow}>
+                          <TextInput
+                            style={styles.tripInput}
+                            value={trip.from}
+                            onChangeText={(value) =>
+                              changeTrip(index, "from", value)
+                            }
+                            placeholder={t("dayReport.tripFrom")}
+                            placeholderTextColor={theme.content.placeholder}
+                            accessibilityLabel={t("dayReport.tripFrom")}
+                          />
+                          <TextInput
+                            style={styles.tripInput}
+                            value={trip.to}
+                            onChangeText={(value) =>
+                              changeTrip(index, "to", value)
+                            }
+                            placeholder={t("dayReport.tripTo")}
+                            placeholderTextColor={theme.content.placeholder}
+                            accessibilityLabel={t("dayReport.tripTo")}
+                          />
+                        </View>
+                        <View style={styles.tripRow}>
+                          <TextInput
+                            style={styles.tripInput}
+                            value={trip.purpose}
+                            onChangeText={(value) =>
+                              changeTrip(index, "purpose", value)
+                            }
+                            placeholder={t("dayReport.tripPurpose")}
+                            placeholderTextColor={theme.content.placeholder}
+                            accessibilityLabel={t("dayReport.tripPurpose")}
+                          />
+                          <TextInput
+                            style={[styles.tripInput, styles.tripKm]}
+                            value={trip.km}
+                            onChangeText={(value) =>
+                              changeTrip(index, "km", value)
+                            }
+                            placeholder={t("dayReport.tripKm")}
+                            placeholderTextColor={theme.content.placeholder}
+                            accessibilityLabel={t("dayReport.tripKm")}
+                            keyboardType="decimal-pad"
+                            selectTextOnFocus
+                          />
+                          <TouchableOpacity
+                            style={styles.tripRemove}
+                            onPress={() => removeTrip(index)}
+                            activeOpacity={0.7}
+                            accessibilityRole="button"
+                            accessibilityLabel={t("dayReport.removeTrip")}
+                          >
+                            <Icon
+                              name="trash-2"
+                              size={18}
+                              color={theme.content.textMuted}
+                            />
+                          </TouchableOpacity>
+                        </View>
+                        {odometerOpen[index] ? (
+                          <View style={styles.tripRow}>
+                            <TextInput
+                              style={styles.tripInput}
+                              value={trip.odometerStart}
+                              onChangeText={(value) =>
+                                changeTrip(index, "odometerStart", value)
+                              }
+                              placeholder={t("dayReport.odometerStart")}
+                              placeholderTextColor={theme.content.placeholder}
+                              accessibilityLabel={t("dayReport.odometerStart")}
+                              keyboardType="decimal-pad"
+                              selectTextOnFocus
+                            />
+                            <TextInput
+                              style={styles.tripInput}
+                              value={trip.odometerEnd}
+                              onChangeText={(value) =>
+                                changeTrip(index, "odometerEnd", value)
+                              }
+                              placeholder={t("dayReport.odometerEnd")}
+                              placeholderTextColor={theme.content.placeholder}
+                              accessibilityLabel={t("dayReport.odometerEnd")}
+                              keyboardType="decimal-pad"
+                              selectTextOnFocus
+                            />
+                          </View>
+                        ) : (
+                          <TouchableOpacity
+                            style={styles.odometerToggle}
+                            onPress={() => openOdometer(index)}
+                            activeOpacity={0.7}
+                          >
+                            <Text style={styles.odometerToggleText}>
+                              {`＋ ${t("dayReport.odometer")}`}
+                            </Text>
+                          </TouchableOpacity>
+                        )}
+                      </View>
+                    </View>
+                  ))}
+
+                  {trips.length < MAX_TRIPS ? (
+                    <>
+                      <View style={styles.rowSep} />
+                      <TouchableOpacity
+                        testID="day-report-add-trip"
+                        style={styles.fieldRow}
+                        onPress={addTrip}
+                        activeOpacity={0.7}
+                      >
+                        <Text style={styles.addTripText}>
+                          {`＋ ${t("dayReport.addTrip")}`}
+                        </Text>
+                      </TouchableOpacity>
+                    </>
+                  ) : null}
+
+                  <View style={styles.rowSep} />
+                </>
+              ) : null}
 
               <View style={styles.fieldRow}>
                 <Text style={styles.fieldLabel}>
@@ -633,6 +857,29 @@ const createStyles = (c) =>
       paddingVertical: 0,
     },
     perDiemRow: { paddingTop: 12 },
+    kmSum: { color: c.textMuted, fontSize: 16 },
+    trip: { paddingHorizontal: 16, paddingVertical: 12, gap: 8 },
+    tripRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+    tripInput: {
+      flex: 1,
+      height: size.control,
+      borderRadius: radius.control,
+      backgroundColor: c.inputSurface,
+      paddingHorizontal: 16,
+      paddingVertical: 0,
+      color: c.textPrimary,
+      fontSize: 16,
+    },
+    tripKm: { flex: 0, width: 88, textAlign: "right" },
+    tripRemove: {
+      width: size.control,
+      height: size.control,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    odometerToggle: { minHeight: 32, justifyContent: "center" },
+    odometerToggleText: { color: "#0785F4", fontSize: 15 },
+    addTripText: { color: "#0785F4", fontSize: 16, fontWeight: "600" },
     rowSep: {
       height: StyleSheet.hairlineWidth,
       backgroundColor: c.divider,

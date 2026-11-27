@@ -29,13 +29,24 @@ import {
   isPdfDocument,
 } from "../../utils/documentPreview";
 import { pickUploadAssets } from "../../utils/uploadPicker";
-import { userService } from "../../services";
+import { shiftService, userService } from "../../services";
+import { PeriodSheet } from "../../components/common/PeriodSheet/PeriodSheet";
 import { resolveUploadUrl } from "../../utils/shifts";
 import { setOnboardingProfileSaved } from "../../utils/onboardingStorage";
 
 const parseOptionalNumber = (value) => {
   const normalized = String(value || "").replace(/\D/g, "");
   return normalized ? parseInt(normalized, 10) : undefined;
+};
+
+// Blank = not set (null); "118,5" and "118.5" both read as 118.5.
+const parseCo2 = (value) => {
+  const normalized = String(value ?? "")
+    .replace(",", ".")
+    .replace(/[^\d.]/g, "");
+  if (!normalized) return null;
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) ? parsed : null;
 };
 
 const getDocumentName = (value, index) => {
@@ -108,7 +119,17 @@ export const MyAccount = () => {
     email: "",
     phoneAreaCode: "",
     phoneNumber: "",
+    carRegNumber: "",
+    carCo2GPerKm: "",
   });
+  // Körjournal: the period is picked in the shared PeriodSheet (opens on the
+  // current month), then the PDF goes to the share sheet.
+  const [korjournalOpen, setKorjournalOpen] = useState(false);
+  const [korjournalPeriod, setKorjournalPeriod] = useState({
+    from: "",
+    to: "",
+  });
+  const [downloadingKorjournal, setDownloadingKorjournal] = useState(false);
 
   const profileId = userId || user?._id || user?.id || null;
   const activeRole = profile?.role || user?.role;
@@ -162,6 +183,11 @@ export const MyAccount = () => {
         ? String(userData.phoneAreaCode)
         : "+46",
       phoneNumber: userData?.phoneNumber ? String(userData.phoneNumber) : "",
+      carRegNumber: userData?.carRegNumber || "",
+      carCo2GPerKm:
+        userData?.carCo2GPerKm === null || userData?.carCo2GPerKm === undefined
+          ? ""
+          : String(userData.carCo2GPerKm),
     });
   }, []);
 
@@ -281,6 +307,8 @@ export const MyAccount = () => {
       const payload = {
         name: trimmedName,
         profession: form.profession.trim(),
+        carRegNumber: form.carRegNumber.trim().toUpperCase(),
+        carCo2GPerKm: parseCo2(form.carCo2GPerKm),
       };
       const phoneAreaCode = parseOptionalNumber(form.phoneAreaCode);
       const phoneNumber = parseOptionalNumber(form.phoneNumber);
@@ -316,6 +344,21 @@ export const MyAccount = () => {
       );
     } finally {
       setSaving(false);
+    }
+  };
+
+  const downloadKorjournal = async () => {
+    const { from, to } = korjournalPeriod;
+    if (!from || !to || downloadingKorjournal) return;
+    setKorjournalOpen(false);
+    try {
+      setDownloadingKorjournal(true);
+      await shiftService.downloadKorjournal({ from, to, format: "pdf" });
+    } catch (error) {
+      console.error("Failed to download körjournal:", error);
+      Alert.alert(t("common.error"), t("myAccount.korjournalFailed"));
+    } finally {
+      setDownloadingKorjournal(false);
     }
   };
 
@@ -604,6 +647,60 @@ export const MyAccount = () => {
           </View>
         </View>
 
+        <View style={styles.inputContainer}>
+          <View style={styles.inputLabelRow}>
+            <Text style={styles.inputLabel}>{t("myAccount.carRegNumber")}</Text>
+          </View>
+          <TextInput
+            style={styles.textInput}
+            placeholder={t("myAccount.typePlaceholder")}
+            placeholderTextColor={placeholderColor}
+            value={form.carRegNumber}
+            onChangeText={(value) => handleChange("carRegNumber", value)}
+            autoCapitalize="characters"
+            autoCorrect={false}
+          />
+        </View>
+
+        <View style={styles.inputContainer}>
+          <View style={styles.inputLabelRow}>
+            <Text style={styles.inputLabel}>{t("myAccount.carCo2")}</Text>
+          </View>
+          <TextInput
+            style={styles.textInput}
+            placeholder={t("myAccount.typePlaceholder")}
+            placeholderTextColor={placeholderColor}
+            value={form.carCo2GPerKm}
+            onChangeText={(value) => handleChange("carCo2GPerKm", value)}
+            keyboardType="decimal-pad"
+            selectTextOnFocus
+          />
+        </View>
+
+        <TouchableOpacity
+          testID="my-account-korjournal"
+          style={styles.inputContainer}
+          onPress={() => setKorjournalOpen(true)}
+          disabled={downloadingKorjournal}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+        >
+          <View style={styles.inputLabelRow}>
+            <Text style={styles.inputLabel}>{t("myAccount.korjournal")}</Text>
+          </View>
+          {downloadingKorjournal ? (
+            <ActivityIndicator
+              style={styles.korjournalSpinner}
+              size="small"
+              color="#0785F4"
+            />
+          ) : (
+            <Text style={[styles.textInput, styles.korjournalAction]}>
+              {t("myAccount.korjournalDownload")}
+            </Text>
+          )}
+        </TouchableOpacity>
+
         <View style={styles.documentsContainer}>
           <Text style={styles.documentsLabel}>
             {t("myAccount.additionalDocs")}
@@ -699,6 +796,15 @@ export const MyAccount = () => {
           }`}
         </Text>
       </ScrollView>
+
+      <PeriodSheet
+        visible={korjournalOpen}
+        from={korjournalPeriod.from}
+        to={korjournalPeriod.to}
+        onChange={setKorjournalPeriod}
+        onApply={downloadKorjournal}
+        onClose={() => setKorjournalOpen(false)}
+      />
 
       <BottomBar
         onLeftPress={() => navigation.navigate("Main")}

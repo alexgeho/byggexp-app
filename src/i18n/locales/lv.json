@@ -1118,7 +1118,12 @@
     "deleteAccountErrorTitle": "Nevar dzēst kontu",
     "deleteAccountErrorMessage": "Radās kļūda. Lūdzu, mēģiniet vēlreiz.",
     "deleteAccountSuccessTitle": "Konts dzēsts",
-    "deleteAccountSuccessMessage": "Jūsu konts ir dzēsts. Tagad jūs tiksiet izrakstīts."
+    "deleteAccountSuccessMessage": "Jūsu konts ir dzēsts. Tagad jūs tiksiet izrakstīts.",
+    "carRegNumber": "Reģistrācijas numurs",
+    "carCo2": "CO₂ (g/km)",
+    "korjournal": "Braucienu žurnāls",
+    "korjournalDownload": "Lejupielādēt PDF",
+    "korjournalFailed": "Neizdevās lejupielādēt braucienu žurnālu."
   },
   "employeeProfile": {
     "noPhone": "Nav tālruņa",
@@ -1783,7 +1788,16 @@
     "amount": "Summa",
     "supplier": "Piegādātājs",
     "saveExpense": "Saglabāt izdevumu",
-    "expenseFailed": "Neizdevās saglabāt izdevumu."
+    "expenseFailed": "Neizdevās saglabāt izdevumu.",
+    "tripFrom": "No",
+    "tripTo": "Uz",
+    "tripPurpose": "Mērķis",
+    "tripKm": "Km",
+    "addTrip": "Pievienot braucienu",
+    "removeTrip": "Dzēst braucienu",
+    "odometer": "Odometrs",
+    "odometerStart": "Odometrs sākumā",
+    "odometerEnd": "Odometrs beigās"
   },
   "geofence": {
     "serviceTitle": "Maiņa seko atrašanās vietai",

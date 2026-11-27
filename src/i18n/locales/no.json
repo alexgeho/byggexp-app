@@ -1117,7 +1117,12 @@
     "deleteAccountErrorTitle": "Kunne ikke slette kontoen",
     "deleteAccountErrorMessage": "Noe gikk galt. Prøv igjen.",
     "deleteAccountSuccessTitle": "Kontoen er slettet",
-    "deleteAccountSuccessMessage": "Kontoen din er slettet. Du blir nå logget ut."
+    "deleteAccountSuccessMessage": "Kontoen din er slettet. Du blir nå logget ut.",
+    "carRegNumber": "Registreringsnummer",
+    "carCo2": "CO₂ (g/km)",
+    "korjournal": "Kjørebok",
+    "korjournalDownload": "Last ned PDF",
+    "korjournalFailed": "Kunne ikke hente kjøreboken."
   },
   "employeeProfile": {
     "noPhone": "Ingen telefon",
@@ -1782,7 +1787,16 @@
     "amount": "Beløp",
     "supplier": "Leverandør",
     "saveExpense": "Lagre utlegg",
-    "expenseFailed": "Kunne ikke lagre utlegget."
+    "expenseFailed": "Kunne ikke lagre utlegget.",
+    "tripFrom": "Fra",
+    "tripTo": "Til",
+    "tripPurpose": "Ærend",
+    "tripKm": "Km",
+    "addTrip": "Legg til tur",
+    "removeTrip": "Fjern tur",
+    "odometer": "Kilometerstand",
+    "odometerStart": "Km-stand start",
+    "odometerEnd": "Km-stand slutt"
   },
   "geofence": {
     "serviceTitle": "Arbeidsøkten følger posisjonen",

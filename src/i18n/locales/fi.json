@@ -1117,7 +1117,12 @@
     "deleteAccountErrorTitle": "Tiliä ei voitu poistaa",
     "deleteAccountErrorMessage": "Jokin meni vikaan. Yritä uudelleen.",
     "deleteAccountSuccessTitle": "Tili poistettu",
-    "deleteAccountSuccessMessage": "Tilisi on poistettu. Sinut kirjataan nyt ulos."
+    "deleteAccountSuccessMessage": "Tilisi on poistettu. Sinut kirjataan nyt ulos.",
+    "carRegNumber": "Rekisterinumero",
+    "carCo2": "CO₂ (g/km)",
+    "korjournal": "Ajopäiväkirja",
+    "korjournalDownload": "Lataa PDF",
+    "korjournalFailed": "Ajopäiväkirjan lataus epäonnistui."
   },
   "employeeProfile": {
     "noPhone": "Ei puhelinnumeroa",
@@ -1782,7 +1787,16 @@
     "amount": "Summa",
     "supplier": "Toimittaja",
     "saveExpense": "Tallenna kulu",
-    "expenseFailed": "Kulun tallentaminen epäonnistui."
+    "expenseFailed": "Kulun tallentaminen epäonnistui.",
+    "tripFrom": "Mistä",
+    "tripTo": "Mihin",
+    "tripPurpose": "Asia",
+    "tripKm": "Km",
+    "addTrip": "Lisää matka",
+    "removeTrip": "Poista matka",
+    "odometer": "Matkamittari",
+    "odometerStart": "Mittari alussa",
+    "odometerEnd": "Mittari lopussa"
   },
   "geofence": {
     "serviceTitle": "Työvuoro seuraa sijaintia",
