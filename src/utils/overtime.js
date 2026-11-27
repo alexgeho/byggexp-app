@@ -77,7 +77,8 @@ export const dayExtras = (day) => {
 export const sameExtras = (a, b) =>
   Math.round((a?.ob || 0) * 60) === Math.round((b?.ob || 0) * 60) &&
   Math.round((a?.travel || 0) * 60) === Math.round((b?.travel || 0) * 60) &&
-  Math.round(a?.km || 0) === Math.round(b?.km || 0) &&
+  // Km to 0.1, as they are saved.
+  Math.round((a?.km || 0) * 10) === Math.round((b?.km || 0) * 10) &&
   (a?.perDiem || "none") === (b?.perDiem || "none") &&
   (a?.note || "").trim() === (b?.note || "").trim();
 

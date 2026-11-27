@@ -67,6 +67,8 @@ import {
   sameExtras,
   stepWithin,
 } from "../../../utils/overtime";
+import { dayHasTrips, kmPatch } from "../../../utils/trips";
+import { round1 } from "../../../utils/parseDecimal";
 import {
   getDocumentNameFromUrl,
   isImageDocument,
@@ -786,7 +788,9 @@ export default function ShiftsScreen() {
               ? {
                   obMs: Math.round((Number(extras.ob) || 0) * 3600000),
                   travelMinutes: Math.round((Number(extras.travel) || 0) * 60),
-                  travelKm: Math.round(Number(extras.km) || 0),
+                  // Only km the worker changed: an untouched day keeps its
+                  // trips and their exact sum.
+                  ...kmPatch(extras.km, dayExtras(dayMap.get(date)).km),
                   perDiem: extras.perDiem || "none",
                   dayNote: extras.note || "",
                 }
@@ -808,7 +812,7 @@ export default function ShiftsScreen() {
         batchSavingRef.current = false;
       }
     },
-    [currentUserId, loadHistory, selectedMonth, t],
+    [currentUserId, dayMap, loadHistory, selectedMonth, t],
   );
 
   // Picker answer: remember the project app-wide (next time no question), then
@@ -923,7 +927,7 @@ export default function ShiftsScreen() {
         overtimeMs: Math.round((entry.overtime || 0) * 3600000),
         obMs: Math.round((Number(entry.extras.ob) || 0) * 3600000),
         travelMinutes: Math.round((Number(entry.extras.travel) || 0) * 60),
-        travelKm: Math.round(Number(entry.extras.km) || 0),
+        ...kmPatch(entry.extras.km, dayExtras(dayMap.get(entry.dateStr)).km),
         perDiem: entry.extras.perDiem || "none",
         dayNote: entry.extras.note || "",
       });
@@ -952,6 +956,7 @@ export default function ShiftsScreen() {
     readOpenEntry,
     resolveManualProjectId,
     currentUserId,
+    dayMap,
     loadHistory,
     selectedMonth,
     t,
@@ -1040,7 +1045,7 @@ export default function ShiftsScreen() {
         } else if (key === "travelSet") {
           next.travel = Math.min(Math.max(0, delta), 24);
         } else if (key === "kmSet") {
-          next.km = Math.min(Math.max(0, Math.round(delta)), 2000);
+          next.km = Math.min(Math.max(0, round1(delta)), 2000);
         } else if (key === "note") {
           next.note = delta;
         } else if (key === "travel") {
@@ -1839,6 +1844,7 @@ export default function ShiftsScreen() {
                     extras={openExtras}
                     previousTravel={previousTravel}
                     extrasVersion={extrasVersion}
+                    kmFromTrips={dayHasTrips(dayMap.get(focusedDate))}
                     onChangeExtra={changeInlineExtra}
                     absence={leaveOn(focusedDate)}
                     onReportAbsence={(type) => reportAbsence(focusedDate, type)}

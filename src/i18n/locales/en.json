@@ -1796,7 +1796,8 @@
     "removeTrip": "Remove trip",
     "odometer": "Odometer",
     "odometerStart": "Odometer start",
-    "odometerEnd": "Odometer end"
+    "odometerEnd": "Odometer end",
+    "tooManyKm": "More than 2,000 km in one day – check the trips."
   },
   "geofence": {
     "serviceTitle": "Shift is following your location",

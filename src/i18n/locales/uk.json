@@ -1800,7 +1800,8 @@
     "removeTrip": "Видалити поїздку",
     "odometer": "Одометр",
     "odometerStart": "Одометр початок",
-    "odometerEnd": "Одометр кінець"
+    "odometerEnd": "Одометр кінець",
+    "tooManyKm": "Понад 2000 км за день — перевірте поїздки."
   },
   "geofence": {
     "serviceTitle": "Зміна стежить за місцем",

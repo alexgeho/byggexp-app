@@ -1797,7 +1797,8 @@
     "removeTrip": "Dzēst braucienu",
     "odometer": "Odometrs",
     "odometerStart": "Odometrs sākumā",
-    "odometerEnd": "Odometrs beigās"
+    "odometerEnd": "Odometrs beigās",
+    "tooManyKm": "Vairāk nekā 2000 km vienā dienā – pārbaudiet braucienus."
   },
   "geofence": {
     "serviceTitle": "Maiņa seko atrašanās vietai",

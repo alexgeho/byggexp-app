@@ -1796,7 +1796,8 @@
     "removeTrip": "Fjern tur",
     "odometer": "Kilometerstand",
     "odometerStart": "Km-stand start",
-    "odometerEnd": "Km-stand slutt"
+    "odometerEnd": "Km-stand slutt",
+    "tooManyKm": "Over 2 000 km på én dag – sjekk turene."
   },
   "geofence": {
     "serviceTitle": "Arbeidsøkten følger posisjonen",

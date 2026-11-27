@@ -1799,7 +1799,8 @@
     "removeTrip": "Ukloni vožnju",
     "odometer": "Kilometraža",
     "odometerStart": "Kilometraža početak",
-    "odometerEnd": "Kilometraža kraj"
+    "odometerEnd": "Kilometraža kraj",
+    "tooManyKm": "Više od 2000 km u jednom danu – provjerite vožnje."
   },
   "geofence": {
     "serviceTitle": "Smjena prati lokaciju",

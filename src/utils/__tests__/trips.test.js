@@ -1,33 +1,69 @@
 import {
   MAX_TRIPS,
-  isBlankTrip,
+  dayHasTrips,
+  editTrip,
+  isEmptyTrip,
+  kmPatch,
   newTrip,
-  parseNumber,
   sumTripsKm,
   tripKm,
   tripsForSave,
   tripsToForm,
-  withOdometerKm,
 } from "../trips";
+import { formatDecimal, parseDecimal, round1 } from "../parseDecimal";
 
-describe("trips (Körjournal)", () => {
-  it("parses comma and dot, blank is 0", () => {
-    expect(parseNumber("12,5")).toBe(12.5);
-    expect(parseNumber("12.5 km")).toBe(12.5);
-    expect(parseNumber("")).toBe(0);
-    expect(parseNumber(undefined)).toBe(0);
-    expect(parseNumber(7)).toBe(7);
+describe("parseDecimal — the one number reader", () => {
+  it("reads comma and dot, blank is null", () => {
+    expect(parseDecimal("12,5")).toBe(12.5);
+    expect(parseDecimal("12.5 km")).toBe(12.5);
+    expect(parseDecimal("")).toBeNull();
+    expect(parseDecimal(undefined)).toBeNull();
+    expect(parseDecimal("abc")).toBeNull();
+    expect(parseDecimal(7)).toBe(7);
   });
 
-  it("km of a trip: typed km wins, else odometer difference", () => {
-    expect(tripKm({ km: "14" })).toBe(14);
+  it("rounds to 0.1 and shows a comma", () => {
+    expect(round1(12.34)).toBe(12.3);
+    expect(formatDecimal(11.5)).toBe("11,5");
+    expect(formatDecimal(12)).toBe("12");
+  });
+});
+
+describe("trips (Körjournal)", () => {
+  it("one rule: typed km wins, odometer only when km is empty", () => {
+    expect(tripKm({ km: "14", odometerStart: "100", odometerEnd: "200" })).toBe(
+      14,
+    );
     expect(tripKm({ km: "", odometerStart: "1000", odometerEnd: "1023" })).toBe(
       23,
     );
-    expect(tripKm({ km: "0", odometerStart: "1000", odometerEnd: "990" })).toBe(
+    expect(tripKm({ km: "", odometerStart: "1000", odometerEnd: "990" })).toBe(
       0,
     );
     expect(tripKm({ odometerStart: "1000" })).toBe(0);
+  });
+
+  it("editTrip fills km from the odometer only while km is empty or came from it", () => {
+    let trip = newTrip();
+    trip = editTrip(trip, "odometerStart", "100");
+    trip = editTrip(trip, "odometerEnd", "142");
+    expect(trip.km).toBe("42");
+    // The odometer is corrected → km follows (it was the odometer's).
+    trip = editTrip(trip, "odometerEnd", "150");
+    expect(trip.km).toBe("50");
+    // Typed by hand → the odometer no longer touches it.
+    trip = editTrip(trip, "km", "45");
+    trip = editTrip(trip, "odometerEnd", "160");
+    expect(trip.km).toBe("45");
+    expect(tripKm(trip)).toBe(45);
+  });
+
+  it("odometer readings are whole numbers", () => {
+    const trip = editTrip(newTrip(), "odometerStart", "12,5a");
+    expect(trip.odometerStart).toBe("125");
+    expect(
+      tripsForSave([{ km: "3", odometerStart: "100", odometerEnd: "103" }])[0],
+    ).toMatchObject({ odometerStart: 100, odometerEnd: 103 });
   });
 
   it("sums the day's trips rounded to 0.1", () => {
@@ -42,32 +78,37 @@ describe("trips (Körjournal)", () => {
     expect(sumTripsKm(null)).toBe(0);
   });
 
-  it("drops blank rows and shapes the payload", () => {
-    const rows = [
-      newTrip({ address: "Storgatan 1", projectName: "Villa Ek" }),
-      { from: "", to: "", purpose: "", km: "" },
-      {
-        from: " Kontoret ",
-        to: "Bauhaus",
-        purpose: "Material",
-        km: "",
-        odometerStart: "5000",
-        odometerEnd: "5012,5",
-      },
-    ];
-    rows[0].km = "8";
-    expect(isBlankTrip(rows[1])).toBe(true);
-    expect(tripsForSave(rows)).toEqual([
+  it("a trip without km and without odometer is not saved", () => {
+    const filled = newTrip({ address: "Storgatan 1", projectName: "Villa Ek" });
+    expect(isEmptyTrip(filled)).toBe(true);
+    expect(tripsForSave([filled])).toEqual([]);
+    expect(
+      tripsForSave([
+        { ...filled, km: "8" },
+        {
+          from: " Kontoret ",
+          to: "Bauhaus",
+          purpose: "Material",
+          km: "",
+          odometerStart: "5000",
+          odometerEnd: "5012",
+        },
+      ]),
+    ).toEqual([
       { from: "", to: "Storgatan 1", purpose: "Villa Ek", km: 8 },
       {
         from: "Kontoret",
         to: "Bauhaus",
         purpose: "Material",
-        km: 12.5,
+        km: 12,
         odometerStart: 5000,
-        odometerEnd: 5012.5,
+        odometerEnd: 5012,
       },
     ]);
+  });
+
+  it("km are sent as numbers (comma → dot)", () => {
+    expect(tripsForSave([{ km: "7,5" }])[0].km).toBe(7.5);
   });
 
   it("caps at 20 trips", () => {
@@ -75,31 +116,41 @@ describe("trips (Körjournal)", () => {
     expect(tripsForSave(many)).toHaveLength(MAX_TRIPS);
   });
 
-  it("round-trips API trips into form rows with unique keys", () => {
-    const rows = tripsToForm([
+  it("the first new trip can start with the day's km", () => {
+    expect(newTrip({ km: 12.5 }).km).toBe("12,5");
+    expect(newTrip({ km: 0 }).km).toBe("");
+  });
+
+  it("API trips → form rows; repeat leaves the odometer out", () => {
+    const api = [
       { from: "A", to: "B", purpose: "C", km: 4.5, odometerStart: 10 },
       { from: "B", to: "A", purpose: "C", km: 0 },
-    ]);
+    ];
+    const rows = tripsToForm(api);
     expect(rows[0]).toMatchObject({
       from: "A",
       to: "B",
       purpose: "C",
-      km: "4.5",
+      km: "4,5",
       odometerStart: "10",
       odometerEnd: "",
     });
     expect(rows[1].km).toBe("");
     expect(rows[0].key).not.toBe(rows[1].key);
+    expect(tripsToForm(api, { withOdometer: false })[0].odometerStart).toBe("");
     expect(tripsToForm(undefined)).toEqual([]);
   });
 
-  it("odometer edit fills km only when slut > start", () => {
-    expect(
-      withOdometerKm({ km: "", odometerStart: "100", odometerEnd: "142" }).km,
-    ).toBe("42");
-    expect(
-      withOdometerKm({ km: "5", odometerStart: "100", odometerEnd: "90" }).km,
-    ).toBe("5");
-    expect(withOdometerKm({ km: "5", odometerStart: "100" }).km).toBe("5");
+  it("day card: travelKm only when changed, rounded to 0.1", () => {
+    expect(kmPatch(12, 12)).toEqual({});
+    expect(kmPatch(12.04, 12)).toEqual({});
+    expect(kmPatch(12.5, 12)).toEqual({ travelKm: 12.5 });
+    expect(kmPatch(0, 0)).toEqual({});
+  });
+
+  it("knows a day with trips", () => {
+    expect(dayHasTrips({ shifts: [{ trips: [{ km: 3 }] }] })).toBe(true);
+    expect(dayHasTrips({ shifts: [{ trips: [] }, {}] })).toBe(false);
+    expect(dayHasTrips(undefined)).toBe(false);
   });
 });

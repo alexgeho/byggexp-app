@@ -1206,9 +1206,35 @@ function DayInputRow({
   onChange,
   copyValue,
   onCopy,
+  readOnly = false,
 }) {
   const inputRef = React.useRef(null);
   const shown = value ? String(value).replace(".", ",") : "";
+  // Read-only (km of a day with trips = their sum, edited in Dagens rapport):
+  // the same row, the value as text, the edit and copy slots kept empty so
+  // the columns don't move.
+  if (readOnly) {
+    return (
+      <View style={styles.dayEntryOvertimeRow}>
+        <Text style={styles.dayEntryLabel}>{label}</Text>
+        <View style={styles.dayEntryStepper}>
+          <View style={styles.dayEntryStepSlot} />
+          <View style={styles.dayEntryHoursCell}>
+            <Text
+              testID="day-entry-readonly-value"
+              style={[
+                styles.dayEntryHoursInput,
+                { fontFamily: semiBoldFontFamily },
+              ]}
+            >
+              {shown || "0"}
+            </Text>
+          </View>
+          <View style={styles.dayEntryStepSlot} />
+        </View>
+      </View>
+    );
+  }
   return (
     <View style={styles.dayEntryOvertimeRow}>
       <Text style={styles.dayEntryLabel}>{label}</Text>
@@ -1383,6 +1409,7 @@ export function DayHoursEntry({
   onOpenDayReport,
   previousTravel,
   extrasVersion = 0,
+  kmFromTrips = false,
 }) {
   const [noteOpen, setNoteOpen] = React.useState(false);
   const hoursInputRef = React.useRef(null);
@@ -1586,6 +1613,8 @@ export function DayHoursEntry({
                 semiBoldFontFamily={semiBoldFontFamily}
                 label={`${t("shifts.car")} (km)`}
                 value={extras.km}
+                decimal
+                readOnly={kmFromTrips}
                 onChange={(value) => onChangeExtra("kmSet", value)}
                 copyValue={previousTravel?.km > 0 ? previousTravel.km : null}
                 onCopy={(value) => onChangeExtra("copyKm", value)}

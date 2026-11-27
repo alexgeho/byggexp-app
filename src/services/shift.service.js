@@ -160,9 +160,9 @@ export const shiftService = {
     return downloadResult;
   },
 
-  // Körjournal — the worker's own car trips for a period, as a PDF (or Excel)
+  // Körjournal — the worker's own car trips for a period as a PDF,
   // downloaded and handed to the share sheet, the same way as exportReport.
-  downloadKorjournal: async ({ from, to, format = "pdf" } = {}) => {
+  downloadKorjournal: async ({ from, to } = {}) => {
     const token = await getToken();
     if (!token) {
       throw new Error("Authentication token is missing.");
@@ -174,11 +174,10 @@ export const shiftService = {
       throw new Error("Local file storage is unavailable on this device.");
     }
 
-    const extension = format === "xlsx" ? "xlsx" : "pdf";
-    const fileName = `korjournal-${sanitizeFilePart(from)}_${sanitizeFilePart(to)}.${extension}`;
+    const fileName = `korjournal-${sanitizeFilePart(from)}_${sanitizeFilePart(to)}.pdf`;
     const queryString = buildQueryString({ from, to });
     const downloadResult = await FileSystem.downloadAsync(
-      `${API_BASE_URL}/shifts/korjournal/${extension}?${queryString}`,
+      `${API_BASE_URL}/shifts/korjournal/pdf?${queryString}`,
       `${baseDirectory}${fileName}`,
       {
         headers: {
@@ -193,15 +192,9 @@ export const shiftService = {
 
     if (await Sharing.isAvailableAsync()) {
       await Sharing.shareAsync(downloadResult.uri, {
-        mimeType:
-          extension === "xlsx"
-            ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            : "application/pdf",
+        mimeType: "application/pdf",
         dialogTitle: "Körjournal",
-        UTI:
-          extension === "xlsx"
-            ? "org.openxmlformats.spreadsheetml.sheet"
-            : "com.adobe.pdf",
+        UTI: "com.adobe.pdf",
       });
     }
 

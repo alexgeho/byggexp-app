@@ -139,7 +139,7 @@ test("with one project the hours are saved to it, no project error", async () =>
     overtimeMs: 0,
     obMs: 0,
     travelMinutes: 0,
-    travelKm: 0,
+    // km untouched → not sent (a day's trips and their exact sum stay).
     perDiem: "none",
     dayNote: "",
   });
@@ -281,4 +281,66 @@ test("rows the employer hid are not shown in the day card", async () => {
   expect(labels).not.toContain("dayReport.hourType.overtime");
   expect(labels).not.toContain("shifts.ob");
   companyService.getMyCompany.mockResolvedValue({});
+});
+
+// Körjournal (27.11): km in the day card.
+const kmInput = (tree) => {
+  // The row whose own label is «Bil (km)».
+  const row = tree.root.find((n) =>
+    n.children?.some?.(
+      (c) => c?.type === Text && c.props.children === "shifts.car (km)",
+    ),
+  );
+  return row.findAllByType(TextInput)[0] || null;
+};
+
+test("km typed in the day card is sent rounded to 0.1, not to whole km", async () => {
+  await typeEightAndSave([BYGGTOTALEN], jest.fn(), "8", async (tree) => {
+    await act(async () => kmInput(tree).props.onChangeText("12,46"));
+  });
+  expect(shiftService.addManualHours).toHaveBeenCalledWith(
+    expect.objectContaining({ travelKm: 12.5 }),
+  );
+});
+
+test("a day with trips: km is their sum, read-only, and never sent from the card", async () => {
+  const emptyHistory = await shiftService.getHistory();
+  shiftService.getHistory.mockResolvedValue({
+    month: "2026-10",
+    availableMonths: ["2026-10"],
+    monthTotalDurationMs: 0,
+    previousMonthTotalDurationMs: 0,
+    days: [
+      {
+        date: "2026-10-21",
+        totalDurationMs: 0,
+        manualDurationMs: 0,
+        shifts: [
+          {
+            _id: "s1",
+            projectId: "p1",
+            workerId: "w1",
+            status: "completed",
+            travelKm: 11.5,
+            trips: [
+              { from: "A", to: "B", purpose: "C", km: 7.5 },
+              { from: "B", to: "A", purpose: "C", km: 4 },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+  await typeEightAndSave([BYGGTOTALEN], jest.fn(), "8", async (tree) => {
+    expect(kmInput(tree)).toBeNull();
+    const value = tree.root.findByProps({
+      testID: "day-entry-readonly-value",
+    });
+    expect(value.props.children).toBe("11,5");
+  });
+  expect(shiftService.addManualHours).toHaveBeenCalled();
+  expect(shiftService.addManualHours.mock.calls[0][0]).not.toHaveProperty(
+    "travelKm",
+  );
+  shiftService.getHistory.mockResolvedValue(emptyHistory);
 });

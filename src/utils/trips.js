@@ -5,35 +5,27 @@
 // max 20) and the day's travelKm, which is always the sum of the trips so an
 // older backend that drops `trips` still stores the right kilometres.
 
-export const MAX_TRIPS = 20;
+import { parseDecimal, round1 } from "./parseDecimal";
 
-// Accepts a comma or a dot; blank or junk is 0.
-export const parseNumber = (value) => {
-  if (typeof value === "number") return Number.isFinite(value) ? value : 0;
-  const parsed = Number(
-    String(value ?? "")
-      .replace(",", ".")
-      .replace(/[^\d.]/g, ""),
-  );
-  return Number.isFinite(parsed) ? parsed : 0;
-};
+export const MAX_TRIPS = 20;
+// More than this in one day is a typo, not a trip (the day card caps km too).
+export const MAX_DAY_KM = 2000;
 
 const hasValue = (value) => String(value ?? "").trim() !== "";
+const num = (value) => parseDecimal(value) ?? 0;
 
-const round1 = (value) => Math.round(value * 10) / 10;
-
-// Kilometres of one trip: the typed km, or — when none was typed — the
-// odometer difference (slut − start), never negative.
-export const tripKm = (trip = {}) => {
-  const km = parseNumber(trip.km);
-  if (km > 0) return km;
-  if (hasValue(trip.odometerStart) && hasValue(trip.odometerEnd)) {
-    const diff =
-      parseNumber(trip.odometerEnd) - parseNumber(trip.odometerStart);
-    return diff > 0 ? diff : 0;
-  }
-  return 0;
+// Odometer difference (slut − start), or null when it can't be read.
+const odometerKm = (trip = {}) => {
+  if (!hasValue(trip.odometerStart) || !hasValue(trip.odometerEnd)) return null;
+  const diff = num(trip.odometerEnd) - num(trip.odometerStart);
+  return diff > 0 ? diff : null;
 };
+
+// One rule for the km of a trip, used for the sum, the saved trip and the
+// field: the km field when it holds a value (typed, or filled from the
+// odometer by editTrip); only an empty km field falls back to the odometer.
+export const tripKm = (trip = {}) =>
+  hasValue(trip.km) ? num(trip.km) : (odometerKm(trip) ?? 0);
 
 // The day's kilometres, rounded to 0.1 like the backend does.
 export const sumTripsKm = (trips = []) =>
@@ -44,17 +36,17 @@ export const sumTripsKm = (trips = []) =>
     ),
   );
 
-// A row the worker added and never filled in is not a trip.
-export const isBlankTrip = (trip = {}) =>
-  !["from", "to", "purpose", "km", "odometerStart", "odometerEnd"].some(
-    (field) => hasValue(trip[field]),
-  );
+// A trip with neither km nor odometer says nothing to Skatteverket: dropped.
+export const isEmptyTrip = (trip = {}) =>
+  tripKm(trip) <= 0 &&
+  !hasValue(trip.odometerStart) &&
+  !hasValue(trip.odometerEnd);
 
-// Form rows → the API shape. Blank rows are dropped, text trimmed, numbers
-// parsed; the odometer is sent only when it was typed.
+// Form rows → the API shape. Km-less rows are dropped, text trimmed, numbers
+// parsed; the odometer is sent only when it was typed, as whole numbers.
 export const tripsForSave = (trips = []) =>
   (Array.isArray(trips) ? trips : [])
-    .filter((trip) => !isBlankTrip(trip))
+    .filter((trip) => !isEmptyTrip(trip))
     .slice(0, MAX_TRIPS)
     .map((trip) => {
       const out = {
@@ -64,9 +56,9 @@ export const tripsForSave = (trips = []) =>
         km: round1(tripKm(trip)),
       };
       if (hasValue(trip.odometerStart))
-        out.odometerStart = parseNumber(trip.odometerStart);
+        out.odometerStart = Math.round(num(trip.odometerStart));
       if (hasValue(trip.odometerEnd))
-        out.odometerEnd = parseNumber(trip.odometerEnd);
+        out.odometerEnd = Math.round(num(trip.odometerEnd));
       return out;
     });
 
@@ -78,34 +70,60 @@ const nextKey = () => {
 
 const asText = (value) =>
   value === null || value === undefined || value === "" ? "" : String(value);
+const kmText = (value) => (value ? String(value).replace(".", ",") : "");
 
-// API trips (shift.trips / last-report trips) → form rows.
-export const tripsToForm = (trips = []) =>
+// API trips (shift.trips / last-report trips) → form rows. `withOdometer:
+// false` leaves the odometer out (repeating yesterday's trips: the readings
+// are never the same two days running).
+export const tripsToForm = (trips = [], { withOdometer = true } = {}) =>
   (Array.isArray(trips) ? trips : []).slice(0, MAX_TRIPS).map((trip) => ({
     key: nextKey(),
     from: asText(trip?.from),
     to: asText(trip?.to),
     purpose: asText(trip?.purpose),
-    km: trip?.km ? String(trip.km) : "",
-    odometerStart: asText(trip?.odometerStart),
-    odometerEnd: asText(trip?.odometerEnd),
+    km: kmText(trip?.km),
+    kmFromOdometer: false,
+    odometerStart: withOdometer ? asText(trip?.odometerStart) : "",
+    odometerEnd: withOdometer ? asText(trip?.odometerEnd) : "",
   }));
 
-// A new row: to the project's address, on the project's errand.
-export const newTrip = ({ address = "", projectName = "" } = {}) => ({
+// A new row: to the project's address, on the project's errand. The first
+// trip of a day that already has km typed starts with those km.
+export const newTrip = ({ address = "", projectName = "", km = 0 } = {}) => ({
   key: nextKey(),
   from: "",
   to: address || "",
   purpose: projectName || "",
-  km: "",
+  km: km > 0 ? kmText(round1(km)) : "",
+  kmFromOdometer: false,
   odometerStart: "",
   odometerEnd: "",
 });
 
-// After an odometer edit: when both ends are typed and slut > start, the km
-// follows the difference.
-export const withOdometerKm = (trip) => {
-  if (!hasValue(trip.odometerStart) || !hasValue(trip.odometerEnd)) return trip;
-  const diff = parseNumber(trip.odometerEnd) - parseNumber(trip.odometerStart);
-  return diff > 0 ? { ...trip, km: String(round1(diff)) } : trip;
+// Apply one field edit to a trip row. Km typed by hand is the worker's and
+// the odometer never overwrites it; an odometer edit fills km only while km
+// is empty or was itself filled by the odometer (the same rule as tripKm:
+// odometer km only where no km was typed). Odometer readings are whole
+// numbers.
+export const editTrip = (trip, field, value) => {
+  if (field === "km") return { ...trip, km: value, kmFromOdometer: false };
+  if (field !== "odometerStart" && field !== "odometerEnd")
+    return { ...trip, [field]: value };
+  const next = { ...trip, [field]: String(value ?? "").replace(/\D/g, "") };
+  if (hasValue(trip.km) && !trip.kmFromOdometer) return next;
+  const diff = odometerKm(next);
+  return diff === null
+    ? { ...next, km: "", kmFromOdometer: false }
+    : { ...next, km: kmText(round1(diff)), kmFromOdometer: true };
 };
+
+// Day card (Arbetspass): travelKm goes in the payload only when the worker
+// changed the km — an untouched day keeps its trips and their exact sum.
+export const kmPatch = (km, savedKm) =>
+  round1(km) === round1(savedKm) ? {} : { travelKm: round1(km) };
+
+// Whether any shift of a day carries trips — then its km is their sum.
+export const dayHasTrips = (day) =>
+  (day?.shifts || []).some(
+    (shift) => Array.isArray(shift.trips) && shift.trips.length > 0,
+  );

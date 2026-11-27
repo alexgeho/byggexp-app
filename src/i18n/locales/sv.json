@@ -1796,7 +1796,8 @@
     "removeTrip": "Ta bort resa",
     "odometer": "Mätarställning",
     "odometerStart": "Mätare start",
-    "odometerEnd": "Mätare slut"
+    "odometerEnd": "Mätare slut",
+    "tooManyKm": "Över 2 000 km på en dag – kontrollera resorna."
   },
   "geofence": {
     "serviceTitle": "Arbetspasset följer platsen",

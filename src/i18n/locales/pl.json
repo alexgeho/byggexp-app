@@ -1800,7 +1800,8 @@
     "removeTrip": "Usuń przejazd",
     "odometer": "Licznik",
     "odometerStart": "Licznik start",
-    "odometerEnd": "Licznik koniec"
+    "odometerEnd": "Licznik koniec",
+    "tooManyKm": "Ponad 2000 km w jeden dzień – sprawdź przejazdy."
   },
   "geofence": {
     "serviceTitle": "Zmiana śledzi lokalizację",

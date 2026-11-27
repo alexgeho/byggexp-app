@@ -1796,7 +1796,8 @@
     "removeTrip": "Poista matka",
     "odometer": "Matkamittari",
     "odometerStart": "Mittari alussa",
-    "odometerEnd": "Mittari lopussa"
+    "odometerEnd": "Mittari lopussa",
+    "tooManyKm": "Yli 2 000 km yhdessä päivässä – tarkista matkat."
   },
   "geofence": {
     "serviceTitle": "Työvuoro seuraa sijaintia",

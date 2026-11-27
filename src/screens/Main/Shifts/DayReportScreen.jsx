@@ -31,13 +31,15 @@ import {
 } from "../../../services";
 import useHiddenReportFields from "../../../hooks/useHiddenReportFields";
 import {
+  MAX_DAY_KM,
   MAX_TRIPS,
+  editTrip,
   newTrip,
   sumTripsKm,
   tripsForSave,
   tripsToForm,
-  withOdometerKm,
 } from "../../../utils/trips";
+import { formatDecimal, parseDecimal } from "../../../utils/parseDecimal";
 import { pickUploadAssets } from "../../../utils/uploadPicker";
 import { FilterSelector } from "../../../components/common/FilterSelector/FilterSelector";
 import { BackButton } from "../../../components/common/BackButton/BackButton";
@@ -74,14 +76,16 @@ const OPTION_COLORS = {
 // The same hue at 18% for the fill, so the label stays legible on it.
 const tint = (hex) => `${hex}2E`;
 
-// Accepts a comma or a dot, ignores anything else a keyboard might slip in.
-const toNumber = (value) => {
-  const parsed = Number(
-    String(value)
-      .replace(",", ".")
-      .replace(/[^\d.]/g, ""),
-  );
-  return Number.isFinite(parsed) ? parsed : 0;
+// Accepts a comma or a dot, ignores anything else a keyboard might slip in;
+// blank is zero.
+const toNumber = (value) => parseDecimal(value) ?? 0;
+
+// The server's own words for a rejected report (400), else null.
+const serverMessage = (error) => {
+  if (error?.response?.status !== 400) return null;
+  const message = error.response.data?.message;
+  if (Array.isArray(message)) return message.join("\n");
+  return message ? String(message) : null;
 };
 
 export default function DayReportScreen() {
@@ -101,7 +105,12 @@ export default function DayReportScreen() {
   );
   // Körjournal — the day's trips. With at least one trip the km field is
   // their sum (read-only); with none it stays a plain manual input.
+  // Shown only when the backend knows about trips: it always returns the
+  // array (empty or not); an older backend has no such key at all.
+  const tripsSupported = Array.isArray(shift.trips);
   const [trips, setTrips] = useState(() => tripsToForm(shift.trips));
+  // `trips` is sent only once the list was actually changed here.
+  const [tripsDirty, setTripsDirty] = useState(false);
   // Odometer inputs per trip stay folded away unless already filled in.
   const [odometerOpen, setOdometerOpen] = useState(() =>
     tripsToForm(shift.trips).map(
@@ -111,6 +120,7 @@ export default function DayReportScreen() {
   const [projectAddress, setProjectAddress] = useState("");
   const hiddenReportFields = useHiddenReportFields();
   const showMileage = !hiddenReportFields.includes("mileage");
+  const showTrips = showMileage && tripsSupported;
   const [travelHours, setTravelHours] = useState(
     shift.travelMinutes ? String(shift.travelMinutes / 60) : "",
   );
@@ -177,7 +187,7 @@ export default function DayReportScreen() {
 
   // The project's address prefills «Till» on a new trip.
   useEffect(() => {
-    if (!projectId || !showMileage) return undefined;
+    if (!projectId || !showTrips) return undefined;
     let active = true;
     Promise.resolve(projectService.getById(projectId))
       .then((project) => {
@@ -189,7 +199,7 @@ export default function DayReportScreen() {
     return () => {
       active = false;
     };
-  }, [projectId, showMileage]);
+  }, [projectId, showTrips]);
 
   const tripsKm = sumTripsKm(trips);
 
@@ -200,26 +210,27 @@ export default function DayReportScreen() {
       newTrip({
         address: projectAddress,
         projectName: shift.projectNameSnapshot || "",
+        // The first trip takes over km already typed for the day.
+        km: previous.length ? 0 : toNumber(travelKm),
       }),
     ]);
+    setTripsDirty(true);
     setOdometerOpen((previous) => [...previous, false]);
   };
 
   const removeTrip = (index) => {
     setTrips((previous) => previous.filter((_, at) => at !== index));
+    setTripsDirty(true);
     setOdometerOpen((previous) => previous.filter((_, at) => at !== index));
   };
 
   const changeTrip = (index, field, value) => {
     setTrips((previous) =>
-      previous.map((trip, at) => {
-        if (at !== index) return trip;
-        const next = { ...trip, [field]: value };
-        return field === "odometerStart" || field === "odometerEnd"
-          ? withOdometerKm(next)
-          : next;
-      }),
+      previous.map((trip, at) =>
+        at === index ? editTrip(trip, field, value) : trip,
+      ),
     );
+    setTripsDirty(true);
   };
 
   const openOdometer = (index) =>
@@ -329,36 +340,41 @@ export default function DayReportScreen() {
   const copyLast = useCallback(() => {
     if (!lastReport) return;
     setHourType(lastReport.hourType || "normal");
-    setTravelKm(lastReport.travelKm ? String(lastReport.travelKm) : "");
     setTravelHours(
       lastReport.travelMinutes ? String(lastReport.travelMinutes / 60) : "",
     );
     setPerDiem(lastReport.perDiem || "none");
+    // Km the employer switched off stay as they are.
+    if (!showMileage) return;
+    setTravelKm(lastReport.travelKm ? formatDecimal(lastReport.travelKm) : "");
+    if (!tripsSupported) return;
     // Yesterday's trips again — without the odometer, which is never the
     // same two days running.
-    const lastTrips = tripsToForm(lastReport.trips).map((trip) => ({
-      ...trip,
-      odometerStart: "",
-      odometerEnd: "",
-    }));
+    const lastTrips = tripsToForm(lastReport.trips, { withOdometer: false });
     setTrips(lastTrips);
+    setTripsDirty(true);
     setOdometerOpen(lastTrips.map(() => false));
-  }, [lastReport]);
+  }, [lastReport, showMileage, tripsSupported]);
 
   const save = async () => {
     if (!shiftId || submittingRef.current) return;
+    const savedTrips = showTrips ? tripsForSave(trips) : [];
+    // Always the sum too, so a backend without `trips` keeps the km right.
+    const dayKm = savedTrips.length
+      ? sumTripsKm(savedTrips)
+      : toNumber(travelKm);
+    if (dayKm > MAX_DAY_KM) {
+      Alert.alert(t("common.error"), t("dayReport.tooManyKm"));
+      return;
+    }
     submittingRef.current = true;
     setSaving(true);
     try {
-      const savedTrips = tripsForSave(trips);
       await shiftService.saveDayReport(shiftId, {
         hourType,
         ataId: ataId || null,
-        // Always the sum too, so a backend without `trips` keeps the km right.
-        travelKm: savedTrips.length
-          ? sumTripsKm(savedTrips)
-          : toNumber(travelKm),
-        trips: savedTrips,
+        travelKm: dayKm,
+        ...(showTrips && tripsDirty ? { trips: savedTrips } : {}),
         travelMinutes: Math.round(toNumber(travelHours) * 60),
         perDiem,
         dayNote: dayNote.trim(),
@@ -367,7 +383,10 @@ export default function DayReportScreen() {
       navigation.goBack();
     } catch (error) {
       console.error("Failed to save day report:", error);
-      Alert.alert(t("common.error"), t("dayReport.saveFailed"));
+      Alert.alert(
+        t("common.error"),
+        serverMessage(error) || t("dayReport.saveFailed"),
+      );
     } finally {
       setSaving(false);
       submittingRef.current = false;
@@ -480,9 +499,9 @@ export default function DayReportScreen() {
                 <>
                   <View style={styles.fieldRow}>
                     <Text style={styles.fieldLabel}>{t("dayReport.km")}</Text>
-                    {trips.length ? (
+                    {showTrips && trips.length ? (
                       <Text testID="day-report-km-sum" style={styles.kmSum}>
-                        {String(tripsKm)}
+                        {formatDecimal(tripsKm)}
                       </Text>
                     ) : (
                       <TextInput
@@ -497,7 +516,7 @@ export default function DayReportScreen() {
                   </View>
 
                   {/* Körjournal — one block per trip, every input one line. */}
-                  {trips.map((trip, index) => (
+                  {(showTrips ? trips : []).map((trip, index) => (
                     <View key={trip.key}>
                       <View style={styles.rowSep} />
                       <View style={styles.trip}>
@@ -505,6 +524,7 @@ export default function DayReportScreen() {
                           <TextInput
                             style={styles.tripInput}
                             value={trip.from}
+                            maxLength={200}
                             onChangeText={(value) =>
                               changeTrip(index, "from", value)
                             }
@@ -515,6 +535,7 @@ export default function DayReportScreen() {
                           <TextInput
                             style={styles.tripInput}
                             value={trip.to}
+                            maxLength={200}
                             onChangeText={(value) =>
                               changeTrip(index, "to", value)
                             }
@@ -527,6 +548,7 @@ export default function DayReportScreen() {
                           <TextInput
                             style={styles.tripInput}
                             value={trip.purpose}
+                            maxLength={200}
                             onChangeText={(value) =>
                               changeTrip(index, "purpose", value)
                             }
@@ -571,7 +593,7 @@ export default function DayReportScreen() {
                               placeholder={t("dayReport.odometerStart")}
                               placeholderTextColor={theme.content.placeholder}
                               accessibilityLabel={t("dayReport.odometerStart")}
-                              keyboardType="decimal-pad"
+                              keyboardType="number-pad"
                               selectTextOnFocus
                             />
                             <TextInput
@@ -583,7 +605,7 @@ export default function DayReportScreen() {
                               placeholder={t("dayReport.odometerEnd")}
                               placeholderTextColor={theme.content.placeholder}
                               accessibilityLabel={t("dayReport.odometerEnd")}
-                              keyboardType="decimal-pad"
+                              keyboardType="number-pad"
                               selectTextOnFocus
                             />
                           </View>
@@ -602,7 +624,7 @@ export default function DayReportScreen() {
                     </View>
                   ))}
 
-                  {trips.length < MAX_TRIPS ? (
+                  {showTrips && trips.length < MAX_TRIPS ? (
                     <>
                       <View style={styles.rowSep} />
                       <TouchableOpacity

@@ -1800,7 +1800,8 @@
     "removeTrip": "Pašalinti kelionę",
     "odometer": "Odometras",
     "odometerStart": "Odometras pradžioje",
-    "odometerEnd": "Odometras pabaigoje"
+    "odometerEnd": "Odometras pabaigoje",
+    "tooManyKm": "Daugiau nei 2000 km per dieną – patikrinkite keliones."
   },
   "geofence": {
     "serviceTitle": "Pamaina seka vietą",

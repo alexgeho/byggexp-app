@@ -1796,7 +1796,8 @@
     "removeTrip": "Eemalda sõit",
     "odometer": "Odomeeter",
     "odometerStart": "Odomeeter algus",
-    "odometerEnd": "Odomeeter lõpp"
+    "odometerEnd": "Odomeeter lõpp",
+    "tooManyKm": "Üle 2000 km ühe päevaga – kontrolli sõite."
   },
   "geofence": {
     "serviceTitle": "Vahetus jälgib asukohta",
