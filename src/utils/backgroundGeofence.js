@@ -12,6 +12,7 @@ import {
   SHIFT_LOCATION_INSIDE_KEY,
 } from "../tasks/shiftLocationUpdatesTask";
 import { resolveProjectGeofenceRegion } from "./shiftLocationGuard";
+import { afterShiftStreamStop, beforeShiftStreamStart } from "./tripGpsState";
 import {
   logGeofenceTarget,
   noteBackgroundMonitorHealthy,
@@ -93,6 +94,9 @@ const isLocationStreamAlive = async () => {
 };
 
 const startAndroidLocationStream = async () => {
+  // A running GPS trip's own stream gives way first: never two location
+  // streams on Android (see tripGpsState). Never throws.
+  await beforeShiftStreamStart();
   await Location.startLocationUpdatesAsync(SHIFT_LOCATION_TASK, {
     ...ANDROID_LOCATION_STREAM_OPTIONS,
     foregroundService: {
@@ -198,6 +202,8 @@ const stopIfRunning = async () => {
       await Location.stopLocationUpdatesAsync(SHIFT_LOCATION_TASK).catch(
         () => {},
       );
+      // A running GPS trip gets its own stream back. Never throws.
+      await afterShiftStreamStop();
     }
     await clearAndroidState();
     return;

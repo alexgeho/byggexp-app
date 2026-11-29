@@ -86,7 +86,8 @@ describe("tripGpsTask — its own task, totals only", () => {
     expect(Location.stopLocationUpdatesAsync).toHaveBeenCalledWith(
       TRIP_GPS_TASK,
     );
-    expect((await readState()).last).toBeNull();
+    // The batch it already got still counts (the geofence feed takes over).
+    expect((await readState()).last).not.toBeNull();
   });
 
   it("a trip older than 12 h ends itself and is filed under its shift", async () => {

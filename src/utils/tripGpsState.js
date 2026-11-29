@@ -29,12 +29,11 @@ export const TRIP_GPS_STATE_KEY = "tripGpsState";
 // Ended trips waiting for their day report to be saved: [{id, shiftId,
 // shiftDate, simulated, trip}]. A trip belongs to the shift it started on.
 export const TRIP_GPS_FINISHED_KEY = "tripGpsFinishedList";
-// Whether the geofence stream's task feeds a running trip (feedTripFixes) and
-// backgroundGeofence calls the hand-over hooks below. Until those hooks are in
-// the geofence code, a GPS trip can't start on Android while the geofence
-// stream runs, and a trip stream that finds the geofence stream running stops
-// itself — so the two never run side by side.
-export const SHIFT_STREAM_FEEDS_TRIPS = false;
+// The geofence stream's task feeds a running trip (feedTripFixes) and
+// backgroundGeofence calls the hand-over hooks below (owner's yes 29.11).
+// false = fallback without the hooks: a GPS trip can't start on Android while
+// the geofence stream runs.
+export const SHIFT_STREAM_FEEDS_TRIPS = true;
 // A trip nobody ended (forgotten in the car) ends itself after this.
 export const MAX_TRIP_MS = 12 * 60 * 60 * 1000;
 

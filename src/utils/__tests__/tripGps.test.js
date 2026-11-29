@@ -85,17 +85,15 @@ describe("tripGps — start / stop", () => {
     });
   });
 
-  it("Android with the geofence stream running: no second stream, the trip doesn't start", async () => {
+  it("Android with the geofence stream running: the trip starts without a second stream (fed by the geofence task)", async () => {
     const { Location, tripGps, state } = load("android");
     Location.hasStartedLocationUpdatesAsync.mockImplementation(
       async (task) => task === SHIFT,
     );
-    await expect(tripGps.startTripGps()).rejects.toMatchObject({
-      code: tripGps.TRIP_GPS_SHIFT_STREAM_BUSY,
-    });
-    expect(state.SHIFT_STREAM_FEEDS_TRIPS).toBe(false);
+    await tripGps.startTripGps();
+    expect(state.SHIFT_STREAM_FEEDS_TRIPS).toBe(true);
     expect(Location.startLocationUpdatesAsync).not.toHaveBeenCalled();
-    expect(await tripGps.getRunningTrip()).toBeNull();
+    expect(await tripGps.getRunningTrip()).not.toBeNull();
   });
 
   it("only one trip at a time", async () => {

@@ -11,6 +11,7 @@ import {
   runGeofenceObservation,
 } from "../utils/geofenceRunner";
 import { GEOFENCE_SOURCE_BACKGROUND } from "../utils/geofenceEvaluation";
+import { feedTripFixes } from "../utils/tripGpsState";
 
 // Android-only background location monitor. Strict Android builds reject
 // Play-Services geofencing ("registration not permitted"), so instead of
@@ -31,6 +32,7 @@ export { SHIFT_LOCATION_TARGET_KEY, SHIFT_LOCATION_INSIDE_KEY };
 
 // How long we wait for a self-requested fix before giving up for this tick.
 const BACKGROUND_FIX_TIMEOUT_MS = 10000;
+const TRIP_FEED_TIMEOUT_MS = 2000;
 
 const withTimeout = (promise, ms) => {
   let timer;
@@ -63,6 +65,19 @@ TaskManager.defineTask(SHIFT_LOCATION_TASK, async ({ data, error }) => {
   if (error) {
     await emitShiftLocationCheckError(error);
     return;
+  }
+
+  // Körjournal GPS trip (owner 29.11): on Android only one location stream may
+  // run, so a running trip is measured from this stream's fixes. Read-only for
+  // the geofence: feedTripFixes never throws and does nothing without a trip,
+  // and the geofence never waits on it for more than TRIP_FEED_TIMEOUT_MS
+  // (a trip being ended on screen may hold the trip state for a geocode).
+  if (data?.locations?.length) {
+    try {
+      await withTimeout(feedTripFixes(data.locations), TRIP_FEED_TIMEOUT_MS);
+    } catch {
+      /* never in the way of the geofence */
+    }
   }
 
   // Resolve the monitored target first: with no project there is nothing to
