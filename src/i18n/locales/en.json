@@ -49,7 +49,7 @@
     "bulletStart": "Starts your shift automatically when you arrive at the project site.",
     "bulletStop": "Ends your shift automatically when you leave — even if the app is closed or your phone is locked.",
     "bulletControl": "You can turn this off any time in your phone's location settings.",
-    "disclaimer": "Your location is used only to detect arrival at and departure from your project sites. It is never shared for advertising.",
+    "disclaimer": "Your location is used only to detect arrival at and departure from your project sites. It is never shared for advertising. If you start a trip yourself, the phone counts kilometres for the mileage log – the route is not saved.",
     "enable": "Continue",
     "deniedTitle": "Background location is off",
     "deniedBody": "To enable automatic shifts, allow location access \"Always\" for ByggExp in your phone settings.",
@@ -1802,6 +1802,23 @@
   "geofence": {
     "serviceTitle": "Shift is following your location",
     "serviceBody": "ByggExp clocks you in and out as you arrive at and leave the site."
+  },
+  "tripGps": {
+    "serviceTitle": "Trip being recorded",
+    "serviceBody": "ByggExp is counting kilometres for the mileage log. The route is not saved.",
+    "start": "Start trip (GPS)",
+    "end": "End trip",
+    "running": "Trip in progress · {{km}} km",
+    "tag": "GPS",
+    "measured": "GPS: {{km}} km",
+    "introTitle": "Trip with GPS",
+    "introKm": "The phone counts the kilometres while you drive – even with the screen locked or while you use other apps.",
+    "introRoute": "The route is not saved. Only the km and the addresses where the trip starts and ends go into the mileage log.",
+    "introStop": "Tap «End trip» when you arrive. Fill in the purpose and save as usual.",
+    "introContinue": "Continue",
+    "deniedTitle": "Location access is off",
+    "deniedBody": "Allow location access for ByggExp in the phone's settings to measure the trip.",
+    "startFailed": "Could not start the trip."
   },
   "supplierInvoices": {
     "fromFortnox": "From Fortnox",

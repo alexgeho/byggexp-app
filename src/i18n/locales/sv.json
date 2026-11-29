@@ -49,7 +49,7 @@
     "bulletStart": "Startar ditt pass automatiskt när du kommer fram till projektplatsen.",
     "bulletStop": "Avslutar ditt pass automatiskt när du lämnar — även om appen är stängd eller telefonen är låst.",
     "bulletControl": "Du kan stänga av detta när som helst i telefonens platsinställningar.",
-    "disclaimer": "Din plats används endast för att upptäcka när du kommer till och lämnar dina projektplatser. Den delas aldrig för annonsering.",
+    "disclaimer": "Din plats används endast för att upptäcka när du kommer till och lämnar dina projektplatser. Den delas aldrig för annonsering. Om du själv startar en resa räknar telefonen kilometer till körjournalen – rutten sparas inte.",
     "enable": "Fortsätt",
     "deniedTitle": "Bakgrundsplats är avstängd",
     "deniedBody": "För att aktivera automatiska pass, tillåt platsåtkomst \"Alltid\" för ByggExp i telefonens inställningar.",
@@ -1802,6 +1802,23 @@
   "geofence": {
     "serviceTitle": "Arbetspasset följer platsen",
     "serviceBody": "ByggExp stämplar in och ut när du kommer till och lämnar arbetsplatsen."
+  },
+  "tripGps": {
+    "serviceTitle": "Resa registreras",
+    "serviceBody": "ByggExp räknar kilometer för körjournalen. Rutten sparas inte.",
+    "start": "Starta resa (GPS)",
+    "end": "Avsluta resa",
+    "running": "Resa pågår · {{km}} km",
+    "tag": "GPS",
+    "measured": "GPS: {{km}} km",
+    "introTitle": "Resa med GPS",
+    "introKm": "Telefonen räknar kilometer medan du kör – även med låst skärm eller när du använder andra appar.",
+    "introRoute": "Rutten sparas inte. Bara antal km och adresserna där resan börjar och slutar hamnar i körjournalen.",
+    "introStop": "Tryck på «Avsluta resa» när du är framme. Du fyller i ärendet och sparar som vanligt.",
+    "introContinue": "Fortsätt",
+    "deniedTitle": "Platsåtkomst är avstängd",
+    "deniedBody": "Tillåt platsåtkomst för ByggExp i telefonens inställningar för att mäta resan.",
+    "startFailed": "Kunde inte starta resan."
   },
   "supplierInvoices": {
     "fromFortnox": "Från Fortnox",

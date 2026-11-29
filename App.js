@@ -19,9 +19,11 @@ import { WelcomeSlides } from "./src/components/common/WelcomeSlides/WelcomeSlid
 // Side-effect imports: register the background location tasks via
 // TaskManager.defineTask at module load, before the OS can invoke them
 // headless. iOS uses the native geofence task; Android uses the
-// foreground-service location task.
+// foreground-service location task. tripGpsTask is the körjournal's own
+// stream («Starta resa (GPS)»), separate from both.
 import "./src/tasks/shiftGeofenceTask";
 import "./src/tasks/shiftLocationUpdatesTask";
+import "./src/tasks/tripGpsTask";
 import ErrorBoundary from "./src/components/common/ErrorBoundary/ErrorBoundary";
 import { initSentry } from "./src/utils/sentry";
 import { loadStoredLanguage } from "./src/i18n";

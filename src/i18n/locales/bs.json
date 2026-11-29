@@ -49,7 +49,7 @@
     "bulletStart": "Automatski započinje vašu smjenu kada stignete na gradilište.",
     "bulletStop": "Automatski završava vašu smjenu kada odete — čak i ako je aplikacija zatvorena ili telefon zaključan.",
     "bulletControl": "Ovo možete isključiti u bilo kojem trenutku u postavkama lokacije na telefonu.",
-    "disclaimer": "Vaša lokacija koristi se isključivo za otkrivanje dolaska na gradilišta i odlaska s njih. Nikada se ne dijeli za oglašavanje.",
+    "disclaimer": "Vaša lokacija koristi se isključivo za otkrivanje dolaska na gradilišta i odlaska s njih. Nikada se ne dijeli za oglašavanje. Ako sami započnete vožnju, telefon broji kilometre za knjigu vožnje – ruta se ne čuva.",
     "enable": "Nastavi",
     "deniedTitle": "Lokacija u pozadini je isključena",
     "deniedBody": "Da biste omogućili automatske smjene, dozvolite pristup lokaciji \"Uvijek\" za ByggExp u postavkama telefona.",
@@ -1805,6 +1805,23 @@
   "geofence": {
     "serviceTitle": "Smjena prati lokaciju",
     "serviceBody": "ByggExp evidentira dolazak i odlazak sa gradilišta."
+  },
+  "tripGps": {
+    "serviceTitle": "Vožnja se bilježi",
+    "serviceBody": "ByggExp broji kilometre za knjigu vožnje. Ruta se ne čuva.",
+    "start": "Započni vožnju (GPS)",
+    "end": "Završi vožnju",
+    "running": "Vožnja u toku · {{km}} km",
+    "tag": "GPS",
+    "measured": "GPS: {{km}} km",
+    "introTitle": "Vožnja s GPS-om",
+    "introKm": "Telefon broji kilometre dok vozite – i kada je ekran zaključan ili koristite druge aplikacije.",
+    "introRoute": "Ruta se ne čuva. U knjigu vožnje idu samo km i adrese početka i kraja vožnje.",
+    "introStop": "Kada stignete, dodirnite «Završi vožnju». Upišite svrhu i sačuvajte kao i obično.",
+    "introContinue": "Nastavi",
+    "deniedTitle": "Pristup lokaciji je isključen",
+    "deniedBody": "Dozvolite ByggExpu pristup lokaciji u postavkama telefona da biste izmjerili vožnju.",
+    "startFailed": "Nije moguće započeti vožnju."
   },
   "supplierInvoices": {
     "fromFortnox": "Iz Fortnoxa",

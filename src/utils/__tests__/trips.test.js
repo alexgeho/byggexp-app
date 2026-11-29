@@ -2,8 +2,11 @@ import {
   MAX_TRIPS,
   dayHasTrips,
   editTrip,
+  gpsKmDiffers,
   isEmptyTrip,
+  isGpsTrip,
   kmPatch,
+  newGpsTrip,
   newTrip,
   sumTripsKm,
   tripKm,
@@ -152,5 +155,63 @@ describe("trips (Körjournal)", () => {
     expect(dayHasTrips({ shifts: [{ trips: [{ km: 3 }] }] })).toBe(true);
     expect(dayHasTrips({ shifts: [{ trips: [] }, {}] })).toBe(false);
     expect(dayHasTrips(undefined)).toBe(false);
+  });
+});
+
+describe("GPS trips", () => {
+  const GPS = {
+    from: "A",
+    to: "B",
+    purpose: "C",
+    km: 12.3,
+    source: "gps",
+    gpsKm: 12.3,
+    startedAt: "2026-11-27T07:00:00.000Z",
+    endedAt: "2026-11-27T07:25:00.000Z",
+  };
+
+  it("a GPS trip needs source gps and a measured distance", () => {
+    expect(isGpsTrip(GPS)).toBe(true);
+    expect(isGpsTrip({ ...GPS, gpsKm: null })).toBe(false);
+    expect(isGpsTrip({ ...GPS, source: "manual" })).toBe(false);
+    expect(isGpsTrip({ km: 3 })).toBe(false);
+  });
+
+  it("form → save keeps source, gpsKm and the times; manual trips stay as before", () => {
+    const [row] = tripsToForm([GPS]);
+    expect(row).toMatchObject({ source: "gps", gpsKm: 12.3, km: "12,3" });
+    expect(tripsForSave([{ ...row, km: "14" }])).toEqual([{ ...GPS, km: 14 }]);
+    const [manual] = tripsToForm([{ from: "A", to: "B", purpose: "C", km: 4 }]);
+    expect(manual).toMatchObject({ source: "manual", gpsKm: null });
+    expect(tripsForSave([manual])).toEqual([
+      { from: "A", to: "B", purpose: "C", km: 4 },
+    ]);
+  });
+
+  it("a copy is never a measurement", () => {
+    const [copy] = tripsToForm([GPS], { withOdometer: false, asCopy: true });
+    expect(copy).toMatchObject({
+      source: "manual",
+      gpsKm: null,
+      startedAt: null,
+    });
+    expect(tripsForSave([copy])).toEqual([
+      { from: "A", to: "B", purpose: "C", km: 12.3 },
+    ]);
+  });
+
+  it("new GPS row: km from the phone, Ärende empty; hint only when km was changed", () => {
+    const row = newGpsTrip({ from: "Hem", to: "Bygget", gpsKm: 12.34 });
+    expect(row).toMatchObject({
+      from: "Hem",
+      to: "Bygget",
+      purpose: "",
+      km: "12,3",
+      source: "gps",
+      gpsKm: 12.3,
+    });
+    expect(gpsKmDiffers(row)).toBe(false);
+    expect(gpsKmDiffers(editTrip(row, "km", "15"))).toBe(true);
+    expect(gpsKmDiffers(newTrip())).toBe(false);
   });
 });

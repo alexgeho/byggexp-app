@@ -34,6 +34,9 @@ import {
   MAX_DAY_KM,
   MAX_TRIPS,
   editTrip,
+  gpsKmDiffers,
+  isGpsTrip,
+  newGpsTrip,
   newTrip,
   sumTripsKm,
   tripsForSave,
@@ -41,6 +44,20 @@ import {
 } from "../../../utils/trips";
 import { formatDecimal, parseDecimal } from "../../../utils/parseDecimal";
 import { pickUploadAssets } from "../../../utils/uploadPicker";
+import {
+  clearFinishedTrip,
+  getRunningTrip,
+  hasSeenTripIntro,
+  keepFinishedTrip,
+  markTripIntroSeen,
+  readRunningTrip,
+  requestTripPermission,
+  runningTripKm,
+  startTripGps,
+  stopTripGps,
+  takeFinishedTrip,
+} from "../../../utils/tripGps";
+import { TripGpsIntroSheet } from "../../../components/common/TripGpsIntroSheet/TripGpsIntroSheet";
 import { FilterSelector } from "../../../components/common/FilterSelector/FilterSelector";
 import { BackButton } from "../../../components/common/BackButton/BackButton";
 import {
@@ -79,6 +96,9 @@ const tint = (hex) => `${hex}2E`;
 // Accepts a comma or a dot, ignores anything else a keyboard might slip in;
 // blank is zero.
 const toNumber = (value) => parseDecimal(value) ?? 0;
+
+// How often the running trip's km are re-read while the screen is open.
+const LIVE_KM_POLL_MS = 3000;
 
 // The server's own words for a rejected report (400), else null.
 const serverMessage = (error) => {
@@ -121,6 +141,12 @@ export default function DayReportScreen() {
   const hiddenReportFields = useHiddenReportFields();
   const showMileage = !hiddenReportFields.includes("mileage");
   const showTrips = showMileage && tripsSupported;
+  // «Starta resa (GPS)» — only when the backend stores GPS trips.
+  const showGpsTrips = showTrips && shift.tripsGps === true;
+  // The running GPS trip ({startedAt, totalMeters, …}) or null.
+  const [runningTrip, setRunningTrip] = useState(null);
+  const [tripGpsBusy, setTripGpsBusy] = useState(false);
+  const [tripIntroVisible, setTripIntroVisible] = useState(false);
   const [travelHours, setTravelHours] = useState(
     shift.travelMinutes ? String(shift.travelMinutes / 60) : "",
   );
@@ -200,6 +226,95 @@ export default function DayReportScreen() {
       active = false;
     };
   }, [projectId, showTrips]);
+
+  // A GPS trip keeps running when the app is closed: pick it up again, and
+  // an ended trip of this day that was never saved comes back to the list.
+  useEffect(() => {
+    if (!showGpsTrips) return undefined;
+    let active = true;
+    getRunningTrip()
+      .then((state) => {
+        if (active) setRunningTrip(state);
+      })
+      .catch(() => {});
+    takeFinishedTrip(shiftId)
+      .then((finished) => {
+        if (!active || !finished) return;
+        setTrips((previous) => [...previous, newGpsTrip(finished)]);
+        setTripsDirty(true);
+        setOdometerOpen((previous) => [...previous, false]);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [showGpsTrips, shiftId]);
+
+  // Live km while the trip runs.
+  const tripRunning = Boolean(runningTrip);
+  useEffect(() => {
+    if (!tripRunning) return undefined;
+    const timer = setInterval(() => {
+      readRunningTrip()
+        .then((state) => setRunningTrip(state))
+        .catch(() => {});
+    }, LIVE_KM_POLL_MS);
+    return () => clearInterval(timer);
+  }, [tripRunning]);
+
+  const beginGpsTrip = async () => {
+    if (tripGpsBusy) return;
+    setTripGpsBusy(true);
+    try {
+      if (!(await requestTripPermission())) {
+        Alert.alert(t("tripGps.deniedTitle"), t("tripGps.deniedBody"));
+        return;
+      }
+      setRunningTrip(await startTripGps({ shiftId }));
+    } catch (error) {
+      console.error("Failed to start GPS trip:", error);
+      Alert.alert(t("common.error"), t("tripGps.startFailed"));
+    } finally {
+      setTripGpsBusy(false);
+    }
+  };
+
+  const startGpsTrip = async () => {
+    if (tripGpsBusy) return;
+    if (!(await hasSeenTripIntro())) {
+      setTripIntroVisible(true);
+      return;
+    }
+    await beginGpsTrip();
+  };
+
+  const continueTripIntro = async () => {
+    setTripIntroVisible(false);
+    await markTripIntroSeen();
+    await beginGpsTrip();
+  };
+
+  const endGpsTrip = async () => {
+    if (tripGpsBusy) return;
+    setTripGpsBusy(true);
+    try {
+      const finished = await stopTripGps();
+      setRunningTrip(null);
+      if (!finished) return;
+      await keepFinishedTrip(shiftId, finished);
+      setTrips((previous) =>
+        previous.length >= MAX_TRIPS
+          ? previous
+          : [...previous, newGpsTrip(finished)],
+      );
+      setTripsDirty(true);
+      setOdometerOpen((previous) => [...previous, false]);
+    } catch (error) {
+      console.error("Failed to end GPS trip:", error);
+    } finally {
+      setTripGpsBusy(false);
+    }
+  };
 
   const tripsKm = sumTripsKm(trips);
 
@@ -350,7 +465,11 @@ export default function DayReportScreen() {
     if (!tripsSupported) return;
     // Yesterday's trips again — without the odometer, which is never the
     // same two days running.
-    const lastTrips = tripsToForm(lastReport.trips, { withOdometer: false });
+    // A copied GPS trip is not a measurement: it becomes a manual trip.
+    const lastTrips = tripsToForm(lastReport.trips, {
+      withOdometer: false,
+      asCopy: true,
+    });
     setTrips(lastTrips);
     setTripsDirty(true);
     setOdometerOpen(lastTrips.map(() => false));
@@ -379,6 +498,7 @@ export default function DayReportScreen() {
         perDiem,
         dayNote: dayNote.trim(),
       });
+      if (showTrips && tripsDirty) await clearFinishedTrip(shiftId);
       showSuccess({ title: t("dayReport.saved") });
       navigation.goBack();
     } catch (error) {
@@ -520,6 +640,25 @@ export default function DayReportScreen() {
                     <View key={trip.key}>
                       <View style={styles.rowSep} />
                       <View style={styles.trip}>
+                        {isGpsTrip(trip) ? (
+                          <View style={styles.tripMeta}>
+                            <View style={styles.gpsTag}>
+                              <Text style={styles.gpsTagText}>
+                                {t("tripGps.tag")}
+                              </Text>
+                            </View>
+                            {gpsKmDiffers(trip) ? (
+                              <Text
+                                testID="trip-gps-hint"
+                                style={styles.gpsHint}
+                              >
+                                {t("tripGps.measured", {
+                                  km: formatDecimal(trip.gpsKm),
+                                })}
+                              </Text>
+                            ) : null}
+                          </View>
+                        ) : null}
                         <View style={styles.tripRow}>
                           <TextInput
                             style={styles.tripInput}
@@ -623,6 +762,57 @@ export default function DayReportScreen() {
                       </View>
                     </View>
                   ))}
+
+                  {/* GPS trip — running row, or the button to start one. */}
+                  {showGpsTrips && runningTrip ? (
+                    <>
+                      <View style={styles.rowSep} />
+                      <View style={styles.fieldRow}>
+                        <Text
+                          testID="trip-gps-live"
+                          style={styles.fieldLabel}
+                          numberOfLines={1}
+                        >
+                          {t("tripGps.running", {
+                            km: formatDecimal(runningTripKm(runningTrip)),
+                          })}
+                        </Text>
+                        <TouchableOpacity
+                          testID="trip-gps-end"
+                          style={styles.endTrip}
+                          onPress={endGpsTrip}
+                          disabled={tripGpsBusy}
+                          activeOpacity={0.85}
+                          accessibilityRole="button"
+                        >
+                          {tripGpsBusy ? (
+                            <ActivityIndicator color="#0785F4" size="small" />
+                          ) : (
+                            <Text style={styles.endTripText}>
+                              {t("tripGps.end")}
+                            </Text>
+                          )}
+                        </TouchableOpacity>
+                      </View>
+                    </>
+                  ) : null}
+
+                  {showGpsTrips && !runningTrip && trips.length < MAX_TRIPS ? (
+                    <>
+                      <View style={styles.rowSep} />
+                      <TouchableOpacity
+                        testID="trip-gps-start"
+                        style={styles.fieldRow}
+                        onPress={startGpsTrip}
+                        disabled={tripGpsBusy}
+                        activeOpacity={0.7}
+                      >
+                        <Text style={styles.addTripText}>
+                          {`＋ ${t("tripGps.start")}`}
+                        </Text>
+                      </TouchableOpacity>
+                    </>
+                  ) : null}
 
                   {showTrips && trips.length < MAX_TRIPS ? (
                     <>
@@ -783,6 +973,11 @@ export default function DayReportScreen() {
           </View>
         </KeyboardAvoidingView>
       </View>
+      <TripGpsIntroSheet
+        visible={tripIntroVisible}
+        onContinue={continueTripIntro}
+        onClose={() => setTripIntroVisible(false)}
+      />
     </View>
   );
 }
@@ -902,6 +1097,25 @@ const createStyles = (c) =>
     odometerToggle: { minHeight: 32, justifyContent: "center" },
     odometerToggleText: { color: "#0785F4", fontSize: 15 },
     addTripText: { color: "#0785F4", fontSize: 16, fontWeight: "600" },
+    tripMeta: { flexDirection: "row", alignItems: "center", gap: 8 },
+    gpsTag: {
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: radius.control,
+      backgroundColor: tint("#0785F4"),
+    },
+    gpsTagText: { color: "#0785F4", fontSize: 12, fontWeight: "700" },
+    gpsHint: { color: c.textMuted, fontSize: 13 },
+    endTrip: {
+      height: size.control,
+      paddingHorizontal: 20,
+      borderRadius: radius.control,
+      // A secondary action: the one solid blue button stays Spara.
+      backgroundColor: c.inputSurface,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    endTripText: { color: "#0785F4", fontSize: 15, fontWeight: "700" },
     rowSep: {
       height: StyleSheet.hairlineWidth,
       backgroundColor: c.divider,

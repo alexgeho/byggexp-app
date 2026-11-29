@@ -49,7 +49,7 @@
     "bulletStart": "Starter skiftet ditt automatisk når du ankommer prosjektstedet.",
     "bulletStop": "Avslutter skiftet ditt automatisk når du drar — selv om appen er lukket eller telefonen er låst.",
     "bulletControl": "Du kan slå dette av når som helst i posisjonsinnstillingene på telefonen.",
-    "disclaimer": "Posisjonen din brukes bare til å oppdage når du ankommer og forlater prosjektstedene dine. Den deles aldri for annonsering.",
+    "disclaimer": "Posisjonen din brukes bare til å oppdage når du ankommer og forlater prosjektstedene dine. Den deles aldri for annonsering. Hvis du selv starter en tur, teller telefonen kilometer til kjøreboken – ruten lagres ikke.",
     "enable": "Fortsett",
     "deniedTitle": "Bakgrunnsposisjon er avslått",
     "deniedBody": "For å aktivere automatiske skift, tillat posisjonstilgang \"Alltid\" for ByggExp i telefoninnstillingene.",
@@ -1802,6 +1802,23 @@
   "geofence": {
     "serviceTitle": "Arbeidsøkten følger posisjonen",
     "serviceBody": "ByggExp stempler deg inn og ut når du kommer til og forlater arbeidsplassen."
+  },
+  "tripGps": {
+    "serviceTitle": "Tur registreres",
+    "serviceBody": "ByggExp teller kilometer for kjøreboken. Ruten lagres ikke.",
+    "start": "Start tur (GPS)",
+    "end": "Avslutt tur",
+    "running": "Tur pågår · {{km}} km",
+    "tag": "GPS",
+    "measured": "GPS: {{km}} km",
+    "introTitle": "Tur med GPS",
+    "introKm": "Telefonen teller kilometer mens du kjører – også med låst skjerm eller når du bruker andre apper.",
+    "introRoute": "Ruten lagres ikke. Bare antall km og adressene der turen starter og slutter havner i kjøreboken.",
+    "introStop": "Trykk «Avslutt tur» når du er fremme. Fyll inn ærendet og lagre som vanlig.",
+    "introContinue": "Fortsett",
+    "deniedTitle": "Posisjonstilgang er slått av",
+    "deniedBody": "Tillat posisjonstilgang for ByggExp i telefonens innstillinger for å måle turen.",
+    "startFailed": "Kunne ikke starte turen."
   },
   "supplierInvoices": {
     "fromFortnox": "Fra Fortnox",

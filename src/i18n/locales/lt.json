@@ -49,7 +49,7 @@
     "bulletStart": "Automatiškai pradeda pamainą, kai atvykstate į objektą.",
     "bulletStop": "Automatiškai užbaigia pamainą, kai išvykstate — net jei programėlė uždaryta arba telefonas užrakintas.",
     "bulletControl": "Bet kada galite tai išjungti telefono vietos nustatymuose.",
-    "disclaimer": "Jūsų buvimo vieta naudojama tik atvykimui į objektus ir išvykimui iš jų aptikti. Ji niekada nebus perduota reklamos tikslais.",
+    "disclaimer": "Jūsų buvimo vieta naudojama tik atvykimui į objektus ir išvykimui iš jų aptikti. Ji niekada nebus perduota reklamos tikslais. Jei patys pradedate kelionę, telefonas skaičiuoja kilometrus kelionių žurnalui – maršrutas nesaugomas.",
     "enable": "Tęsti",
     "deniedTitle": "Vietos nustatymas fone išjungtas",
     "deniedBody": "Kad įjungtumėte automatines pamainas, telefono nustatymuose leiskite ByggExp prieigą prie vietos „Visada“.",
@@ -1806,6 +1806,23 @@
   "geofence": {
     "serviceTitle": "Pamaina seka vietą",
     "serviceBody": "ByggExp registruoja atvykimą ir išvykimą iš objekto."
+  },
+  "tripGps": {
+    "serviceTitle": "Kelionė registruojama",
+    "serviceBody": "ByggExp skaičiuoja kilometrus kelionių žurnalui. Maršrutas nesaugomas.",
+    "start": "Pradėti kelionę (GPS)",
+    "end": "Baigti kelionę",
+    "running": "Kelionė vyksta · {{km}} km",
+    "tag": "GPS",
+    "measured": "GPS: {{km}} km",
+    "introTitle": "Kelionė su GPS",
+    "introKm": "Telefonas skaičiuoja kilometrus, kol važiuojate – net užrakinus ekraną ar naudojant kitas programėles.",
+    "introRoute": "Maršrutas nesaugomas. Į žurnalą patenka tik km ir kelionės pradžios bei pabaigos adresai.",
+    "introStop": "Atvykę paspauskite «Baigti kelionę». Įrašykite tikslą ir išsaugokite kaip įprasta.",
+    "introContinue": "Tęsti",
+    "deniedTitle": "Vietos prieiga išjungta",
+    "deniedBody": "Telefono nustatymuose leiskite ByggExp naudoti vietą, kad būtų galima išmatuoti kelionę.",
+    "startFailed": "Nepavyko pradėti kelionės."
   },
   "supplierInvoices": {
     "fromFortnox": "Iš Fortnox",

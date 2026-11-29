@@ -49,7 +49,7 @@
     "bulletStart": "Alustab su vahetust automaatselt, kui saabud projektiplatsile.",
     "bulletStop": "Lõpetab su vahetuse automaatselt, kui lahkud — isegi kui äpp on suletud või telefon lukus.",
     "bulletControl": "Saad selle igal ajal välja lülitada telefoni asukohaseadetes.",
-    "disclaimer": "Su asukohta kasutatakse ainult selleks, et tuvastada projektiplatsile saabumist ja sealt lahkumist. Seda ei jagata kunagi reklaami eesmärgil.",
+    "disclaimer": "Su asukohta kasutatakse ainult selleks, et tuvastada projektiplatsile saabumist ja sealt lahkumist. Seda ei jagata kunagi reklaami eesmärgil. Kui alustad ise sõitu, loeb telefon sõidupäeviku jaoks kilomeetreid – marsruuti ei salvestata.",
     "enable": "Jätka",
     "deniedTitle": "Taustaasukoht on välja lülitatud",
     "deniedBody": "Automaatsete vahetuste sisselülitamiseks luba ByggExp'ile telefoni seadetes asukoha juurdepääs „Alati“.",
@@ -1802,6 +1802,23 @@
   "geofence": {
     "serviceTitle": "Vahetus jälgib asukohta",
     "serviceBody": "ByggExp märgib sisse ja välja, kui saabud objektile ja lahkud sealt."
+  },
+  "tripGps": {
+    "serviceTitle": "Sõitu salvestatakse",
+    "serviceBody": "ByggExp loeb sõidupäeviku jaoks kilomeetreid. Marsruuti ei salvestata.",
+    "start": "Alusta sõitu (GPS)",
+    "end": "Lõpeta sõit",
+    "running": "Sõit käib · {{km}} km",
+    "tag": "GPS",
+    "measured": "GPS: {{km}} km",
+    "introTitle": "Sõit GPS-iga",
+    "introKm": "Telefon loeb sõidu ajal kilomeetreid – ka lukus ekraaniga või kui kasutad teisi rakendusi.",
+    "introRoute": "Marsruuti ei salvestata. Sõidupäevikusse lähevad ainult km ning sõidu algus- ja lõpuaadress.",
+    "introStop": "Vajuta «Lõpeta sõit», kui oled kohal. Täida eesmärk ja salvesta nagu tavaliselt.",
+    "introContinue": "Jätka",
+    "deniedTitle": "Asukohaluba on välja lülitatud",
+    "deniedBody": "Luba ByggExpil telefoni seadetes asukohta kasutada, et sõitu mõõta.",
+    "startFailed": "Sõitu ei õnnestunud alustada."
   },
   "supplierInvoices": {
     "fromFortnox": "Fortnoxist",

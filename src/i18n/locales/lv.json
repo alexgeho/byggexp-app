@@ -49,7 +49,7 @@
     "bulletStart": "Automātiski sāk maiņu, kad ierodaties objektā.",
     "bulletStop": "Automātiski beidz maiņu, kad aizejat — pat ja lietotne ir aizvērta vai tālrunis ir bloķēts.",
     "bulletControl": "Jūs varat to izslēgt jebkurā laikā tālruņa atrašanās vietas iestatījumos.",
-    "disclaimer": "Jūsu atrašanās vieta tiek izmantota tikai, lai noteiktu ierašanos objektos un aiziešanu no tiem. Tā nekad netiek koplietota reklāmas nolūkos.",
+    "disclaimer": "Jūsu atrašanās vieta tiek izmantota tikai, lai noteiktu ierašanos objektos un aiziešanu no tiem. Tā nekad netiek koplietota reklāmas nolūkos. Ja pats sākat braucienu, tālrunis skaita kilometrus braucienu žurnālam – maršruts netiek saglabāts.",
     "enable": "Turpināt",
     "deniedTitle": "Fona atrašanās vieta ir izslēgta",
     "deniedBody": "Lai iespējotu automātiskās maiņas, tālruņa iestatījumos atļaujiet ByggExp piekļuvi atrašanās vietai “Vienmēr”.",
@@ -1803,6 +1803,23 @@
   "geofence": {
     "serviceTitle": "Maiņa seko atrašanās vietai",
     "serviceBody": "ByggExp atzīmē ierašanos un aiziešanu no objekta."
+  },
+  "tripGps": {
+    "serviceTitle": "Brauciens tiek reģistrēts",
+    "serviceBody": "ByggExp skaita kilometrus braucienu žurnālam. Maršruts netiek saglabāts.",
+    "start": "Sākt braucienu (GPS)",
+    "end": "Beigt braucienu",
+    "running": "Brauciens notiek · {{km}} km",
+    "tag": "GPS",
+    "measured": "GPS: {{km}} km",
+    "introTitle": "Brauciens ar GPS",
+    "introKm": "Tālrunis skaita kilometrus, kamēr jūs braucat – arī ar bloķētu ekrānu vai kad izmantojat citas lietotnes.",
+    "introRoute": "Maršruts netiek saglabāts. Žurnālā nonāk tikai km un brauciena sākuma un beigu adrese.",
+    "introStop": "Kad esat galā, nospiediet «Beigt braucienu». Aizpildiet mērķi un saglabājiet kā parasti.",
+    "introContinue": "Turpināt",
+    "deniedTitle": "Atrašanās vietas piekļuve ir izslēgta",
+    "deniedBody": "Atļaujiet ByggExp piekļuvi atrašanās vietai tālruņa iestatījumos, lai izmērītu braucienu.",
+    "startFailed": "Neizdevās sākt braucienu."
   },
   "supplierInvoices": {
     "fromFortnox": "No Fortnox",

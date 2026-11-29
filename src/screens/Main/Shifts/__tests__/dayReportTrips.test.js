@@ -5,6 +5,7 @@ import { Alert, Text, TextInput, TouchableOpacity } from "react-native";
 import { ThemeProvider } from "../../../../theme/ThemeContext";
 import DayReportScreen from "../DayReportScreen";
 import { companyService, shiftService } from "../../../../services";
+import * as tripGps from "../../../../utils/tripGps";
 
 jest.mock("react-native-vector-icons/Feather", () => "Icon");
 jest.mock("@react-native-async-storage/async-storage", () =>
@@ -30,6 +31,29 @@ jest.mock("../../../../components/common/BackButton/BackButton", () => ({
 jest.mock("../../../../contexts/FeedbackContext", () => ({
   useFeedback: () => ({ showSuccess: jest.fn() }),
 }));
+jest.mock("../../../../utils/tripGps", () => ({
+  getRunningTrip: jest.fn(async () => null),
+  readRunningTrip: jest.fn(async () => null),
+  hasSeenTripIntro: jest.fn(async () => false),
+  markTripIntroSeen: jest.fn(async () => {}),
+  requestTripPermission: jest.fn(async () => true),
+  runningTripKm: (state) =>
+    Math.round((Number(state?.totalMeters) || 0) / 100) / 10,
+  startTripGps: jest.fn(async () => ({
+    startedAt: "2026-11-27T07:00:00.000Z",
+    totalMeters: 0,
+  })),
+  stopTripGps: jest.fn(async () => ({
+    from: "Hemvägen 2, Lund",
+    to: "Storgatan 1, Malmö",
+    gpsKm: 12.3,
+    startedAt: "2026-11-27T07:00:00.000Z",
+    endedAt: "2026-11-27T07:25:00.000Z",
+  })),
+  keepFinishedTrip: jest.fn(async () => {}),
+  takeFinishedTrip: jest.fn(async () => null),
+  clearFinishedTrip: jest.fn(async () => {}),
+}));
 jest.mock("../../../../services", () => ({
   shiftService: {
     getLastDayReport: jest.fn(async () => null),
@@ -50,6 +74,7 @@ const flush = async () => {
   });
 };
 
+const mountedTrees = [];
 const render = async (shift) => {
   mockRouteParams = { shift };
   let tree;
@@ -61,6 +86,7 @@ const render = async (shift) => {
     );
   });
   await flush();
+  mountedTrees.push(tree);
   return tree;
 };
 
@@ -297,5 +323,127 @@ describe("Dagens rapport — Körjournal", () => {
     expect(lastPayload().perDiem).toBe("full");
     expect(lastPayload().travelKm).toBe(12);
     expect("trips" in lastPayload()).toBe(false);
+  });
+});
+
+describe("Dagens rapport — GPS-resa", () => {
+  const GPS_SHIFT = { ...SHIFT, travelKm: 0, tripsGps: true };
+  const press = async (tree, testID) => {
+    const node = tree.root.findByProps({ testID });
+    await act(async () => {
+      await node.props.onPress();
+    });
+    await flush();
+  };
+  const byTestId = (tree, testID) =>
+    tree.root.findAll((node) => node.props.testID === testID);
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    companyService.getMyCompany.mockResolvedValue({});
+  });
+
+  // The running trip polls its km: unmount so no timer outlives the test.
+  afterEach(() => {
+    act(() => {
+      mountedTrees.splice(0).forEach((tree) => tree.unmount());
+    });
+  });
+
+  it("no tripsGps flag from the server → no GPS button", async () => {
+    const tree = await render(SHIFT);
+    expect(byTestId(tree, "trip-gps-start")).toEqual([]);
+  });
+
+  it("first use: explanation → permission → running row → ended trip is a GPS trip", async () => {
+    const tree = await render(GPS_SHIFT);
+    await press(tree, "trip-gps-start");
+    expect(tripGps.startTripGps).not.toHaveBeenCalled();
+    await press(tree, "trip-gps-intro-continue");
+    expect(tripGps.markTripIntroSeen).toHaveBeenCalled();
+    expect(tripGps.requestTripPermission).toHaveBeenCalled();
+    expect(tripGps.startTripGps).toHaveBeenCalledWith({ shiftId: "s1" });
+    expect(byTestId(tree, "trip-gps-start")).toEqual([]);
+    expect(byTestId(tree, "trip-gps-live").length).toBeGreaterThan(0);
+
+    await press(tree, "trip-gps-end");
+    expect(tripGps.keepFinishedTrip).toHaveBeenCalled();
+    expect(inputByLabel(tree, "dayReport.tripFrom")[0].props.value).toBe(
+      "Hemvägen 2, Lund",
+    );
+    expect(inputByLabel(tree, "dayReport.tripPurpose")[0].props.value).toBe("");
+    const km = inputByLabel(tree, "dayReport.tripKm")[0];
+    expect(km.props.value).toBe("12,3");
+    expect(hasText(tree, "tripGps.tag")).toBe(true);
+    expect(byTestId(tree, "trip-gps-hint")).toEqual([]);
+
+    // Km stays editable; a changed value shows what the phone measured.
+    await act(async () => km.props.onChangeText("14"));
+    expect(byTestId(tree, "trip-gps-hint").length).toBeGreaterThan(0);
+
+    await pressByText(tree, "common.save");
+    expect(lastPayload().travelKm).toBe(14);
+    expect(lastPayload().trips).toEqual([
+      {
+        from: "Hemvägen 2, Lund",
+        to: "Storgatan 1, Malmö",
+        purpose: "",
+        km: 14,
+        source: "gps",
+        gpsKm: 12.3,
+        startedAt: "2026-11-27T07:00:00.000Z",
+        endedAt: "2026-11-27T07:25:00.000Z",
+      },
+    ]);
+    expect(tripGps.clearFinishedTrip).toHaveBeenCalledWith("s1");
+  });
+
+  it("explanation already seen → straight to permission; denied → no trip", async () => {
+    tripGps.hasSeenTripIntro.mockResolvedValueOnce(true);
+    tripGps.requestTripPermission.mockResolvedValueOnce(false);
+    const tree = await render(GPS_SHIFT);
+    await press(tree, "trip-gps-start");
+    expect(tripGps.startTripGps).not.toHaveBeenCalled();
+    expect(Alert.alert).toHaveBeenCalledWith(
+      "tripGps.deniedTitle",
+      "tripGps.deniedBody",
+    );
+  });
+
+  it("a trip still running (app was closed) is shown on open", async () => {
+    tripGps.getRunningTrip.mockResolvedValueOnce({
+      startedAt: "2026-11-27T07:00:00.000Z",
+      totalMeters: 5400,
+    });
+    const tree = await render(GPS_SHIFT);
+    expect(byTestId(tree, "trip-gps-end").length).toBeGreaterThan(0);
+    expect(byTestId(tree, "trip-gps-start")).toEqual([]);
+  });
+
+  it("saved GPS trips keep their fields; «Kopiera» turns them into manual trips", async () => {
+    const gpsTrip = {
+      from: "A",
+      to: "B",
+      purpose: "C",
+      km: 12.3,
+      source: "gps",
+      gpsKm: 12.3,
+      startedAt: "2026-11-26T07:00:00.000Z",
+      endedAt: "2026-11-26T07:25:00.000Z",
+    };
+    shiftService.getLastDayReport.mockResolvedValueOnce({
+      shiftDate: "2026-11-26",
+      travelKm: 12.3,
+      trips: [gpsTrip],
+    });
+    const tree = await render({ ...GPS_SHIFT, trips: [gpsTrip] });
+    expect(hasText(tree, "tripGps.tag")).toBe(true);
+    await pressByText(tree, "dayReport.copyLast");
+    expect(hasText(tree, "tripGps.tag")).toBe(false);
+    await pressByText(tree, "common.save");
+    expect(lastPayload().trips).toEqual([
+      { from: "A", to: "B", purpose: "C", km: 12.3 },
+    ]);
   });
 });

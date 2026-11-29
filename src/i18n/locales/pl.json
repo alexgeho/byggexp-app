@@ -49,7 +49,7 @@
     "bulletStart": "Rozpoczyna zmianę automatycznie, gdy dotrzesz na plac budowy.",
     "bulletStop": "Kończy zmianę automatycznie, gdy wyjdziesz — nawet jeśli aplikacja jest zamknięta lub telefon zablokowany.",
     "bulletControl": "Możesz to wyłączyć w każdej chwili w ustawieniach lokalizacji telefonu.",
-    "disclaimer": "Twoja lokalizacja służy wyłącznie do wykrywania przybycia na plac budowy i jego opuszczenia. Nigdy nie jest udostępniana do celów reklamowych.",
+    "disclaimer": "Twoja lokalizacja służy wyłącznie do wykrywania przybycia na plac budowy i jego opuszczenia. Nigdy nie jest udostępniana do celów reklamowych. Jeśli sam rozpoczniesz przejazd, telefon liczy kilometry do ewidencji przebiegu – trasa nie jest zapisywana.",
     "enable": "Kontynuuj",
     "deniedTitle": "Lokalizacja w tle jest wyłączona",
     "deniedBody": "Aby włączyć automatyczne zmiany, zezwól na dostęp do lokalizacji „Zawsze” dla ByggExp w ustawieniach telefonu.",
@@ -1806,6 +1806,23 @@
   "geofence": {
     "serviceTitle": "Zmiana śledzi lokalizację",
     "serviceBody": "ByggExp odbija wejście i wyjście, gdy docierasz na budowę i ją opuszczasz."
+  },
+  "tripGps": {
+    "serviceTitle": "Trasa jest rejestrowana",
+    "serviceBody": "ByggExp liczy kilometry do ewidencji przebiegu. Trasa nie jest zapisywana.",
+    "start": "Rozpocznij przejazd (GPS)",
+    "end": "Zakończ przejazd",
+    "running": "Przejazd trwa · {{km}} km",
+    "tag": "GPS",
+    "measured": "GPS: {{km}} km",
+    "introTitle": "Przejazd z GPS",
+    "introKm": "Telefon liczy kilometry podczas jazdy – także przy zablokowanym ekranie lub gdy używasz innych aplikacji.",
+    "introRoute": "Trasa nie jest zapisywana. Do ewidencji trafiają tylko km oraz adresy początku i końca przejazdu.",
+    "introStop": "Po dojechaniu naciśnij «Zakończ przejazd». Uzupełnij cel i zapisz jak zwykle.",
+    "introContinue": "Dalej",
+    "deniedTitle": "Dostęp do lokalizacji jest wyłączony",
+    "deniedBody": "Zezwól ByggExp na dostęp do lokalizacji w ustawieniach telefonu, aby zmierzyć przejazd.",
+    "startFailed": "Nie udało się rozpocząć przejazdu."
   },
   "supplierInvoices": {
     "fromFortnox": "Z Fortnox",

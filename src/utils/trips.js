@@ -4,6 +4,11 @@
 // backend's `trips` ({from, to, purpose, km, odometerStart?, odometerEnd?},
 // max 20) and the day's travelKm, which is always the sum of the trips so an
 // older backend that drops `trips` still stores the right kilometres.
+//
+// A trip measured by the phone (Starta resa (GPS)) also carries source "gps",
+// gpsKm (what the phone counted) and startedAt/endedAt. Its km field stays
+// editable; gpsKm is kept as measured. A copied trip is never a measurement:
+// copies are always manual.
 
 import { parseDecimal, round1 } from "./parseDecimal";
 
@@ -36,6 +41,17 @@ export const sumTripsKm = (trips = []) =>
     ),
   );
 
+// Measured by the phone: source "gps" with a measured distance.
+export const isGpsTrip = (trip = {}) =>
+  trip?.source === "gps" &&
+  trip?.gpsKm !== null &&
+  trip?.gpsKm !== undefined &&
+  Number.isFinite(Number(trip.gpsKm));
+
+// The km field no longer says what the phone measured → «GPS: 12,3 km».
+export const gpsKmDiffers = (trip = {}) =>
+  isGpsTrip(trip) && round1(tripKm(trip)) !== round1(trip.gpsKm);
+
 // A trip with neither km nor odometer says nothing to Skatteverket: dropped.
 export const isEmptyTrip = (trip = {}) =>
   tripKm(trip) <= 0 &&
@@ -59,6 +75,12 @@ export const tripsForSave = (trips = []) =>
         out.odometerStart = Math.round(num(trip.odometerStart));
       if (hasValue(trip.odometerEnd))
         out.odometerEnd = Math.round(num(trip.odometerEnd));
+      if (isGpsTrip(trip)) {
+        out.source = "gps";
+        out.gpsKm = round1(trip.gpsKm);
+        out.startedAt = trip.startedAt || null;
+        out.endedAt = trip.endedAt || null;
+      }
       return out;
     });
 
@@ -72,10 +94,22 @@ const asText = (value) =>
   value === null || value === undefined || value === "" ? "" : String(value);
 const kmText = (value) => (value ? String(value).replace(".", ",") : "");
 
+// The manual trip's GPS fields — every row carries them.
+const MANUAL = {
+  source: "manual",
+  gpsKm: null,
+  startedAt: null,
+  endedAt: null,
+};
+
 // API trips (shift.trips / last-report trips) → form rows. `withOdometer:
 // false` leaves the odometer out (repeating yesterday's trips: the readings
-// are never the same two days running).
-export const tripsToForm = (trips = [], { withOdometer = true } = {}) =>
+// are never the same two days running). `asCopy: true` turns GPS trips into
+// manual ones: copying a measured trip is not a measurement.
+export const tripsToForm = (
+  trips = [],
+  { withOdometer = true, asCopy = false } = {},
+) =>
   (Array.isArray(trips) ? trips : []).slice(0, MAX_TRIPS).map((trip) => ({
     key: nextKey(),
     from: asText(trip?.from),
@@ -85,6 +119,14 @@ export const tripsToForm = (trips = [], { withOdometer = true } = {}) =>
     kmFromOdometer: false,
     odometerStart: withOdometer ? asText(trip?.odometerStart) : "",
     odometerEnd: withOdometer ? asText(trip?.odometerEnd) : "",
+    ...(!asCopy && isGpsTrip(trip)
+      ? {
+          source: "gps",
+          gpsKm: round1(trip.gpsKm),
+          startedAt: trip.startedAt || null,
+          endedAt: trip.endedAt || null,
+        }
+      : MANUAL),
   }));
 
 // A new row: to the project's address, on the project's errand. The first
@@ -98,6 +140,29 @@ export const newTrip = ({ address = "", projectName = "", km = 0 } = {}) => ({
   kmFromOdometer: false,
   odometerStart: "",
   odometerEnd: "",
+  ...MANUAL,
+});
+
+// A row for a trip the phone just measured. Ärende is left for the worker.
+export const newGpsTrip = ({
+  from = "",
+  to = "",
+  gpsKm = 0,
+  startedAt = null,
+  endedAt = null,
+} = {}) => ({
+  key: nextKey(),
+  from,
+  to,
+  purpose: "",
+  km: kmText(round1(gpsKm)),
+  kmFromOdometer: false,
+  odometerStart: "",
+  odometerEnd: "",
+  source: "gps",
+  gpsKm: round1(gpsKm),
+  startedAt,
+  endedAt,
 });
 
 // Apply one field edit to a trip row. Km typed by hand is the worker's and
