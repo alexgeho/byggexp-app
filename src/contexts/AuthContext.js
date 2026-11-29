@@ -28,6 +28,7 @@ import {
 // barrel would pull all ~19 service modules (+ axios) into the cold-start graph.
 import { authService } from "../services/auth.service";
 import { userService } from "../services/user.service";
+import { clearTripsOnLogout } from "../utils/tripGpsState";
 import { logUserActivity } from "../services/user-activity.service";
 import { jwtDecode } from "jwt-decode";
 import { unregisterPushToken } from "../services/notifications.service";
@@ -298,6 +299,9 @@ export const AuthProvider = ({ children }) => {
     await unregisterPushToken().catch((error) => {
       console.error("AuthContext: Failed to unregister push token:", error);
     });
+    // A running GPS trip and unsaved ended trips are this user's: stop and
+    // forget them.
+    await clearTripsOnLogout();
     await removeToken();
     await removeRefreshToken();
     await removeUser();

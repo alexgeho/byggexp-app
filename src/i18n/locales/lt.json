@@ -1822,7 +1822,15 @@
     "introContinue": "Tęsti",
     "deniedTitle": "Vietos prieiga išjungta",
     "deniedBody": "Telefono nustatymuose leiskite ByggExp naudoti vietą, kad būtų galima išmatuoti kelionę.",
-    "startFailed": "Nepavyko pradėti kelionės."
+    "startFailed": "Nepavyko pradėti kelionės.",
+    "runningOther": "Kelionė vyksta — pradėta {{date}} · {{km}} km",
+    "preciseTitle": "Reikia tikslios vietos",
+    "preciseBody": "GPS kelionėms reikia tikslios vietos. Telefono nustatymuose įjunkite tikslią vietą ByggExp.",
+    "shiftStreamBusy": "GPS kelionės negalima pradėti, kol automatinės pamainos seka vietą. Pridėkite kelionę rankiniu būdu.",
+    "simulatedTitle": "Imituota vieta",
+    "simulatedBody": "Telefonas naudojo imituotą vietą. Kelionė išsaugoma be GPS – įveskite km patys.",
+    "savedForOther": "Kelionė išsaugota pamainai {{date}}.",
+    "waiting": "{{count}} GPS kelionės laukia – daugiausia 20 kelionių per dieną."
   },
   "supplierInvoices": {
     "fromFortnox": "Iš Fortnox",

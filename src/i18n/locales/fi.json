@@ -1818,7 +1818,15 @@
     "introContinue": "Jatka",
     "deniedTitle": "Sijaintilupa on pois päältä",
     "deniedBody": "Salli ByggExpille sijainnin käyttö puhelimen asetuksista matkan mittaamiseksi.",
-    "startFailed": "Matkaa ei voitu aloittaa."
+    "startFailed": "Matkaa ei voitu aloittaa.",
+    "runningOther": "Matka käynnissä — aloitettu {{date}} · {{km}} km",
+    "preciseTitle": "Tarkka sijainti tarvitaan",
+    "preciseBody": "GPS-matkat tarvitsevat tarkan sijainnin. Ota tarkka sijainti käyttöön ByggExpille puhelimen asetuksista.",
+    "shiftStreamBusy": "GPS-matkaa ei voi aloittaa, kun automaattiset vuorot seuraavat sijaintia. Lisää matka käsin.",
+    "simulatedTitle": "Simuloitu sijainti",
+    "simulatedBody": "Puhelin käytti simuloitua sijaintia. Matka tallennetaan ilman GPS:ää – täytä kilometrit itse.",
+    "savedForOther": "Matka tallennettiin vuoroon {{date}}.",
+    "waiting": "{{count}} GPS-matkaa odottaa – enintään 20 matkaa päivässä."
   },
   "supplierInvoices": {
     "fromFortnox": "Fortnoxista",

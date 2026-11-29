@@ -42,16 +42,38 @@ export const toFix = (location) => {
   return { latitude, longitude, accuracy, timestamp };
 };
 
-// One fix onto the running state {totalMeters, last, first}.
+// Fixes that disagree with the last point but agree with each other this
+// many times in a row mean the last point was the outlier: re-anchor there.
+export const REANCHOR_AFTER = 3;
+
+const speedMps = (from, to) => {
+  const seconds = (to.timestamp - from.timestamp) / 1000;
+  return seconds > 0 ? distanceMeters(from, to) / seconds : Infinity;
+};
+
+const isMocked = (location) =>
+  location?.mocked === true || location?.coords?.mocked === true;
+
+// One fix onto the running state {startedAt, totalMeters, last, first,
+// mockedCount?, pending?}.
+// · a simulated (mock-location) fix is counted in mockedCount, never used;
+// · a fix older than the trip's start (a cached fix) → ignored;
 // · first usable fix → start point, nothing counted yet;
 // · older than (or same time as) the last fix → ignored;
 // · a move shorter than the fixes' accuracy is jitter → ignored (the last
 //   point stays, so slow creeping still adds up once it exceeds the noise);
-// · a move implying more than 200 km/h → ignored;
+// · a move implying more than 200 km/h → not counted; if REANCHOR_AFTER such
+//   fixes in a row agree with each other, the last point was the outlier and
+//   the trip re-anchors on them without adding the jump;
 // · otherwise the metres are added and the fix becomes the last point.
 export const addFix = (state, location) => {
+  if (isMocked(location)) {
+    return { ...state, mockedCount: (Number(state?.mockedCount) || 0) + 1 };
+  }
   const fix = toFix(location);
   if (!fix) return state;
+  const startedAt = Date.parse(state?.startedAt);
+  if (Number.isFinite(startedAt) && fix.timestamp < startedAt) return state;
   const totalMeters = Number(state?.totalMeters) || 0;
   const last = state?.last || null;
   if (!last) {
@@ -65,12 +87,22 @@ export const addFix = (state, location) => {
       },
     };
   }
-  const seconds = (fix.timestamp - last.timestamp) / 1000;
-  if (seconds <= 0) return state;
+  if (fix.timestamp <= last.timestamp) return state;
   const meters = distanceMeters(last, fix);
   if (meters < Math.max(fix.accuracy, Number(last.accuracy) || 0)) return state;
-  if (meters / seconds > MAX_SPEED_MPS) return state;
-  return { ...state, totalMeters: totalMeters + meters, last: fix };
+  if (meters / ((fix.timestamp - last.timestamp) / 1000) > MAX_SPEED_MPS) {
+    const pending = Array.isArray(state?.pending) ? state.pending : [];
+    const previous = pending[pending.length - 1];
+    const agrees = previous && speedMps(previous, fix) <= MAX_SPEED_MPS;
+    const next = agrees ? [...pending, fix] : [fix];
+    if (next.length >= REANCHOR_AFTER) {
+      const { pending: _dropped, ...rest } = state;
+      return { ...rest, last: fix };
+    }
+    return { ...state, pending: next };
+  }
+  const { pending: _dropped, ...rest } = state;
+  return { ...rest, totalMeters: totalMeters + meters, last: fix };
 };
 
 // A batch from the OS, oldest first whatever order it came in.

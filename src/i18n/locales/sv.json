@@ -1818,7 +1818,15 @@
     "introContinue": "Fortsätt",
     "deniedTitle": "Platsåtkomst är avstängd",
     "deniedBody": "Tillåt platsåtkomst för ByggExp i telefonens inställningar för att mäta resan.",
-    "startFailed": "Kunde inte starta resan."
+    "startFailed": "Kunde inte starta resan.",
+    "runningOther": "Resa pågår — startad för {{date}} · {{km}} km",
+    "preciseTitle": "Exakt plats krävs",
+    "preciseBody": "GPS-resor behöver exakt plats. Slå på exakt plats för ByggExp i telefonens inställningar.",
+    "shiftStreamBusy": "Medan automatiska pass följer platsen kan en GPS-resa inte startas. Lägg till resan för hand.",
+    "simulatedTitle": "Simulerad plats",
+    "simulatedBody": "Telefonen använde en simulerad plats. Resan sparas utan GPS – fyll i km själv.",
+    "savedForOther": "Resan sparades på passet {{date}}.",
+    "waiting": "{{count}} GPS-resor väntar – max 20 resor per dag."
   },
   "supplierInvoices": {
     "fromFortnox": "Från Fortnox",

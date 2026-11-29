@@ -1821,7 +1821,15 @@
     "introContinue": "Nastavi",
     "deniedTitle": "Pristup lokaciji je isključen",
     "deniedBody": "Dozvolite ByggExpu pristup lokaciji u postavkama telefona da biste izmjerili vožnju.",
-    "startFailed": "Nije moguće započeti vožnju."
+    "startFailed": "Nije moguće započeti vožnju.",
+    "runningOther": "Vožnja u toku — započeta za {{date}} · {{km}} km",
+    "preciseTitle": "Potrebna je precizna lokacija",
+    "preciseBody": "GPS vožnje trebaju preciznu lokaciju. Uključite preciznu lokaciju za ByggExp u postavkama telefona.",
+    "shiftStreamBusy": "GPS vožnja se ne može započeti dok automatske smjene prate lokaciju. Dodajte vožnju ručno.",
+    "simulatedTitle": "Simulirana lokacija",
+    "simulatedBody": "Telefon je koristio simuliranu lokaciju. Vožnja se čuva bez GPS-a – upišite km sami.",
+    "savedForOther": "Vožnja je sačuvana na smjeni {{date}}.",
+    "waiting": "{{count}} GPS vožnji čeka – najviše 20 vožnji dnevno."
   },
   "supplierInvoices": {
     "fromFortnox": "Iz Fortnoxa",

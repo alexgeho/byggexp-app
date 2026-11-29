@@ -95,4 +95,46 @@ describe("tripDistance — km counted by the phone", () => {
     expect(addressLabel({ street: "Storgatan" })).toBe("Storgatan");
     expect(addressLabel(null)).toBe("");
   });
+
+  it("drops fixes from before the trip started (a cached fix)", () => {
+    const state = addFixes(
+      { ...START, startedAt: new Date(60000).toISOString() },
+      [fix(55.5, 0), fix(55.6, 70)],
+    );
+    expect(state.first.latitude).toBe(55.6);
+  });
+
+  it("simulated (mock) fixes are counted, never used", () => {
+    const state = addFixes(START, [
+      fix(55.6, 0),
+      { ...fix(55.61, 60), mocked: true },
+      {
+        ...fix(55.62, 120),
+        coords: { ...fix(55.62, 120).coords, mocked: true },
+      },
+    ]);
+    expect(state.mockedCount).toBe(2);
+    expect(state.totalMeters).toBe(0);
+  });
+
+  it("one accepted outlier can't block the real fixes: 3 agreeing fixes re-anchor without the jump", () => {
+    // The start point was wrong by ~11 km; the real track is near 55.7.
+    let state = addFixes(START, [fix(55.6, 0)]);
+    state = addFixes(state, [fix(55.7, 10), fix(55.7005, 20)]);
+    expect(state.totalMeters).toBe(0);
+    expect(state.last.latitude).toBe(55.6);
+    state = addFix(state, fix(55.701, 30));
+    expect(state.last.latitude).toBe(55.701);
+    expect(state.totalMeters).toBe(0);
+    expect(state.pending).toBeUndefined();
+    // From there on it counts again.
+    state = addFix(state, fix(55.702, 40));
+    expect(state.totalMeters).toBeCloseTo(111, -1);
+  });
+
+  it("scattered outliers that don't agree never re-anchor", () => {
+    let state = addFixes(START, [fix(55.6, 0)]);
+    state = addFixes(state, [fix(55.7, 10), fix(55.5, 20), fix(55.8, 30)]);
+    expect(state.last.latitude).toBe(55.6);
+  });
 });

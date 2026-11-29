@@ -36,23 +36,31 @@ jest.mock("../../../../utils/tripGps", () => ({
   readRunningTrip: jest.fn(async () => null),
   hasSeenTripIntro: jest.fn(async () => false),
   markTripIntroSeen: jest.fn(async () => {}),
-  requestTripPermission: jest.fn(async () => true),
+  requestTripPermission: jest.fn(async () => "granted"),
+  TRIP_GPS_SHIFT_STREAM_BUSY: "shift-stream-busy",
   runningTripKm: (state) =>
     Math.round((Number(state?.totalMeters) || 0) / 100) / 10,
   startTripGps: jest.fn(async () => ({
     startedAt: "2026-11-27T07:00:00.000Z",
+    shiftId: "s1",
     totalMeters: 0,
   })),
   stopTripGps: jest.fn(async () => ({
-    from: "Hemvägen 2, Lund",
-    to: "Storgatan 1, Malmö",
-    gpsKm: 12.3,
-    startedAt: "2026-11-27T07:00:00.000Z",
-    endedAt: "2026-11-27T07:25:00.000Z",
+    id: "f1",
+    shiftId: "s1",
+    shiftDate: "2026-11-27",
+    simulated: false,
+    trip: {
+      from: "Hemvägen 2, Lund",
+      to: "Storgatan 1, Malmö",
+      source: "gps",
+      gpsKm: 12.3,
+      startedAt: "2026-11-27T07:00:00.000Z",
+      endedAt: "2026-11-27T07:25:00.000Z",
+    },
   })),
-  keepFinishedTrip: jest.fn(async () => {}),
-  takeFinishedTrip: jest.fn(async () => null),
-  clearFinishedTrip: jest.fn(async () => {}),
+  finishedTripsForShift: jest.fn(async () => []),
+  clearFinishedTrips: jest.fn(async () => {}),
 }));
 jest.mock("../../../../services", () => ({
   shiftService: {
@@ -363,12 +371,14 @@ describe("Dagens rapport — GPS-resa", () => {
     await press(tree, "trip-gps-intro-continue");
     expect(tripGps.markTripIntroSeen).toHaveBeenCalled();
     expect(tripGps.requestTripPermission).toHaveBeenCalled();
-    expect(tripGps.startTripGps).toHaveBeenCalledWith({ shiftId: "s1" });
+    expect(tripGps.startTripGps).toHaveBeenCalledWith({
+      shiftId: "s1",
+      shiftDate: "2026-11-27",
+    });
     expect(byTestId(tree, "trip-gps-start")).toEqual([]);
     expect(byTestId(tree, "trip-gps-live").length).toBeGreaterThan(0);
 
     await press(tree, "trip-gps-end");
-    expect(tripGps.keepFinishedTrip).toHaveBeenCalled();
     expect(inputByLabel(tree, "dayReport.tripFrom")[0].props.value).toBe(
       "Hemvägen 2, Lund",
     );
@@ -396,12 +406,12 @@ describe("Dagens rapport — GPS-resa", () => {
         endedAt: "2026-11-27T07:25:00.000Z",
       },
     ]);
-    expect(tripGps.clearFinishedTrip).toHaveBeenCalledWith("s1");
+    expect(tripGps.clearFinishedTrips).toHaveBeenCalledWith(["f1"]);
   });
 
   it("explanation already seen → straight to permission; denied → no trip", async () => {
     tripGps.hasSeenTripIntro.mockResolvedValueOnce(true);
-    tripGps.requestTripPermission.mockResolvedValueOnce(false);
+    tripGps.requestTripPermission.mockResolvedValueOnce("denied");
     const tree = await render(GPS_SHIFT);
     await press(tree, "trip-gps-start");
     expect(tripGps.startTripGps).not.toHaveBeenCalled();
@@ -445,5 +455,105 @@ describe("Dagens rapport — GPS-resa", () => {
     expect(lastPayload().trips).toEqual([
       { from: "A", to: "B", purpose: "C", km: 12.3 },
     ]);
+  });
+
+  it("precise location off → message, no trip", async () => {
+    tripGps.hasSeenTripIntro.mockResolvedValueOnce(true);
+    tripGps.requestTripPermission.mockResolvedValueOnce("imprecise");
+    const tree = await render(GPS_SHIFT);
+    await press(tree, "trip-gps-start");
+    expect(tripGps.startTripGps).not.toHaveBeenCalled();
+    expect(Alert.alert).toHaveBeenCalledWith(
+      "tripGps.preciseTitle",
+      "tripGps.preciseBody",
+    );
+  });
+
+  it("Android geofence stream busy → message, no trip", async () => {
+    tripGps.hasSeenTripIntro.mockResolvedValueOnce(true);
+    tripGps.startTripGps.mockRejectedValueOnce(
+      Object.assign(new Error("busy"), { code: "shift-stream-busy" }),
+    );
+    const tree = await render(GPS_SHIFT);
+    await press(tree, "trip-gps-start");
+    expect(Alert.alert).toHaveBeenCalledWith(
+      "tripGps.startFailed",
+      "tripGps.shiftStreamBusy",
+    );
+    expect(byTestId(tree, "trip-gps-end")).toEqual([]);
+  });
+
+  it("a running trip can be ended even with mileage hidden and no tripsGps; it goes to its own shift", async () => {
+    companyService.getMyCompany.mockResolvedValue({
+      hiddenReportFields: ["mileage"],
+    });
+    tripGps.getRunningTrip.mockResolvedValueOnce({
+      startedAt: "2026-11-26T07:00:00.000Z",
+      shiftId: "s0",
+      shiftDate: "2026-11-26",
+      totalMeters: 5400,
+    });
+    tripGps.stopTripGps.mockResolvedValueOnce({
+      id: "f0",
+      shiftId: "s0",
+      shiftDate: "2026-11-26",
+      simulated: false,
+      trip: { from: "", to: "", source: "gps", gpsKm: 5.4 },
+    });
+    const tree = await render({ ...SHIFT, trips: undefined });
+    await flush();
+    expect(hasText(tree, "dayReport.km")).toBe(false);
+    expect(byTestId(tree, "trip-gps-end").length).toBeGreaterThan(0);
+    expect(
+      tree.root.findByProps({ testID: "trip-gps-live" }).props.children,
+    ).toBe("tripGps.runningOther");
+    await press(tree, "trip-gps-end");
+    expect(Alert.alert).toHaveBeenCalledWith("tripGps.savedForOther");
+    expect(inputByLabel(tree, "dayReport.tripKm")).toEqual([]);
+  });
+
+  it("ended trips waiting for this shift come back; what doesn't fit 20 stays stored with a message", async () => {
+    const entry = (id) => ({
+      id,
+      shiftId: "s1",
+      trip: { from: "A", to: "B", source: "gps", gpsKm: 1 },
+    });
+    tripGps.finishedTripsForShift.mockResolvedValueOnce([
+      entry("a"),
+      entry("b"),
+    ]);
+    const nineteen = Array.from({ length: 19 }, () => ({
+      from: "X",
+      to: "Y",
+      purpose: "Z",
+      km: 1,
+    }));
+    const tree = await render({ ...GPS_SHIFT, trips: nineteen });
+    expect(inputByLabel(tree, "dayReport.tripKm")).toHaveLength(20);
+    expect(byTestId(tree, "trip-gps-waiting").length).toBeGreaterThan(0);
+    await pressByText(tree, "common.save");
+    expect(tripGps.clearFinishedTrips).toHaveBeenCalledWith(["a"]);
+  });
+
+  it("a simulated location → message, the trip comes in as manual without km", async () => {
+    tripGps.getRunningTrip.mockResolvedValueOnce({
+      startedAt: "2026-11-27T07:00:00.000Z",
+      shiftId: "s1",
+      totalMeters: 0,
+    });
+    tripGps.stopTripGps.mockResolvedValueOnce({
+      id: "f2",
+      shiftId: "s1",
+      simulated: true,
+      trip: { from: "A", to: "B", source: "manual", gpsKm: null },
+    });
+    const tree = await render(GPS_SHIFT);
+    await press(tree, "trip-gps-end");
+    expect(Alert.alert).toHaveBeenCalledWith(
+      "tripGps.simulatedTitle",
+      "tripGps.simulatedBody",
+    );
+    expect(inputByLabel(tree, "dayReport.tripKm")[0].props.value).toBe("");
+    expect(hasText(tree, "tripGps.tag")).toBe(false);
   });
 });

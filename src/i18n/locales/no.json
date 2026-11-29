@@ -1818,7 +1818,15 @@
     "introContinue": "Fortsett",
     "deniedTitle": "Posisjonstilgang er slått av",
     "deniedBody": "Tillat posisjonstilgang for ByggExp i telefonens innstillinger for å måle turen.",
-    "startFailed": "Kunne ikke starte turen."
+    "startFailed": "Kunne ikke starte turen.",
+    "runningOther": "Tur pågår — startet for {{date}} · {{km}} km",
+    "preciseTitle": "Nøyaktig posisjon kreves",
+    "preciseBody": "GPS-turer trenger nøyaktig posisjon. Slå på nøyaktig posisjon for ByggExp i telefonens innstillinger.",
+    "shiftStreamBusy": "En GPS-tur kan ikke startes mens automatiske skift følger posisjonen. Legg til turen manuelt.",
+    "simulatedTitle": "Simulert posisjon",
+    "simulatedBody": "Telefonen brukte en simulert posisjon. Turen lagres uten GPS – fyll inn km selv.",
+    "savedForOther": "Turen ble lagret på skiftet {{date}}.",
+    "waiting": "{{count}} GPS-turer venter – maks 20 turer per dag."
   },
   "supplierInvoices": {
     "fromFortnox": "Fra Fortnox",

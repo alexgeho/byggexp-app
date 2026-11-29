@@ -1819,7 +1819,15 @@
     "introContinue": "Turpināt",
     "deniedTitle": "Atrašanās vietas piekļuve ir izslēgta",
     "deniedBody": "Atļaujiet ByggExp piekļuvi atrašanās vietai tālruņa iestatījumos, lai izmērītu braucienu.",
-    "startFailed": "Neizdevās sākt braucienu."
+    "startFailed": "Neizdevās sākt braucienu.",
+    "runningOther": "Brauciens notiek — sākts {{date}} · {{km}} km",
+    "preciseTitle": "Nepieciešama precīza atrašanās vieta",
+    "preciseBody": "GPS braucieniem vajadzīga precīza atrašanās vieta. Ieslēdziet to ByggExp tālruņa iestatījumos.",
+    "shiftStreamBusy": "GPS braucienu nevar sākt, kamēr automātiskās maiņas seko atrašanās vietai. Pievienojiet braucienu manuāli.",
+    "simulatedTitle": "Simulēta atrašanās vieta",
+    "simulatedBody": "Tālrunis izmantoja simulētu atrašanās vietu. Brauciens tiek saglabāts bez GPS – ievadiet km paši.",
+    "savedForOther": "Brauciens saglabāts maiņai {{date}}.",
+    "waiting": "{{count}} GPS braucieni gaida – ne vairāk kā 20 braucienu dienā."
   },
   "supplierInvoices": {
     "fromFortnox": "No Fortnox",

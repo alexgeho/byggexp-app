@@ -1822,7 +1822,15 @@
     "introContinue": "Dalej",
     "deniedTitle": "Dostęp do lokalizacji jest wyłączony",
     "deniedBody": "Zezwól ByggExp na dostęp do lokalizacji w ustawieniach telefonu, aby zmierzyć przejazd.",
-    "startFailed": "Nie udało się rozpocząć przejazdu."
+    "startFailed": "Nie udało się rozpocząć przejazdu.",
+    "runningOther": "Przejazd trwa — rozpoczęty dla {{date}} · {{km}} km",
+    "preciseTitle": "Wymagana dokładna lokalizacja",
+    "preciseBody": "Przejazdy GPS wymagają dokładnej lokalizacji. Włącz dokładną lokalizację dla ByggExp w ustawieniach telefonu.",
+    "shiftStreamBusy": "Nie można rozpocząć przejazdu GPS, gdy automatyczne zmiany śledzą lokalizację. Dodaj przejazd ręcznie.",
+    "simulatedTitle": "Symulowana lokalizacja",
+    "simulatedBody": "Telefon użył symulowanej lokalizacji. Przejazd zostanie zapisany bez GPS – wpisz km samodzielnie.",
+    "savedForOther": "Przejazd zapisano na zmianie {{date}}.",
+    "waiting": "{{count}} przejazdów GPS czeka – maks. 20 przejazdów dziennie."
   },
   "supplierInvoices": {
     "fromFortnox": "Z Fortnox",

@@ -1818,7 +1818,15 @@
     "introContinue": "Continue",
     "deniedTitle": "Location access is off",
     "deniedBody": "Allow location access for ByggExp in the phone's settings to measure the trip.",
-    "startFailed": "Could not start the trip."
+    "startFailed": "Could not start the trip.",
+    "runningOther": "Trip in progress — started for {{date}} · {{km}} km",
+    "preciseTitle": "Precise location needed",
+    "preciseBody": "GPS trips need precise location. Turn on precise location for ByggExp in the phone's settings.",
+    "shiftStreamBusy": "A GPS trip can't be started while automatic shifts follow your location. Add the trip by hand.",
+    "simulatedTitle": "Simulated location",
+    "simulatedBody": "The phone used a simulated location. The trip is saved without GPS – enter the km yourself.",
+    "savedForOther": "The trip was saved on the shift of {{date}}.",
+    "waiting": "{{count}} GPS trips waiting – max 20 trips per day."
   },
   "supplierInvoices": {
     "fromFortnox": "From Fortnox",

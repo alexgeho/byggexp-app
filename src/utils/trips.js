@@ -144,26 +144,30 @@ export const newTrip = ({ address = "", projectName = "", km = 0 } = {}) => ({
 });
 
 // A row for a trip the phone just measured. Ärende is left for the worker.
+// A trip without a measurement (gpsKm null: the location was simulated)
+// becomes a manual row whose km the worker types.
 export const newGpsTrip = ({
   from = "",
   to = "",
   gpsKm = 0,
   startedAt = null,
   endedAt = null,
-} = {}) => ({
-  key: nextKey(),
-  from,
-  to,
-  purpose: "",
-  km: kmText(round1(gpsKm)),
-  kmFromOdometer: false,
-  odometerStart: "",
-  odometerEnd: "",
-  source: "gps",
-  gpsKm: round1(gpsKm),
-  startedAt,
-  endedAt,
-});
+} = {}) => {
+  const measured = gpsKm !== null && gpsKm !== undefined;
+  return {
+    key: nextKey(),
+    from,
+    to,
+    purpose: "",
+    km: measured ? kmText(round1(gpsKm)) : "",
+    kmFromOdometer: false,
+    odometerStart: "",
+    odometerEnd: "",
+    ...(measured
+      ? { source: "gps", gpsKm: round1(gpsKm), startedAt, endedAt }
+      : MANUAL),
+  };
+};
 
 // Apply one field edit to a trip row. Km typed by hand is the worker's and
 // the odometer never overwrites it; an odometer edit fills km only while km

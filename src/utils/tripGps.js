@@ -2,88 +2,36 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Location from "expo-location";
 import { Platform } from "react-native";
 
-import i18n from "../i18n";
-import {
-  TRIP_GPS_STATE_KEY,
-  TRIP_GPS_TASK,
-  readTripState,
-  stopParkedTripStream,
-  withTripState,
-} from "../tasks/tripGpsTask";
 import { SHIFT_LOCATION_TASK } from "../tasks/shiftLocationUpdatesTask";
-import { addressLabel, metersToKm } from "./tripDistance";
+import { metersToKm } from "./tripDistance";
+import {
+  SHIFT_STREAM_FEEDS_TRIPS,
+  TRIP_GPS_STATE_KEY,
+  expireTripIfStale,
+  finishRunningTrip,
+  finishedTripsFor,
+  readTripState,
+  removeFinishedTrips,
+  startOwnTripStream,
+  withTripState,
+} from "./tripGpsState";
 
 // Körjournal — «Starta resa (GPS)» / «Avsluta resa» for Dagens rapport.
-// The measuring itself happens in tasks/tripGpsTask; this module starts and
-// stops it and turns the result into a trip.
+// Which stream measures the trip is decided in tripGpsState (Android: never
+// two location streams at once).
+
+// startTripGps's error code: Android, the geofence stream runs and doesn't
+// feed trips (SHIFT_STREAM_FEEDS_TRIPS) — a second stream would starve it.
+export const TRIP_GPS_SHIFT_STREAM_BUSY = "shift-stream-busy";
 
 // The explanation sheet is shown once, before the first trip.
 export const TRIP_GPS_INTRO_KEY = "tripGpsIntroSeenAt";
-// A trip that was ended but whose report was not saved yet: shown again when
-// the same day report is reopened, cleared once it is saved.
-export const TRIP_GPS_FINISHED_KEY = "tripGpsFinished";
 
 const isAndroid = Platform.OS === "android";
 
-const tripStreamOptions = () => ({
-  accuracy: Location.Accuracy.High,
-  distanceInterval: 25,
-  deferredUpdatesInterval: 0,
-  deferredUpdatesDistance: 0,
-  activityType: Location.ActivityType?.AutomotiveNavigation,
-  pausesUpdatesAutomatically: false,
-  showsBackgroundLocationIndicator: true,
-  foregroundService: {
-    // Read at start time: the language may have changed since launch.
-    notificationTitle: i18n.t("tripGps.serviceTitle", "Resa registreras"),
-    notificationBody: i18n.t(
-      "tripGps.serviceBody",
-      "ByggExp räknar kilometer för körjournalen. Rutten sparas inte.",
-    ),
-    notificationColor: "#052D50",
-    killServiceOnDestroy: false,
-  },
-});
-
-// Android: every location task with a foreground service shares ONE
-// LocationTaskService, and stopping any of them takes the service out of the
-// foreground — which would leave the shift geofence stream to Doze. So while
-// the geofence stream runs, an ended trip is not stopped but "parked": a
-// coarse, rare stream under the geofence's own notification text, whose
-// updates the task ignores, and which switches itself off once the geofence
-// stream is gone (stopParkedTripStream).
-const parkedStreamOptions = () => ({
-  accuracy: Location.Accuracy.Low,
-  distanceInterval: 1000,
-  timeInterval: 15 * 60 * 1000,
-  foregroundService: {
-    notificationTitle: i18n.t(
-      "geofence.serviceTitle",
-      "Arbetspasset följer platsen",
-    ),
-    notificationBody: i18n.t(
-      "geofence.serviceBody",
-      "ByggExp stämplar in och ut när du kommer till och lämnar arbetsplatsen.",
-    ),
-    notificationColor: "#052D50",
-    killServiceOnDestroy: false,
-  },
-});
-
-const isStarted = (task) =>
-  Location.hasStartedLocationUpdatesAsync(task).catch(() => false);
-
-const stopTripUpdates = async () => {
-  if (!(await isStarted(TRIP_GPS_TASK))) return;
-  if (isAndroid && (await isStarted(SHIFT_LOCATION_TASK))) {
-    await Location.startLocationUpdatesAsync(
-      TRIP_GPS_TASK,
-      parkedStreamOptions(),
-    ).catch(() => {});
-    return;
-  }
-  await Location.stopLocationUpdatesAsync(TRIP_GPS_TASK).catch(() => {});
-};
+// Reduced accuracy fixes (iOS «Exact location» off) are kilometres wide.
+const IMPRECISE_ACCURACY_M = 1000;
+const PRECISION_PROBE_MS = 5000;
 
 export const hasSeenTripIntro = async () =>
   Boolean(await AsyncStorage.getItem(TRIP_GPS_INTRO_KEY).catch(() => null));
@@ -93,57 +41,95 @@ export const markTripIntroSeen = () =>
     () => {},
   );
 
-// When-in-use is enough: Android keeps the stream alive with its foreground
-// service, iOS with the background mode and the blue location indicator.
-// "Always" is asked for on iOS (it keeps the stream going more reliably) but
-// a "no" there does not stop the trip.
-export const requestTripPermission = async () => {
-  const { status } = await Location.requestForegroundPermissionsAsync().catch(
-    () => ({ status: "denied" }),
-  );
-  if (status !== "granted") return false;
-  if (!isAndroid) {
-    const background = await Location.getBackgroundPermissionsAsync().catch(
-      () => ({ status: "denied", canAskAgain: false }),
-    );
-    if (background.status !== "granted" && background.canAskAgain !== false)
-      await Location.requestBackgroundPermissionsAsync().catch(() => null);
-  }
-  return true;
+const withTimeout = (promise, ms) => {
+  let timer;
+  const timeout = new Promise((resolve) => {
+    timer = setTimeout(() => resolve(null), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 };
 
-// The running trip ({startedAt, totalMeters, …}) or null. A stream left
-// parked with no trip is switched off here too, once it's no longer needed.
-export const getRunningTrip = () =>
-  withTripState(async () => {
-    const state = await readTripState();
-    if (!state) await stopParkedTripStream().catch(() => {});
-    return state;
-  });
+// iOS doesn't report «Exact location» through expo-location's permission
+// response (newer versions may: `ios.accuracy`), so a quick fix tells: with
+// reduced accuracy it is about a kilometre wide or more.
+const iosLocationImprecise = async (permission) => {
+  if (permission?.ios?.accuracy === "reduced") return true;
+  const fix = await withTimeout(
+    Location.getCurrentPositionAsync({
+      accuracy: Location.Accuracy.Balanced,
+    }).catch(() => null),
+    PRECISION_PROBE_MS,
+  );
+  const accuracy = Number(fix?.coords?.accuracy);
+  return Number.isFinite(accuracy) && accuracy >= IMPRECISE_ACCURACY_M;
+};
+
+// "granted" | "denied" | "imprecise". When-in-use is enough: Android keeps
+// the stream alive with its foreground service, iOS with the background mode
+// and the blue indicator. "Always" is asked for on iOS but a "no" there does
+// not stop the trip. Approximate / reduced location can't measure a trip.
+export const requestTripPermission = async () => {
+  const permission = await Location.requestForegroundPermissionsAsync().catch(
+    () => ({ status: "denied" }),
+  );
+  if (permission.status !== "granted") return "denied";
+  if (isAndroid) {
+    const current = await Location.getForegroundPermissionsAsync().catch(
+      () => permission,
+    );
+    const accuracy =
+      current?.android?.accuracy ?? permission?.android?.accuracy;
+    return accuracy === "coarse" ? "imprecise" : "granted";
+  }
+  if (await iosLocationImprecise(permission)) return "imprecise";
+  const background = await Location.getBackgroundPermissionsAsync().catch(
+    () => ({ status: "denied", canAskAgain: false }),
+  );
+  if (background.status !== "granted" && background.canAskAgain !== false)
+    await Location.requestBackgroundPermissionsAsync().catch(() => null);
+  return "granted";
+};
+
+// The running trip ({startedAt, shiftId, shiftDate, totalMeters, …}) or
+// null. A trip past 12 h is ended (and filed under its shift) first.
+export const getRunningTrip = async () => {
+  await expireTripIfStale().catch(() => null);
+  return readTripState();
+};
 
 // The live km while a trip runs (no side effects, polled by the screen).
 export const readRunningTrip = readTripState;
 
 export const runningTripKm = (state) => metersToKm(state?.totalMeters);
 
-// One trip at a time: a running trip is returned as it is.
-export const startTripGps = ({ shiftId = null } = {}) =>
+// One trip at a time: a running trip is returned as it is. On Android, while
+// the shift geofence stream runs the trip has no stream of its own — the
+// geofence task feeds it.
+export const startTripGps = ({ shiftId = null, shiftDate = null } = {}) =>
   withTripState(async () => {
     const running = await readTripState();
     if (running) return running;
     const state = {
       startedAt: new Date().toISOString(),
       shiftId,
+      shiftDate,
       totalMeters: 0,
       last: null,
       first: null,
     };
     await AsyncStorage.setItem(TRIP_GPS_STATE_KEY, JSON.stringify(state));
     try {
-      await Location.startLocationUpdatesAsync(
-        TRIP_GPS_TASK,
-        tripStreamOptions(),
-      );
+      const fedByShiftStream =
+        isAndroid &&
+        (await Location.hasStartedLocationUpdatesAsync(
+          SHIFT_LOCATION_TASK,
+        ).catch(() => false));
+      if (fedByShiftStream && !SHIFT_STREAM_FEEDS_TRIPS) {
+        const busy = new Error("trip-gps-shift-stream");
+        busy.code = TRIP_GPS_SHIFT_STREAM_BUSY;
+        throw busy;
+      }
+      if (!fedByShiftStream) await startOwnTripStream();
     } catch (error) {
       await AsyncStorage.removeItem(TRIP_GPS_STATE_KEY).catch(() => {});
       throw error;
@@ -151,61 +137,12 @@ export const startTripGps = ({ shiftId = null } = {}) =>
     return state;
   });
 
-const placeLabel = async (point) => {
-  if (!point) return "";
-  try {
-    const places = await Location.reverseGeocodeAsync({
-      latitude: point.latitude,
-      longitude: point.longitude,
-    });
-    return addressLabel(Array.isArray(places) ? places[0] : null);
-  } catch {
-    return "";
-  }
-};
+// Ends the running trip and files it under the shift it started on. Returns
+// {id, shiftId, shiftDate, simulated, trip} or null.
+export const stopTripGps = finishRunningTrip;
 
-// Stops the stream and forgets every coordinate. Returns what becomes the
-// trip: {from, to, gpsKm, startedAt, endedAt}, or null when nothing ran.
-export const stopTripGps = async () => {
-  const state = await withTripState(async () => {
-    const current = await readTripState();
-    await AsyncStorage.removeItem(TRIP_GPS_STATE_KEY).catch(() => {});
-    return current;
-  });
-  await stopTripUpdates();
-  if (!state) return null;
-  const [from, to] = await Promise.all([
-    placeLabel(state.first),
-    placeLabel(state.last),
-  ]);
-  return {
-    from,
-    to,
-    gpsKm: metersToKm(state.totalMeters),
-    startedAt: state.startedAt,
-    endedAt: new Date().toISOString(),
-  };
-};
+// Ended trips waiting for this shift's report to be saved.
+export const finishedTripsForShift = finishedTripsFor;
 
-// The ended trip waiting for its report to be saved.
-export const keepFinishedTrip = (shiftId, trip) =>
-  AsyncStorage.setItem(
-    TRIP_GPS_FINISHED_KEY,
-    JSON.stringify({ shiftId, trip }),
-  ).catch(() => {});
-
-export const takeFinishedTrip = async (shiftId) => {
-  try {
-    const raw = await AsyncStorage.getItem(TRIP_GPS_FINISHED_KEY);
-    const stored = raw ? JSON.parse(raw) : null;
-    return stored && stored.shiftId === shiftId ? stored.trip : null;
-  } catch {
-    return null;
-  }
-};
-
-// Only this day's: an unsaved trip of another day stays waiting for it.
-export const clearFinishedTrip = async (shiftId) => {
-  if (!(await takeFinishedTrip(shiftId))) return;
-  await AsyncStorage.removeItem(TRIP_GPS_FINISHED_KEY).catch(() => {});
-};
+// Saved (or deliberately removed) on their report: forget them.
+export const clearFinishedTrips = removeFinishedTrips;

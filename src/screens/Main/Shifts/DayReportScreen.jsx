@@ -45,17 +45,17 @@ import {
 import { formatDecimal, parseDecimal } from "../../../utils/parseDecimal";
 import { pickUploadAssets } from "../../../utils/uploadPicker";
 import {
-  clearFinishedTrip,
+  TRIP_GPS_SHIFT_STREAM_BUSY,
+  clearFinishedTrips,
+  finishedTripsForShift,
   getRunningTrip,
   hasSeenTripIntro,
-  keepFinishedTrip,
   markTripIntroSeen,
   readRunningTrip,
   requestTripPermission,
   runningTripKm,
   startTripGps,
   stopTripGps,
-  takeFinishedTrip,
 } from "../../../utils/tripGps";
 import { TripGpsIntroSheet } from "../../../components/common/TripGpsIntroSheet/TripGpsIntroSheet";
 import { FilterSelector } from "../../../components/common/FilterSelector/FilterSelector";
@@ -147,6 +147,10 @@ export default function DayReportScreen() {
   const [runningTrip, setRunningTrip] = useState(null);
   const [tripGpsBusy, setTripGpsBusy] = useState(false);
   const [tripIntroVisible, setTripIntroVisible] = useState(false);
+  // Ended GPS trips of this shift put on the form (cleared once saved), and
+  // how many more wait in storage because the day already has 20 trips.
+  const finishedIdsRef = useRef(new Set());
+  const [finishedWaiting, setFinishedWaiting] = useState(0);
   const [travelHours, setTravelHours] = useState(
     shift.travelMinutes ? String(shift.travelMinutes / 60) : "",
   );
@@ -227,28 +231,47 @@ export default function DayReportScreen() {
     };
   }, [projectId, showTrips]);
 
-  // A GPS trip keeps running when the app is closed: pick it up again, and
-  // an ended trip of this day that was never saved comes back to the list.
+  // The latest list, for adding ended GPS trips without exceeding 20.
+  const tripsRef = useRef(trips);
+  tripsRef.current = trips;
+
+  // Ended GPS trips of this shift → rows on the form. What doesn't fit stays
+  // stored (never lost) and is counted for the message under the list.
+  const addFinishedTrips = useCallback((entries) => {
+    const fresh = entries.filter(
+      (entry) => !finishedIdsRef.current.has(entry.id),
+    );
+    const room = Math.max(0, MAX_TRIPS - tripsRef.current.length);
+    const fitting = fresh.slice(0, room);
+    setFinishedWaiting(fresh.length - fitting.length);
+    if (!fitting.length) return;
+    fitting.forEach((entry) => finishedIdsRef.current.add(entry.id));
+    const rows = fitting.map((entry) => newGpsTrip(entry.trip));
+    tripsRef.current = [...tripsRef.current, ...rows];
+    setTrips((previous) => [...previous, ...rows]);
+    setTripsDirty(true);
+    setOdometerOpen((previous) => [...previous, ...rows.map(() => false)]);
+  }, []);
+
+  // A GPS trip keeps running when the app is closed: pick it up again (on any
+  // report — it can always be ended), and ended trips of this shift that were
+  // never saved come back to the list.
   useEffect(() => {
-    if (!showGpsTrips) return undefined;
     let active = true;
     getRunningTrip()
       .then((state) => {
         if (active) setRunningTrip(state);
       })
-      .catch(() => {});
-    takeFinishedTrip(shiftId)
-      .then((finished) => {
-        if (!active || !finished) return;
-        setTrips((previous) => [...previous, newGpsTrip(finished)]);
-        setTripsDirty(true);
-        setOdometerOpen((previous) => [...previous, false]);
+      .catch(() => {})
+      .then(() => (showTrips ? finishedTripsForShift(shiftId) : []))
+      .then((entries) => {
+        if (active && entries?.length) addFinishedTrips(entries);
       })
       .catch(() => {});
     return () => {
       active = false;
     };
-  }, [showGpsTrips, shiftId]);
+  }, [showTrips, shiftId, addFinishedTrips]);
 
   // Live km while the trip runs.
   const tripRunning = Boolean(runningTrip);
@@ -266,12 +289,21 @@ export default function DayReportScreen() {
     if (tripGpsBusy) return;
     setTripGpsBusy(true);
     try {
-      if (!(await requestTripPermission())) {
+      const permission = await requestTripPermission();
+      if (permission === "denied") {
         Alert.alert(t("tripGps.deniedTitle"), t("tripGps.deniedBody"));
         return;
       }
-      setRunningTrip(await startTripGps({ shiftId }));
+      if (permission === "imprecise") {
+        Alert.alert(t("tripGps.preciseTitle"), t("tripGps.preciseBody"));
+        return;
+      }
+      setRunningTrip(await startTripGps({ shiftId, shiftDate }));
     } catch (error) {
+      if (error?.code === TRIP_GPS_SHIFT_STREAM_BUSY) {
+        Alert.alert(t("tripGps.startFailed"), t("tripGps.shiftStreamBusy"));
+        return;
+      }
       console.error("Failed to start GPS trip:", error);
       Alert.alert(t("common.error"), t("tripGps.startFailed"));
     } finally {
@@ -298,17 +330,19 @@ export default function DayReportScreen() {
     if (tripGpsBusy) return;
     setTripGpsBusy(true);
     try {
+      // Filed under the shift the trip started on, whatever report this is.
       const finished = await stopTripGps();
       setRunningTrip(null);
       if (!finished) return;
-      await keepFinishedTrip(shiftId, finished);
-      setTrips((previous) =>
-        previous.length >= MAX_TRIPS
-          ? previous
-          : [...previous, newGpsTrip(finished)],
-      );
-      setTripsDirty(true);
-      setOdometerOpen((previous) => [...previous, false]);
+      if (finished.simulated)
+        Alert.alert(t("tripGps.simulatedTitle"), t("tripGps.simulatedBody"));
+      if (finished.shiftId && finished.shiftId !== shiftId) {
+        Alert.alert(
+          t("tripGps.savedForOther", { date: finished.shiftDate || "" }),
+        );
+        return;
+      }
+      if (showTrips) addFinishedTrips([finished]);
     } catch (error) {
       console.error("Failed to end GPS trip:", error);
     } finally {
@@ -498,7 +532,10 @@ export default function DayReportScreen() {
         perDiem,
         dayNote: dayNote.trim(),
       });
-      if (showTrips && tripsDirty) await clearFinishedTrip(shiftId);
+      // Ended GPS trips that were on this form are saved now (or were removed
+      // on purpose); ones that didn't fit stay stored.
+      if (showTrips && tripsDirty)
+        await clearFinishedTrips([...finishedIdsRef.current]);
       showSuccess({ title: t("dayReport.saved") });
       navigation.goBack();
     } catch (error) {
@@ -615,6 +652,46 @@ export default function DayReportScreen() {
               {t("dayReport.travelLabel")}
             </Text>
             <View style={styles.card}>
+              {/* A running GPS trip can always be ended — even with mileage
+                  hidden or on another shift's report. */}
+              {runningTrip ? (
+                <>
+                  <View style={styles.fieldRow}>
+                    <Text
+                      testID="trip-gps-live"
+                      style={[styles.fieldLabel, styles.runningLabel]}
+                      numberOfLines={1}
+                    >
+                      {runningTrip.shiftId && runningTrip.shiftId !== shiftId
+                        ? t("tripGps.runningOther", {
+                            date: runningTrip.shiftDate || "",
+                            km: formatDecimal(runningTripKm(runningTrip)),
+                          })
+                        : t("tripGps.running", {
+                            km: formatDecimal(runningTripKm(runningTrip)),
+                          })}
+                    </Text>
+                    <TouchableOpacity
+                      testID="trip-gps-end"
+                      style={styles.endTrip}
+                      onPress={endGpsTrip}
+                      disabled={tripGpsBusy}
+                      activeOpacity={0.85}
+                      accessibilityRole="button"
+                    >
+                      {tripGpsBusy ? (
+                        <ActivityIndicator color="#0785F4" size="small" />
+                      ) : (
+                        <Text style={styles.endTripText}>
+                          {t("tripGps.end")}
+                        </Text>
+                      )}
+                    </TouchableOpacity>
+                  </View>
+                  <View style={styles.rowSep} />
+                </>
+              ) : null}
+
               {showMileage ? (
                 <>
                   <View style={styles.fieldRow}>
@@ -763,40 +840,7 @@ export default function DayReportScreen() {
                     </View>
                   ))}
 
-                  {/* GPS trip — running row, or the button to start one. */}
-                  {showGpsTrips && runningTrip ? (
-                    <>
-                      <View style={styles.rowSep} />
-                      <View style={styles.fieldRow}>
-                        <Text
-                          testID="trip-gps-live"
-                          style={styles.fieldLabel}
-                          numberOfLines={1}
-                        >
-                          {t("tripGps.running", {
-                            km: formatDecimal(runningTripKm(runningTrip)),
-                          })}
-                        </Text>
-                        <TouchableOpacity
-                          testID="trip-gps-end"
-                          style={styles.endTrip}
-                          onPress={endGpsTrip}
-                          disabled={tripGpsBusy}
-                          activeOpacity={0.85}
-                          accessibilityRole="button"
-                        >
-                          {tripGpsBusy ? (
-                            <ActivityIndicator color="#0785F4" size="small" />
-                          ) : (
-                            <Text style={styles.endTripText}>
-                              {t("tripGps.end")}
-                            </Text>
-                          )}
-                        </TouchableOpacity>
-                      </View>
-                    </>
-                  ) : null}
-
+                  {/* GPS trip — the button to start one. */}
                   {showGpsTrips && !runningTrip && trips.length < MAX_TRIPS ? (
                     <>
                       <View style={styles.rowSep} />
@@ -827,6 +871,17 @@ export default function DayReportScreen() {
                           {`＋ ${t("dayReport.addTrip")}`}
                         </Text>
                       </TouchableOpacity>
+                    </>
+                  ) : null}
+
+                  {showTrips && finishedWaiting > 0 ? (
+                    <>
+                      <View style={styles.rowSep} />
+                      <View style={styles.fieldRow}>
+                        <Text testID="trip-gps-waiting" style={styles.gpsHint}>
+                          {t("tripGps.waiting", { count: finishedWaiting })}
+                        </Text>
+                      </View>
                     </>
                   ) : null}
 
@@ -1106,6 +1161,7 @@ const createStyles = (c) =>
     },
     gpsTagText: { color: "#0785F4", fontSize: 12, fontWeight: "700" },
     gpsHint: { color: c.textMuted, fontSize: 13 },
+    runningLabel: { flex: 1 },
     endTrip: {
       height: size.control,
       paddingHorizontal: 20,

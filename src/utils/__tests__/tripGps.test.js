@@ -2,14 +2,19 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 jest.mock("expo-task-manager", () => ({ defineTask: jest.fn() }));
 jest.mock("expo-location", () => ({
-  Accuracy: { Low: 2, High: 4 },
+  Accuracy: { Balanced: 3, High: 4 },
   ActivityType: { AutomotiveNavigation: 2 },
   hasStartedLocationUpdatesAsync: jest.fn(async () => false),
   startLocationUpdatesAsync: jest.fn(async () => {}),
   stopLocationUpdatesAsync: jest.fn(async () => {}),
   reverseGeocodeAsync: jest.fn(async () => []),
+  getCurrentPositionAsync: jest.fn(async () => ({ coords: { accuracy: 8 } })),
   requestForegroundPermissionsAsync: jest.fn(async () => ({
     status: "granted",
+  })),
+  getForegroundPermissionsAsync: jest.fn(async () => ({
+    status: "granted",
+    android: { accuracy: "fine" },
   })),
   getBackgroundPermissionsAsync: jest.fn(async () => ({
     status: "undetermined",
@@ -30,7 +35,7 @@ jest.mock("../../i18n", () => ({ t: (key) => key }));
 const TRIP = "byggexp-trip-gps";
 const SHIFT = "byggexp-shift-location";
 
-// tripGps reads Platform.OS once, at load.
+// tripGps / tripGpsState read Platform.OS once, at load.
 const load = (os) => {
   let modules;
   jest.isolateModules(() => {
@@ -39,7 +44,7 @@ const load = (os) => {
     modules = {
       Location: require("expo-location"),
       tripGps: require("../tripGps"),
-      task: require("../../tasks/tripGpsTask"),
+      state: require("../tripGpsState"),
     };
   });
   return modules;
@@ -47,7 +52,7 @@ const load = (os) => {
 
 const fix = (latitude, seconds) => ({
   coords: { latitude, longitude: 13, accuracy: 5 },
-  timestamp: seconds * 1000,
+  timestamp: Date.now() + seconds * 1000,
 });
 
 describe("tripGps — start / stop", () => {
@@ -58,7 +63,7 @@ describe("tripGps — start / stop", () => {
 
   it("start: own task and notification, High accuracy, 25 m, indicator on", async () => {
     const { Location, tripGps } = load("android");
-    await tripGps.startTripGps({ shiftId: "s1" });
+    await tripGps.startTripGps({ shiftId: "s1", shiftDate: "2026-11-27" });
     expect(Location.startLocationUpdatesAsync).toHaveBeenCalledTimes(1);
     const [task, options] = Location.startLocationUpdatesAsync.mock.calls[0];
     expect(task).toBe(TRIP);
@@ -75,8 +80,22 @@ describe("tripGps — start / stop", () => {
     });
     expect(await tripGps.getRunningTrip()).toMatchObject({
       shiftId: "s1",
+      shiftDate: "2026-11-27",
       totalMeters: 0,
     });
+  });
+
+  it("Android with the geofence stream running: no second stream, the trip doesn't start", async () => {
+    const { Location, tripGps, state } = load("android");
+    Location.hasStartedLocationUpdatesAsync.mockImplementation(
+      async (task) => task === SHIFT,
+    );
+    await expect(tripGps.startTripGps()).rejects.toMatchObject({
+      code: tripGps.TRIP_GPS_SHIFT_STREAM_BUSY,
+    });
+    expect(state.SHIFT_STREAM_FEEDS_TRIPS).toBe(false);
+    expect(Location.startLocationUpdatesAsync).not.toHaveBeenCalled();
+    expect(await tripGps.getRunningTrip()).toBeNull();
   });
 
   it("only one trip at a time", async () => {
@@ -94,8 +113,8 @@ describe("tripGps — start / stop", () => {
     expect(await tripGps.getRunningTrip()).toBeNull();
   });
 
-  it("stop: km and the two addresses; every coordinate is forgotten", async () => {
-    const { Location, tripGps, task } = load("ios");
+  it("stop: filed under the start shift with km and the two addresses; coordinates forgotten", async () => {
+    const { Location, tripGps, state } = load("ios");
     Location.hasStartedLocationUpdatesAsync.mockResolvedValue(true);
     Location.reverseGeocodeAsync
       .mockResolvedValueOnce([
@@ -104,88 +123,145 @@ describe("tripGps — start / stop", () => {
       .mockResolvedValueOnce([
         { street: "Storgatan", streetNumber: "1", city: "Malmö" },
       ]);
-    await tripGps.startTripGps();
-    await task.handleTripGpsUpdate({
-      data: { locations: [fix(55.6, 0), fix(55.7, 600)] },
+    await tripGps.startTripGps({ shiftId: "s1", shiftDate: "2026-11-27" });
+    await state.feedTripFixes([fix(55.6, 1), fix(55.7, 600)]);
+    const entry = await tripGps.stopTripGps();
+    expect(entry).toMatchObject({
+      shiftId: "s1",
+      shiftDate: "2026-11-27",
+      simulated: false,
+      trip: {
+        from: "Hemvägen 2, Lund",
+        to: "Storgatan 1, Malmö",
+        gpsKm: 11.1,
+        source: "gps",
+      },
     });
-    const trip = await tripGps.stopTripGps();
-    expect(trip).toMatchObject({
-      from: "Hemvägen 2, Lund",
-      to: "Storgatan 1, Malmö",
-      gpsKm: 11.1,
-    });
-    expect(trip.startedAt).toBeTruthy();
-    expect(trip.endedAt).toBeTruthy();
-    expect(await AsyncStorage.getItem(task.TRIP_GPS_STATE_KEY)).toBeNull();
+    expect(entry.trip.startedAt).toBeTruthy();
+    expect(entry.trip.endedAt).toBeTruthy();
+    expect(await AsyncStorage.getItem(state.TRIP_GPS_STATE_KEY)).toBeNull();
     expect(Location.stopLocationUpdatesAsync).toHaveBeenCalledWith(TRIP);
+    expect(await tripGps.finishedTripsForShift("s1")).toEqual([entry]);
+    expect(await tripGps.finishedTripsForShift("s2")).toEqual([]);
+    expect(JSON.stringify(entry)).not.toMatch(/latitude/);
+  });
+
+  it("a simulated (mock) location ends as a manual trip without km", async () => {
+    const { tripGps, state } = load("ios");
+    await tripGps.startTripGps({ shiftId: "s1" });
+    await state.feedTripFixes([
+      fix(55.6, 1),
+      { ...fix(55.7, 600), mocked: true },
+    ]);
+    const entry = await tripGps.stopTripGps();
+    expect(entry.simulated).toBe(true);
+    expect(entry.trip).toMatchObject({ source: "manual", gpsKm: null });
   });
 
   it("geocoding fails → empty Från/Till, the km still count", async () => {
-    const { Location, tripGps, task } = load("ios");
+    const { Location, tripGps, state } = load("ios");
     Location.reverseGeocodeAsync.mockRejectedValue(new Error("offline"));
     await tripGps.startTripGps();
-    await task.handleTripGpsUpdate({
-      data: { locations: [fix(55.6, 0), fix(55.61, 60)] },
-    });
-    expect(await tripGps.stopTripGps()).toMatchObject({
+    await state.feedTripFixes([fix(55.6, 1), fix(55.61, 60)]);
+    expect((await tripGps.stopTripGps()).trip).toMatchObject({
       from: "",
       to: "",
       gpsKm: 1.1,
     });
   });
 
-  it("Android with the shift geofence stream running: the trip stream is parked, never stopped", async () => {
-    const { Location, tripGps } = load("android");
-    Location.hasStartedLocationUpdatesAsync.mockResolvedValue(true);
-    await tripGps.startTripGps();
-    await tripGps.stopTripGps();
-    expect(Location.stopLocationUpdatesAsync).not.toHaveBeenCalled();
-    const [task, options] =
-      Location.startLocationUpdatesAsync.mock.calls.at(-1);
-    expect(task).toBe(TRIP);
-    expect(options).toMatchObject({
-      accuracy: 2,
-      foregroundService: { notificationTitle: "geofence.serviceTitle" },
-    });
+  it("ended trips are cleared only by id", async () => {
+    const { tripGps } = load("ios");
+    await tripGps.startTripGps({ shiftId: "s1" });
+    const a = await tripGps.stopTripGps();
+    await tripGps.startTripGps({ shiftId: "s1" });
+    const b = await tripGps.stopTripGps();
+    await tripGps.clearFinishedTrips([a.id]);
+    expect(await tripGps.finishedTripsForShift("s1")).toEqual([b]);
   });
 
-  it("Android without the geofence stream: the trip stream is stopped", async () => {
-    const { Location, tripGps } = load("android");
-    Location.hasStartedLocationUpdatesAsync.mockImplementation(
-      async (task) => task === TRIP,
-    );
+  it("permission: foreground is enough; iOS asks for background but goes on without it", async () => {
+    const { Location, tripGps } = load("ios");
+    expect(await tripGps.requestTripPermission()).toBe("granted");
+    expect(Location.requestBackgroundPermissionsAsync).toHaveBeenCalled();
+    Location.requestForegroundPermissionsAsync.mockResolvedValueOnce({
+      status: "denied",
+    });
+    expect(await tripGps.requestTripPermission()).toBe("denied");
+  });
+
+  it("precise location off → imprecise (Android coarse, iOS km-wide fix)", async () => {
+    const ios = load("ios");
+    ios.Location.getCurrentPositionAsync.mockResolvedValueOnce({
+      coords: { accuracy: 3000 },
+    });
+    expect(await ios.tripGps.requestTripPermission()).toBe("imprecise");
+
+    const android = load("android");
+    jest.clearAllMocks();
+    expect(await android.tripGps.requestTripPermission()).toBe("granted");
+    expect(
+      android.Location.requestBackgroundPermissionsAsync,
+    ).not.toHaveBeenCalled();
+    android.Location.getForegroundPermissionsAsync.mockResolvedValueOnce({
+      status: "granted",
+      android: { accuracy: "coarse" },
+    });
+    expect(await android.tripGps.requestTripPermission()).toBe("imprecise");
+  });
+});
+
+describe("tripGpsState — Android hand-over hooks and logout", () => {
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    await AsyncStorage.clear();
+  });
+
+  it("before the geofence stream starts: a trip's own stream stops; no trip → nothing touched", async () => {
+    const { Location, tripGps, state } = load("android");
+    Location.hasStartedLocationUpdatesAsync.mockResolvedValue(true);
+    await state.beforeShiftStreamStart();
+    expect(Location.hasStartedLocationUpdatesAsync).not.toHaveBeenCalled();
+    expect(Location.stopLocationUpdatesAsync).not.toHaveBeenCalled();
+
+    Location.hasStartedLocationUpdatesAsync.mockResolvedValue(false);
     await tripGps.startTripGps();
-    await tripGps.stopTripGps();
+    Location.hasStartedLocationUpdatesAsync.mockResolvedValue(true);
+    await state.beforeShiftStreamStart();
     expect(Location.stopLocationUpdatesAsync).toHaveBeenCalledWith(TRIP);
     expect(Location.stopLocationUpdatesAsync).not.toHaveBeenCalledWith(SHIFT);
   });
 
-  it("permission: foreground is enough; iOS also asks for background but goes on without it", async () => {
-    const { Location, tripGps } = load("ios");
-    expect(await tripGps.requestTripPermission()).toBe(true);
-    expect(Location.requestBackgroundPermissionsAsync).toHaveBeenCalled();
-
-    const android = load("android");
-    jest.clearAllMocks();
-    expect(await android.tripGps.requestTripPermission()).toBe(true);
-    expect(
-      android.Location.requestBackgroundPermissionsAsync,
-    ).not.toHaveBeenCalled();
-
-    android.Location.requestForegroundPermissionsAsync.mockResolvedValueOnce({
-      status: "denied",
-    });
-    expect(await android.tripGps.requestTripPermission()).toBe(false);
+  it("after the geofence stream stopped: a running trip gets its own stream back", async () => {
+    const { Location, tripGps, state } = load("android");
+    await tripGps.startTripGps();
+    Location.startLocationUpdatesAsync.mockClear();
+    await state.afterShiftStreamStop();
+    expect(Location.startLocationUpdatesAsync).toHaveBeenCalledWith(
+      TRIP,
+      expect.any(Object),
+    );
   });
 
-  it("an ended, unsaved trip is kept for its own day only", async () => {
-    const { tripGps } = load("ios");
-    await tripGps.keepFinishedTrip("s1", { gpsKm: 3 });
-    expect(await tripGps.takeFinishedTrip("s2")).toBeNull();
-    expect(await tripGps.takeFinishedTrip("s1")).toEqual({ gpsKm: 3 });
-    await tripGps.clearFinishedTrip("s2");
-    expect(await tripGps.takeFinishedTrip("s1")).toEqual({ gpsKm: 3 });
-    await tripGps.clearFinishedTrip("s1");
-    expect(await tripGps.takeFinishedTrip("s1")).toBeNull();
+  it("hooks do nothing on iOS", async () => {
+    const { Location, tripGps, state } = load("ios");
+    await tripGps.startTripGps();
+    jest.clearAllMocks();
+    await state.beforeShiftStreamStart();
+    await state.afterShiftStreamStop();
+    expect(Location.stopLocationUpdatesAsync).not.toHaveBeenCalled();
+    expect(Location.startLocationUpdatesAsync).not.toHaveBeenCalled();
+  });
+
+  it("logout stops the trip and forgets ended trips", async () => {
+    const { Location, tripGps, state } = load("ios");
+    await tripGps.startTripGps({ shiftId: "s1" });
+    await tripGps.stopTripGps();
+    await tripGps.startTripGps({ shiftId: "s1" });
+    Location.hasStartedLocationUpdatesAsync.mockResolvedValue(true);
+    await state.clearTripsOnLogout();
+    expect(await tripGps.getRunningTrip()).toBeNull();
+    expect(await tripGps.finishedTripsForShift("s1")).toEqual([]);
+    expect(Location.stopLocationUpdatesAsync).toHaveBeenCalledWith(TRIP);
   });
 });

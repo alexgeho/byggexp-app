@@ -1818,7 +1818,15 @@
     "introContinue": "Jätka",
     "deniedTitle": "Asukohaluba on välja lülitatud",
     "deniedBody": "Luba ByggExpil telefoni seadetes asukohta kasutada, et sõitu mõõta.",
-    "startFailed": "Sõitu ei õnnestunud alustada."
+    "startFailed": "Sõitu ei õnnestunud alustada.",
+    "runningOther": "Sõit käib — alustatud {{date}} · {{km}} km",
+    "preciseTitle": "Vaja on täpset asukohta",
+    "preciseBody": "GPS-sõidud vajavad täpset asukohta. Lülita telefoni seadetes ByggExpi jaoks täpne asukoht sisse.",
+    "shiftStreamBusy": "GPS-sõitu ei saa alustada, kui automaatsed vahetused jälgivad asukohta. Lisa sõit käsitsi.",
+    "simulatedTitle": "Simuleeritud asukoht",
+    "simulatedBody": "Telefon kasutas simuleeritud asukohta. Sõit salvestatakse ilma GPS-ita – sisesta km ise.",
+    "savedForOther": "Sõit salvestati vahetusele {{date}}.",
+    "waiting": "{{count}} GPS-sõitu ootab – kuni 20 sõitu päevas."
   },
   "supplierInvoices": {
     "fromFortnox": "Fortnoxist",
