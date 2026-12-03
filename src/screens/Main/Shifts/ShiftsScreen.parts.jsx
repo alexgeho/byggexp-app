@@ -1640,6 +1640,18 @@ export function DayHoursEntry({
         {absenceRow}
         {onOpenDayReport
           ? [
+              // Körjournal: the day's trips live in the day report.
+              ...(Array.isArray(dayShift?.trips)
+                ? [
+                    [
+                      "trips",
+                      t("dayReport.travelLabel"),
+                      dayShift.trips.length
+                        ? String(dayShift.trips.length)
+                        : null,
+                    ],
+                  ]
+                : []),
               [
                 "photos",
                 t("shifts.photos"),
@@ -1650,7 +1662,13 @@ export function DayHoursEntry({
               ["expenses", t("shifts.receipts"), null],
             ]
               .filter(([focus]) =>
-                shows(focus === "expenses" ? "receipts" : focus),
+                shows(
+                  focus === "expenses"
+                    ? "receipts"
+                    : focus === "trips"
+                      ? "mileage"
+                      : focus,
+                ),
               )
               .map(([focus, label, count]) => (
                 <TouchableOpacity

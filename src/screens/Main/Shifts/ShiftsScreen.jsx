@@ -1021,8 +1021,14 @@ export default function ShiftsScreen() {
   );
 
   // The open card's OB / travel / per diem. OB fits in what övertid leaves.
+  // A day with trips shows their sum, read-only: after the day report saves
+  // trips the card's snapshot is stale, so km come from the reloaded day.
   const openExtras = useMemo(() => {
-    const extras = inlineExtras || dayExtras(dayMap.get(inlineManualDate));
+    const day = dayMap.get(inlineManualDate);
+    const extras = inlineExtras || dayExtras(day);
+    if (inlineExtras && dayHasTrips(day)) {
+      return { ...extras, km: dayExtras(day).km };
+    }
     return extras;
   }, [inlineExtras, dayMap, inlineManualDate, inlineSplit]);
 

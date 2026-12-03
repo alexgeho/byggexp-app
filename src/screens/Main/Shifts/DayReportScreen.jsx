@@ -138,6 +138,11 @@ export default function DayReportScreen() {
     ),
   );
   const [projectAddress, setProjectAddress] = useState("");
+  // Ärende of a new trip. The shift list sends `projectName`, a shift from
+  // the server `projectNameSnapshot`; the project itself is the fallback.
+  const [projectName, setProjectName] = useState(
+    () => shift.projectNameSnapshot || shift.projectName || "",
+  );
   const hiddenReportFields = useHiddenReportFields();
   const showMileage = !hiddenReportFields.includes("mileage");
   const showTrips = showMileage && tripsSupported;
@@ -221,7 +226,11 @@ export default function DayReportScreen() {
     let active = true;
     Promise.resolve(projectService.getById(projectId))
       .then((project) => {
-        if (active) setProjectAddress(String(project?.location || ""));
+        if (!active) return;
+        setProjectAddress(String(project?.location || ""));
+        if (project?.name) {
+          setProjectName((current) => current || String(project.name));
+        }
       })
       .catch(() => {
         /* the prefill is a convenience — the field can simply be typed */
@@ -358,7 +367,7 @@ export default function DayReportScreen() {
       ...previous,
       newTrip({
         address: projectAddress,
-        projectName: shift.projectNameSnapshot || "",
+        projectName,
         // The first trip takes over km already typed for the day.
         km: previous.length ? 0 : toNumber(travelKm),
       }),
