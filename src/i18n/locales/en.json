@@ -1829,7 +1829,6 @@
     "savedForOther": "The trip was saved on the shift of {{date}}.",
     "waiting": "{{count}} GPS trips waiting – max 20 trips per day.",
     "homeSaved": "Trip saved · {{km}} km. You’ll find it in the daily report.",
-    "homeRunning": "Trip in progress",
     "homeStart": "Start trip"
   },
   "supplierInvoices": {

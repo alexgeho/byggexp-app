@@ -1829,7 +1829,6 @@
     "savedForOther": "Matka tallennettiin vuoroon {{date}}.",
     "waiting": "{{count}} GPS-matkaa odottaa – enintään 20 matkaa päivässä.",
     "homeSaved": "Matka tallennettu · {{km}} km. Löydät sen päivän raportista.",
-    "homeRunning": "Matka käynnissä",
     "homeStart": "Aloita matka"
   },
   "supplierInvoices": {

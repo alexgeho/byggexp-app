@@ -164,17 +164,12 @@ export function useHomeTrip(shift, { onEnded } = {}) {
   };
 }
 
-// Where the timer is on a «Resa» order: the km, and «Resa pågår» above while
-// a trip runs. Before the trip no label (owner 03.12: no «Ny resa»); its line
-// is kept empty so nothing moves when the trip starts.
+// Where the timer is on a «Resa» order: only the km (owner 03.12: no «Ny resa»,
+// no «Resa pågår»). Dimmed before the trip.
 export function TripGpsHomeKm({ running, textColor }) {
-  const { t } = useTranslation();
   const isRunning = Boolean(running);
   return (
     <View style={styles.panel} testID="trip-home-km">
-      <Text style={[styles.label, { color: textColor }]}>
-        {isRunning ? t("tripGps.homeRunning") : " "}
-      </Text>
       <Text
         style={[styles.km, { color: textColor }, !isRunning && styles.kmIdle]}
         numberOfLines={1}

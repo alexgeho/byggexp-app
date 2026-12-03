@@ -1833,7 +1833,6 @@
     "savedForOther": "Przejazd zapisano na zmianie {{date}}.",
     "waiting": "{{count}} przejazdów GPS czeka – maks. 20 przejazdów dziennie.",
     "homeSaved": "Trasa zapisana · {{km}} km. Znajdziesz ją w raporcie dnia.",
-    "homeRunning": "Trasa w toku",
     "homeStart": "Rozpocznij trasę"
   },
   "supplierInvoices": {

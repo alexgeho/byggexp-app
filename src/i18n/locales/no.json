@@ -1829,7 +1829,6 @@
     "savedForOther": "Turen ble lagret på skiftet {{date}}.",
     "waiting": "{{count}} GPS-turer venter – maks 20 turer per dag.",
     "homeSaved": "Tur lagret · {{km}} km. Du finner den i dagens rapport.",
-    "homeRunning": "Tur pågår",
     "homeStart": "Start tur"
   },
   "supplierInvoices": {
