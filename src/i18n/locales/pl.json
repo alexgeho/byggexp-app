@@ -1832,7 +1832,11 @@
     "savedForOther": "Przejazd zapisano na zmianie {{date}}.",
     "waiting": "{{count}} przejazdów GPS czeka – maks. 20 przejazdów dziennie.",
     "homeSaved": "Trasa zapisana · {{km}} km. Znajdziesz ją w raporcie dnia.",
-    "homeRunning": "Trasa w toku"
+    "homeRunning": "Trasa w toku",
+    "modeWork": "Praca",
+    "modeTrip": "Trasa",
+    "homeReady": "Nowa trasa",
+    "homeStart": "Rozpocznij trasę"
   },
   "supplierInvoices": {
     "fromFortnox": "Z Fortnox",

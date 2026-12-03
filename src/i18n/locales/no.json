@@ -1828,7 +1828,11 @@
     "savedForOther": "Turen ble lagret på skiftet {{date}}.",
     "waiting": "{{count}} GPS-turer venter – maks 20 turer per dag.",
     "homeSaved": "Tur lagret · {{km}} km. Du finner den i dagens rapport.",
-    "homeRunning": "Tur pågår"
+    "homeRunning": "Tur pågår",
+    "modeWork": "Arbeid",
+    "modeTrip": "Tur",
+    "homeReady": "Ny tur",
+    "homeStart": "Start tur"
   },
   "supplierInvoices": {
     "fromFortnox": "Fra Fortnox",

@@ -1,48 +1,37 @@
 import { StyleSheet } from "react-native";
 
-// Idle: one 48pt pill under Play, «Starta resa (GPS)». Running: in place of
-// Play and the camera, «Resa pågår», the km large, and a wide 64pt
-// «Avsluta resa» in the Play button's colours.
+// In place of Play and the camera on «Resa»: a label, the km large, and one
+// wide 64pt button in the Play button's colours. The same layout before and
+// during the trip, so nothing jumps when it starts.
 export const styles = StyleSheet.create({
-  bar: {
-    alignSelf: "center",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    height: 48,
-    borderRadius: 24,
-    paddingHorizontal: 20,
-    gap: 10,
-  },
-  startText: {
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  running: {
+  panel: {
     alignItems: "center",
     alignSelf: "stretch",
     paddingHorizontal: 24,
   },
-  runningLabel: {
+  label: {
     fontSize: 16,
     fontWeight: "600",
     opacity: 0.85,
   },
-  runningKm: {
+  km: {
     fontSize: 56,
     fontWeight: "700",
     marginTop: 4,
     marginBottom: 16,
     fontVariant: ["tabular-nums"],
   },
-  endButton: {
+  kmIdle: {
+    opacity: 0.5,
+  },
+  button: {
     alignSelf: "stretch",
     height: 64,
     borderRadius: 32,
     alignItems: "center",
     justifyContent: "center",
   },
-  endText: {
+  buttonText: {
     fontSize: 18,
     fontWeight: "700",
   },

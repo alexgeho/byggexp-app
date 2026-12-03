@@ -1828,7 +1828,11 @@
     "savedForOther": "Resan sparades på passet {{date}}.",
     "waiting": "{{count}} GPS-resor väntar – max 20 resor per dag.",
     "homeSaved": "Resa sparad · {{km}} km. Den finns i Dagens rapport.",
-    "homeRunning": "Resa pågår"
+    "homeRunning": "Resa pågår",
+    "modeWork": "Arbete",
+    "modeTrip": "Resa",
+    "homeReady": "Ny resa",
+    "homeStart": "Starta resa"
   },
   "supplierInvoices": {
     "fromFortnox": "Från Fortnox",

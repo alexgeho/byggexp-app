@@ -62,7 +62,12 @@ import { createStyles } from "./HomeVariant2.styles";
 
 import ProjectSelector2 from "../../../components/common/projectSelector/projectSelector";
 import { MainActionButtons } from "../../../components/common/mainActionButtons/mainActionButtons";
-import { TripGpsHomeButton } from "../../../components/common/TripGpsHomeButton/TripGpsHomeButton";
+import {
+  TripGpsHomePanel,
+  useHomeTrip,
+} from "../../../components/common/TripGpsHomePanel/TripGpsHomePanel";
+import { PeriodTabs } from "../../../components/common/PeriodTabs/PeriodTabs";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFeedback } from "../../../contexts/FeedbackContext";
 import { formatDecimal } from "../../../utils/parseDecimal";
 
@@ -105,6 +110,8 @@ import { track, trackOnce } from "../../../utils/analytics";
 // react-native-web's Alert.alert is a no-op, so on web the shift-guard messages
 // (e.g. "You are not at the project location…") never reach the user and the
 // shift just silently fails to start. Fall back to the browser dialog there.
+const HOME_MODE_KEY = "homeMode";
+
 function showShiftAlert(title, message) {
   if (Platform.OS === "web") {
     if (typeof window !== "undefined" && typeof window.alert === "function") {
@@ -311,8 +318,24 @@ export default function HomeVariant2() {
   const [currentShift, setCurrentShift] = useState(null);
   const currentShiftRef = useRef(currentShift);
   currentShiftRef.current = currentShift;
-  // Körjournal: while a trip runs, the trip block replaces Play and the camera.
-  const [tripRunning, setTripRunning] = useState(false);
+  // Körjournal (owner 03.12): under the project «Arbete · Resa». On «Resa»
+  // the trip panel stands where Play and the camera are; a running trip keeps
+  // home on «Resa». The choice is remembered.
+  const homeTrip = useHomeTrip(currentShift);
+  const [homeMode, setHomeMode] = useState("work");
+  useEffect(() => {
+    AsyncStorage.getItem(HOME_MODE_KEY)
+      .then((value) => {
+        if (value === "trip") setHomeMode("trip");
+      })
+      .catch(() => {});
+  }, []);
+  const changeHomeMode = useCallback((mode) => {
+    setHomeMode(mode);
+    AsyncStorage.setItem(HOME_MODE_KEY, mode).catch(() => {});
+  }, []);
+  const tripMode =
+    homeTrip.available && (homeMode === "trip" || Boolean(homeTrip.running));
   const { showSuccess } = useFeedback();
   const focusFetchIdRef = useRef(0);
   const projectsNavigationPendingRef = useRef(false);
@@ -849,6 +872,8 @@ export default function HomeVariant2() {
   // the trip waits with its km and the project as Ärende; before the shift it
   // is kept for the day's report.
   function handleTripEnded(entry) {
+    // Arrived: home is back on «Arbete» (Play, camera).
+    changeHomeMode("work");
     const shift = currentShiftRef.current;
     const ownShift =
       shift?.id &&
@@ -1099,6 +1124,34 @@ export default function HomeVariant2() {
                 isCompact ? styles.selectorIconCompact : null,
               ]}
             />
+            {homeTrip.available ? (
+              <View style={styles.homeModeTabs}>
+                <PeriodTabs
+                  value={tripMode ? "trip" : "work"}
+                  onChange={(mode) => {
+                    // A running trip is ended with «Avsluta resa», not by
+                    // switching away from it.
+                    if (homeTrip.running) return;
+                    changeHomeMode(mode);
+                  }}
+                  views={["work", "trip"]}
+                  labelOf={(mode) =>
+                    t(mode === "trip" ? "tripGps.modeTrip" : "tripGps.modeWork")
+                  }
+                  testIDPrefix="home-mode"
+                  palette={
+                    isLightBlueTheme
+                      ? undefined
+                      : {
+                          track: "rgba(255,255,255,0.20)",
+                          on: "#FFFFFF",
+                          text: "#FFFFFF",
+                          textOn: theme.colors.primary,
+                        }
+                  }
+                />
+              </View>
+            ) : null}
           </View>
         ) : null}
 
@@ -1194,7 +1247,7 @@ export default function HomeVariant2() {
               ) : null}
 
               {/* ACTION BUTTONS */}
-              {showActions && !tripRunning ? (
+              {showActions && !tripMode ? (
                 <MainActionButtons
                   isRunning={isRunning}
                   isPaused={isPaused}
@@ -1236,32 +1289,25 @@ export default function HomeVariant2() {
                 />
               ) : null}
 
-              {showActions && !isEditingHours ? (
-                <TripGpsHomeButton
+              {showActions && tripMode ? (
+                <TripGpsHomePanel
                   shift={currentShift}
+                  trip={homeTrip}
                   onEnded={handleTripEnded}
-                  onRunningChange={setTripRunning}
-                  surfaceColor={
-                    isLightBlueTheme ? "#FFFFFF" : "rgba(255,255,255,0.20)"
-                  }
                   textColor={isLightBlueTheme ? theme.colors.text : "#FFFFFF"}
-                  // «Avsluta resa» wears the Play button's colours.
-                  endButtonColor={
-                    themeName === "black" || !isLightBlueTheme
-                      ? "#FFFFFF"
-                      : theme.colors.primary
+                  // The wide button wears the Play button's colours.
+                  buttonColor={
+                    isLightBlueTheme && themeName !== "black"
+                      ? theme.colors.primary
+                      : "#FFFFFF"
                   }
-                  endTextColor={
+                  buttonTextColor={
                     isLightBlueTheme && themeName !== "black"
                       ? "#FFFFFF"
                       : themeName === "black"
                         ? "#3097F7"
                         : theme.colors.primary
                   }
-                  // Under Play: the same gap above as the spacer below.
-                  style={{
-                    marginTop: styles.actionsToQuickActionsSpacer?.height || 0,
-                  }}
                 />
               ) : null}
 

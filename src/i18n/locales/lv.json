@@ -1829,7 +1829,11 @@
     "savedForOther": "Brauciens saglabāts maiņai {{date}}.",
     "waiting": "{{count}} GPS braucieni gaida – ne vairāk kā 20 braucienu dienā.",
     "homeSaved": "Brauciens saglabāts · {{km}} km. Tas ir dienas atskaitē.",
-    "homeRunning": "Brauciens notiek"
+    "homeRunning": "Brauciens notiek",
+    "modeWork": "Darbs",
+    "modeTrip": "Brauciens",
+    "homeReady": "Jauns brauciens",
+    "homeStart": "Sākt braucienu"
   },
   "supplierInvoices": {
     "fromFortnox": "No Fortnox",

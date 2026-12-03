@@ -1,7 +1,9 @@
 import React from "react";
 import TestRenderer, { act } from "react-test-renderer";
 
-import { TripGpsHomeButton } from "../TripGpsHomeButton";
+import { Text } from "react-native";
+
+import { TripGpsHomePanel, useHomeTrip } from "../TripGpsHomePanel";
 import * as tripGps from "../../../../utils/tripGps";
 
 jest.mock("react-native-vector-icons/Feather", () => "Icon");
@@ -81,39 +83,47 @@ const fireEvent = {
     }),
 };
 
-describe("TripGpsHomeButton (körjournal on home)", () => {
+// Home as it uses the panel: shown while trips are available.
+function Harness({ shift, onEnded }) {
+  const trip = useHomeTrip(shift);
+  return (
+    <>
+      {trip.available ? (
+        <TripGpsHomePanel shift={shift} trip={trip} onEnded={onEnded} />
+      ) : null}
+      <Text testID="trip-state">{trip.running ? "running" : "idle"}</Text>
+    </>
+  );
+}
+
+describe("TripGpsHomePanel (körjournal on home, «Resa»)", () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it("is hidden while the server isn't known to keep GPS trips", async () => {
-    const screen = render(<TripGpsHomeButton shift={null} />);
+  it("is not offered while the server isn't known to keep GPS trips", async () => {
+    const screen = render(<Harness shift={null} />);
     await flush();
-    expect(screen.queryByTestId("trip-home-start")).toBeNull();
+    expect(screen.queryByTestId("trip-home-panel")).toBeNull();
   });
 
   it("starts a trip before the shift, filed under today", async () => {
     tripGps.startTripGps.mockResolvedValue({ totalMeters: 0 });
-    const onRunningChange = jest.fn();
-    const screen = render(
-      <TripGpsHomeButton
-        shift={{ tripsGps: true }}
-        onRunningChange={onRunningChange}
-      />,
-    );
+    const screen = render(<Harness shift={{ tripsGps: true }} />);
     await flush();
+    expect(screen.getByText("0 km")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("trip-home-start"));
     await flush();
     expect(tripGps.startTripGps).toHaveBeenCalledWith({
       shiftId: null,
       shiftDate: "2026-12-03",
     });
-    expect(screen.getByTestId("trip-home-running")).toBeTruthy();
-    expect(onRunningChange).toHaveBeenLastCalledWith(true);
+    expect(screen.getByTestId("trip-home-end")).toBeTruthy();
+    expect(screen.getByText("running")).toBeTruthy();
   });
 
   it("starts on the open shift", async () => {
     tripGps.startTripGps.mockResolvedValue({ totalMeters: 0 });
     const screen = render(
-      <TripGpsHomeButton
+      <Harness
         shift={{
           id: "s1",
           status: "active",
@@ -131,25 +141,18 @@ describe("TripGpsHomeButton (körjournal on home)", () => {
     });
   });
 
-  it("shows the km of a running trip and ends it", async () => {
+  it("a running trip shows its km (even unsupported) and ends", async () => {
     tripGps.getRunningTrip.mockResolvedValue({ totalMeters: 3400 });
     const entry = { id: "e1", shiftId: null, trip: { gpsKm: 3.4 } };
     tripGps.stopTripGps.mockResolvedValue(entry);
     const onEnded = jest.fn();
-    const onRunningChange = jest.fn();
-    const screen = render(
-      <TripGpsHomeButton
-        shift={null}
-        onEnded={onEnded}
-        onRunningChange={onRunningChange}
-      />,
-    );
+    const screen = render(<Harness shift={null} onEnded={onEnded} />);
     await flush();
     expect(screen.getByText("3,4 km")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("trip-home-end"));
     await flush();
     expect(onEnded).toHaveBeenCalledWith(entry);
-    expect(onRunningChange).toHaveBeenLastCalledWith(false);
-    expect(screen.queryByTestId("trip-home-running")).toBeNull();
+    expect(screen.getByText("idle")).toBeTruthy();
+    expect(screen.queryByTestId("trip-home-panel")).toBeNull();
   });
 });

@@ -1832,7 +1832,11 @@
     "savedForOther": "Поїздку збережено в зміні {{date}}.",
     "waiting": "Чекають GPS-поїздок: {{count}} — не більше 20 поїздок на день.",
     "homeSaved": "Поїздку збережено · {{km}} км. Вона у звіті за день.",
-    "homeRunning": "Поїздка триває"
+    "homeRunning": "Поїздка триває",
+    "modeWork": "Робота",
+    "modeTrip": "Поїздка",
+    "homeReady": "Нова поїздка",
+    "homeStart": "Почати поїздку"
   },
   "supplierInvoices": {
     "fromFortnox": "З Fortnox",
