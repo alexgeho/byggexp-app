@@ -1826,7 +1826,9 @@
     "simulatedTitle": "Simuleeritud asukoht",
     "simulatedBody": "Telefon kasutas simuleeritud asukohta. Sõit salvestatakse ilma GPS-ita – sisesta km ise.",
     "savedForOther": "Sõit salvestati vahetusele {{date}}.",
-    "waiting": "{{count}} GPS-sõitu ootab – kuni 20 sõitu päevas."
+    "waiting": "{{count}} GPS-sõitu ootab – kuni 20 sõitu päevas.",
+    "homeSaved": "Sõit salvestatud · {{km}} km. Leiad selle päeva aruandest.",
+    "homeRunning": "Sõit käib"
   },
   "supplierInvoices": {
     "fromFortnox": "Fortnoxist",

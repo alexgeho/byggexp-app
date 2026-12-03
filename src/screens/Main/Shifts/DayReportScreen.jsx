@@ -240,6 +240,9 @@ export default function DayReportScreen() {
     };
   }, [projectId, showTrips]);
 
+  const projectNameRef = useRef(projectName);
+  projectNameRef.current = projectName;
+
   // The latest list, for adding ended GPS trips without exceeding 20.
   const tripsRef = useRef(trips);
   tripsRef.current = trips;
@@ -255,7 +258,10 @@ export default function DayReportScreen() {
     setFinishedWaiting(fresh.length - fitting.length);
     if (!fitting.length) return;
     fitting.forEach((entry) => finishedIdsRef.current.add(entry.id));
-    const rows = fitting.map((entry) => newGpsTrip(entry.trip));
+    // Ärende = the project, as for a trip added by hand.
+    const rows = fitting.map((entry) =>
+      newGpsTrip({ ...entry.trip, purpose: projectNameRef.current }),
+    );
     tripsRef.current = [...tripsRef.current, ...rows];
     setTrips((previous) => [...previous, ...rows]);
     setTripsDirty(true);
@@ -272,7 +278,7 @@ export default function DayReportScreen() {
         if (active) setRunningTrip(state);
       })
       .catch(() => {})
-      .then(() => (showTrips ? finishedTripsForShift(shiftId) : []))
+      .then(() => (showTrips ? finishedTripsForShift(shiftId, shiftDate) : []))
       .then((entries) => {
         if (active && entries?.length) addFinishedTrips(entries);
       })
@@ -280,7 +286,7 @@ export default function DayReportScreen() {
     return () => {
       active = false;
     };
-  }, [showTrips, shiftId, addFinishedTrips]);
+  }, [showTrips, shiftId, shiftDate, addFinishedTrips]);
 
   // Live km while the trip runs.
   const tripRunning = Boolean(runningTrip);

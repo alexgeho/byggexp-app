@@ -109,8 +109,14 @@ const writeFinishedTrips = (list) =>
     ? AsyncStorage.setItem(TRIP_GPS_FINISHED_KEY, JSON.stringify(list))
     : AsyncStorage.removeItem(TRIP_GPS_FINISHED_KEY);
 
-export const finishedTripsFor = async (shiftId) =>
-  (await readFinishedTrips()).filter((entry) => entry.shiftId === shiftId);
+// A trip started from the home screen before the shift (no shiftId) belongs
+// to the shift of its day.
+export const finishedTripsFor = async (shiftId, shiftDate = null) =>
+  (await readFinishedTrips()).filter(
+    (entry) =>
+      entry.shiftId === shiftId ||
+      (!entry.shiftId && Boolean(shiftDate) && entry.shiftDate === shiftDate),
+  );
 
 export const removeFinishedTrips = (ids = []) =>
   withTripState(async () => {

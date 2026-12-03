@@ -1826,7 +1826,9 @@
     "simulatedTitle": "Simulated location",
     "simulatedBody": "The phone used a simulated location. The trip is saved without GPS – enter the km yourself.",
     "savedForOther": "The trip was saved on the shift of {{date}}.",
-    "waiting": "{{count}} GPS trips waiting – max 20 trips per day."
+    "waiting": "{{count}} GPS trips waiting – max 20 trips per day.",
+    "homeSaved": "Trip saved · {{km}} km. You’ll find it in the daily report.",
+    "homeRunning": "Trip in progress"
   },
   "supplierInvoices": {
     "fromFortnox": "From Fortnox",

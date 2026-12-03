@@ -2,6 +2,7 @@ import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import { getToken } from "../utils/storage";
 import api, { API_BASE_URL } from "./api";
+import { rememberTripsGpsSupport } from "../utils/tripsGpsSupport";
 
 const getMultipartConfig = (payload) =>
   typeof FormData !== "undefined" && payload instanceof FormData
@@ -86,7 +87,7 @@ export const shiftService = {
     const { data } = await api.get("/shifts/current", {
       params: projectId ? { projectId } : undefined,
     });
-    return data;
+    return rememberTripsGpsSupport(data);
   },
 
   getMonths: async (params = {}) => {
@@ -96,12 +97,12 @@ export const shiftService = {
 
   getHistory: async (params = {}) => {
     const { data } = await api.get("/shifts/history", { params });
-    return data;
+    return rememberTripsGpsSupport(data);
   },
 
   list: async (params = {}) => {
     const { data } = await api.get("/shifts/list", { params });
-    return data;
+    return rememberTripsGpsSupport(data);
   },
 
   exportReport: async ({

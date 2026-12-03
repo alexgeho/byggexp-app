@@ -1826,7 +1826,9 @@
     "simulatedTitle": "Simulert posisjon",
     "simulatedBody": "Telefonen brukte en simulert posisjon. Turen lagres uten GPS – fyll inn km selv.",
     "savedForOther": "Turen ble lagret på skiftet {{date}}.",
-    "waiting": "{{count}} GPS-turer venter – maks 20 turer per dag."
+    "waiting": "{{count}} GPS-turer venter – maks 20 turer per dag.",
+    "homeSaved": "Tur lagret · {{km}} km. Du finner den i dagens rapport.",
+    "homeRunning": "Tur pågår"
   },
   "supplierInvoices": {
     "fromFortnox": "Fra Fortnox",

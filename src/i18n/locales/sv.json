@@ -1826,7 +1826,9 @@
     "simulatedTitle": "Simulerad plats",
     "simulatedBody": "Telefonen använde en simulerad plats. Resan sparas utan GPS – fyll i km själv.",
     "savedForOther": "Resan sparades på passet {{date}}.",
-    "waiting": "{{count}} GPS-resor väntar – max 20 resor per dag."
+    "waiting": "{{count}} GPS-resor väntar – max 20 resor per dag.",
+    "homeSaved": "Resa sparad · {{km}} km. Den finns i Dagens rapport.",
+    "homeRunning": "Resa pågår"
   },
   "supplierInvoices": {
     "fromFortnox": "Från Fortnox",

@@ -1827,7 +1827,9 @@
     "simulatedTitle": "Simulēta atrašanās vieta",
     "simulatedBody": "Tālrunis izmantoja simulētu atrašanās vietu. Brauciens tiek saglabāts bez GPS – ievadiet km paši.",
     "savedForOther": "Brauciens saglabāts maiņai {{date}}.",
-    "waiting": "{{count}} GPS braucieni gaida – ne vairāk kā 20 braucienu dienā."
+    "waiting": "{{count}} GPS braucieni gaida – ne vairāk kā 20 braucienu dienā.",
+    "homeSaved": "Brauciens saglabāts · {{km}} km. Tas ir dienas atskaitē.",
+    "homeRunning": "Brauciens notiek"
   },
   "supplierInvoices": {
     "fromFortnox": "No Fortnox",

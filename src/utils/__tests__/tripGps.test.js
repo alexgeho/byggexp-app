@@ -144,6 +144,19 @@ describe("tripGps — start / stop", () => {
     expect(JSON.stringify(entry)).not.toMatch(/latitude/);
   });
 
+  it("a trip started before the shift (home screen) belongs to that day's shift", async () => {
+    const { tripGps, state } = load("ios");
+    await tripGps.startTripGps({ shiftId: null, shiftDate: "2026-12-03" });
+    await state.feedTripFixes([fix(55.6, 1), fix(55.7, 600)]);
+    const entry = await tripGps.stopTripGps();
+    expect(entry).toMatchObject({ shiftId: null, shiftDate: "2026-12-03" });
+    expect(await tripGps.finishedTripsForShift("s9", "2026-12-03")).toEqual([
+      entry,
+    ]);
+    expect(await tripGps.finishedTripsForShift("s9", "2026-12-04")).toEqual([]);
+    expect(await tripGps.finishedTripsForShift("s9")).toEqual([]);
+  });
+
   it("a simulated (mock) location ends as a manual trip without km", async () => {
     const { tripGps, state } = load("ios");
     await tripGps.startTripGps({ shiftId: "s1" });

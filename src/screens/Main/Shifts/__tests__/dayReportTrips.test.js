@@ -382,7 +382,10 @@ describe("Dagens rapport — GPS-resa", () => {
     expect(inputByLabel(tree, "dayReport.tripFrom")[0].props.value).toBe(
       "Hemvägen 2, Lund",
     );
-    expect(inputByLabel(tree, "dayReport.tripPurpose")[0].props.value).toBe("");
+    // Ärende = the project, as for a trip added by hand (owner 03.12).
+    expect(inputByLabel(tree, "dayReport.tripPurpose")[0].props.value).toBe(
+      "Villa Ek",
+    );
     const km = inputByLabel(tree, "dayReport.tripKm")[0];
     expect(km.props.value).toBe("12,3");
     expect(hasText(tree, "tripGps.tag")).toBe(true);
@@ -398,7 +401,7 @@ describe("Dagens rapport — GPS-resa", () => {
       {
         from: "Hemvägen 2, Lund",
         to: "Storgatan 1, Malmö",
-        purpose: "",
+        purpose: "Villa Ek",
         km: 14,
         source: "gps",
         gpsKm: 12.3,

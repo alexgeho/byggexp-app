@@ -152,13 +152,14 @@ export const newGpsTrip = ({
   gpsKm = 0,
   startedAt = null,
   endedAt = null,
+  purpose = "",
 } = {}) => {
   const measured = gpsKm !== null && gpsKm !== undefined;
   return {
     key: nextKey(),
     from,
     to,
-    purpose: "",
+    purpose,
     km: measured ? kmText(round1(gpsKm)) : "",
     kmFromOdometer: false,
     odometerStart: "",

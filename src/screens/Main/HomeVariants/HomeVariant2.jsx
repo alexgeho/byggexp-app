@@ -62,6 +62,9 @@ import { createStyles } from "./HomeVariant2.styles";
 
 import ProjectSelector2 from "../../../components/common/projectSelector/projectSelector";
 import { MainActionButtons } from "../../../components/common/mainActionButtons/mainActionButtons";
+import { TripGpsHomeButton } from "../../../components/common/TripGpsHomeButton/TripGpsHomeButton";
+import { useFeedback } from "../../../contexts/FeedbackContext";
+import { formatDecimal } from "../../../utils/parseDecimal";
 
 import { BottomBar } from "../../../components/common/BottomBar/BottomBar";
 
@@ -308,6 +311,9 @@ export default function HomeVariant2() {
   const [currentShift, setCurrentShift] = useState(null);
   const currentShiftRef = useRef(currentShift);
   currentShiftRef.current = currentShift;
+  // Körjournal: while a trip runs, the trip block replaces Play and the camera.
+  const [tripRunning, setTripRunning] = useState(false);
+  const { showSuccess } = useFeedback();
   const focusFetchIdRef = useRef(0);
   const projectsNavigationPendingRef = useRef(false);
   const [secondaryAction, setSecondaryAction] = useState("camera");
@@ -831,6 +837,30 @@ export default function HomeVariant2() {
   }
 
   /* PLAY / PAUSE BUTTON */
+  function showTripSaved(entry) {
+    showSuccess({
+      title: t("tripGps.homeSaved", {
+        km: formatDecimal(entry?.trip?.gpsKm || 0),
+      }),
+    });
+  }
+
+  // «Avsluta resa» on home: during the shift straight to Dagens rapport, where
+  // the trip waits with its km and the project as Ärende; before the shift it
+  // is kept for the day's report.
+  function handleTripEnded(entry) {
+    const shift = currentShiftRef.current;
+    const ownShift =
+      shift?.id &&
+      (entry.shiftId === shift.id ||
+        (!entry.shiftId && entry.shiftDate === shift.shiftDate));
+    if (ownShift && Array.isArray(shift.trips)) {
+      navigation.navigate("DayReport", { shift });
+      return;
+    }
+    showTripSaved(entry);
+  }
+
   async function handlePlayPause() {
     if (loadingShift) {
       return;
@@ -1164,7 +1194,7 @@ export default function HomeVariant2() {
               ) : null}
 
               {/* ACTION BUTTONS */}
-              {showActions ? (
+              {showActions && !tripRunning ? (
                 <MainActionButtons
                   isRunning={isRunning}
                   isPaused={isPaused}
@@ -1203,6 +1233,35 @@ export default function HomeVariant2() {
                   cameraIconColor={
                     isLightBlueTheme ? theme.colors.text : "#FFFFFF"
                   }
+                />
+              ) : null}
+
+              {showActions && !isEditingHours ? (
+                <TripGpsHomeButton
+                  shift={currentShift}
+                  onEnded={handleTripEnded}
+                  onRunningChange={setTripRunning}
+                  surfaceColor={
+                    isLightBlueTheme ? "#FFFFFF" : "rgba(255,255,255,0.20)"
+                  }
+                  textColor={isLightBlueTheme ? theme.colors.text : "#FFFFFF"}
+                  // «Avsluta resa» wears the Play button's colours.
+                  endButtonColor={
+                    themeName === "black" || !isLightBlueTheme
+                      ? "#FFFFFF"
+                      : theme.colors.primary
+                  }
+                  endTextColor={
+                    isLightBlueTheme && themeName !== "black"
+                      ? "#FFFFFF"
+                      : themeName === "black"
+                        ? "#3097F7"
+                        : theme.colors.primary
+                  }
+                  // Under Play: the same gap above as the spacer below.
+                  style={{
+                    marginTop: styles.actionsToQuickActionsSpacer?.height || 0,
+                  }}
                 />
               ) : null}
 
