@@ -10,28 +10,19 @@ export const PERIOD_VIEWS = ["week", "month", "custom"];
 // THE Week · Month · Custom switch — the same one in Planning and in Shifts.
 // "Custom" is a period of two dates, picked in PeriodSheet. A screen that has
 // one more period passes its list in `views` (Planning: also "twoWeeks") —
-// the same switch, never a second one. Other two- or three-way choices use it
-// too: `labelOf` names the views, `palette` ({track, on, text, textOn})
-// recolours it for a coloured background (home: Arbete · Resa).
+// the same switch, never a second one.
 export function PeriodTabs({
   value,
   onChange,
   testIDPrefix = "period-view",
   views = PERIOD_VIEWS,
-  labelOf,
-  palette,
 }) {
   const { theme } = useTheme();
   const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
 
   return (
-    <View
-      style={[
-        styles.toggle,
-        palette?.track && { backgroundColor: palette.track },
-      ]}
-    >
+    <View style={styles.toggle}>
       {views.map((view) => {
         const on = view === value;
         return (
@@ -41,7 +32,6 @@ export function PeriodTabs({
               styles.button,
               views.length > 3 && styles.buttonTight,
               on && styles.buttonOn,
-              on && palette?.on && { backgroundColor: palette.on },
             ]}
             onPress={() => onChange(view)}
             activeOpacity={0.85}
@@ -53,10 +43,9 @@ export function PeriodTabs({
                 styles.text,
                 on && styles.textOn,
                 on && { fontFamily: theme.text.fontFamily.semiBold },
-                palette?.text && { color: on ? palette.textOn : palette.text },
               ]}
             >
-              {labelOf ? labelOf(view) : t(`schedule.views.${view}`)}
+              {t(`schedule.views.${view}`)}
             </Text>
           </TouchableOpacity>
         );

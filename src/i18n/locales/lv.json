@@ -591,7 +591,8 @@
       "service": "Serviss",
       "installation": "Uzstādīšana",
       "jour": "Dežūra",
-      "garanti": "Garantija"
+      "garanti": "Garantija",
+      "trip": "Brauciens"
     }
   },
   "taskReminders": {
@@ -1830,8 +1831,6 @@
     "waiting": "{{count}} GPS braucieni gaida – ne vairāk kā 20 braucienu dienā.",
     "homeSaved": "Brauciens saglabāts · {{km}} km. Tas ir dienas atskaitē.",
     "homeRunning": "Brauciens notiek",
-    "modeWork": "Darbs",
-    "modeTrip": "Brauciens",
     "homeReady": "Jauns brauciens",
     "homeStart": "Sākt braucienu"
   },

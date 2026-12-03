@@ -594,7 +594,8 @@
       "service": "Serwis",
       "installation": "Instalacja",
       "jour": "Dyżur",
-      "garanti": "Gwarancja"
+      "garanti": "Gwarancja",
+      "trip": "Trasa"
     }
   },
   "taskReminders": {
@@ -1833,8 +1834,6 @@
     "waiting": "{{count}} przejazdów GPS czeka – maks. 20 przejazdów dziennie.",
     "homeSaved": "Trasa zapisana · {{km}} km. Znajdziesz ją w raporcie dnia.",
     "homeRunning": "Trasa w toku",
-    "modeWork": "Praca",
-    "modeTrip": "Trasa",
     "homeReady": "Nowa trasa",
     "homeStart": "Rozpocznij trasę"
   },

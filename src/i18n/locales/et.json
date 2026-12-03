@@ -590,7 +590,8 @@
       "service": "Hooldus",
       "installation": "Paigaldus",
       "jour": "Valve",
-      "garanti": "Garantii"
+      "garanti": "Garantii",
+      "trip": "Sõit"
     }
   },
   "taskReminders": {
@@ -1829,8 +1830,6 @@
     "waiting": "{{count}} GPS-sõitu ootab – kuni 20 sõitu päevas.",
     "homeSaved": "Sõit salvestatud · {{km}} km. Leiad selle päeva aruandest.",
     "homeRunning": "Sõit käib",
-    "modeWork": "Töö",
-    "modeTrip": "Sõit",
     "homeReady": "Uus sõit",
     "homeStart": "Alusta sõitu"
   },

@@ -6,6 +6,9 @@ export const ORDER_TYPES = [
   "installation",
   "jour",
   "garanti",
+  // Resa (owner 03.12): driving, not site work — on home one round button
+  // starts and ends a GPS trip instead of Play and the camera.
+  "trip",
 ];
 
 export const orderTypeNote = (project, t) =>

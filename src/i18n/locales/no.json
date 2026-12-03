@@ -590,7 +590,8 @@
       "service": "Service",
       "installation": "Installasjon",
       "jour": "Vakt",
-      "garanti": "Garanti"
+      "garanti": "Garanti",
+      "trip": "Tur"
     }
   },
   "taskReminders": {
@@ -1829,8 +1830,6 @@
     "waiting": "{{count}} GPS-turer venter – maks 20 turer per dag.",
     "homeSaved": "Tur lagret · {{km}} km. Du finner den i dagens rapport.",
     "homeRunning": "Tur pågår",
-    "modeWork": "Arbeid",
-    "modeTrip": "Tur",
     "homeReady": "Ny tur",
     "homeStart": "Start tur"
   },

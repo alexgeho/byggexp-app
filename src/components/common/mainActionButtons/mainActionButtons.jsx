@@ -58,6 +58,11 @@ export function MainActionButtons({
   // the round button is hidden (the wheel + Done button are on the overlay).
   isEditingHours = false,
   onEnterEditHours,
+  // «Resa» order (owner 03.12): only this button, in the middle — it starts
+  // and ends a GPS trip (an arrow, then a stop square).
+  tripMode = false,
+  tripRunning = false,
+  onTripPress,
 }) {
   const { t } = useTranslation();
   const playLabel = isRunning
@@ -67,6 +72,60 @@ export function MainActionButtons({
   const iconActionSize = veryCompact ? 32 : compact ? 36 : 40;
   const secondaryButtonSize = veryCompact ? 96 : compact ? 108 : 124;
   const buttonsGap = veryCompact ? 20 : compact ? 26 : 35;
+
+  if (tripMode) {
+    return (
+      <View style={styles.mainActionButtons}>
+        <TouchableOpacity
+          style={[
+            styles.actionButton,
+            { width: actionButtonSize, height: actionButtonSize },
+            actionButtonColor && { backgroundColor: actionButtonColor },
+            actionButtonGlow && {
+              shadowColor: actionButtonGlow,
+              shadowOffset: { width: 0, height: 0 },
+              shadowOpacity: 0.65,
+              shadowRadius: 25,
+              elevation: 16,
+            },
+          ]}
+          onPress={onTripPress}
+          disabled={loading}
+          accessibilityRole="button"
+          accessibilityLabel={
+            tripRunning ? t("tripGps.end") : t("tripGps.homeStart")
+          }
+          testID={tripRunning ? "trip-home-end" : "trip-home-start"}
+        >
+          {loading ? (
+            <ActivityIndicator color={actionIconColor || "#2F80ED"} />
+          ) : tripRunning ? (
+            <Svg
+              width={iconActionSize}
+              height={iconActionSize}
+              viewBox="0 0 24 24"
+              opacity={0.85}
+            >
+              <Rect
+                x="5"
+                y="5"
+                width="14"
+                height="14"
+                rx="2.4"
+                fill={actionIconColor || "#2F80ED"}
+              />
+            </Svg>
+          ) : (
+            <Icon
+              name="navigation"
+              size={iconActionSize}
+              color={actionIconColor || "#2F80ED"}
+            />
+          )}
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.mainActionButtons, { gap: buttonsGap }]}>

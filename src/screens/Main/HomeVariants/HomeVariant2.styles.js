@@ -77,12 +77,6 @@ export function createStyles({
     actionsToQuickActionsSpacer: {
       height: sectionGap,
     },
-    // «Arbete · Resa» under the project selector.
-    // The selector's own bottom margin is the gap above; the same below.
-    homeModeTabs: {
-      alignItems: "center",
-      marginBottom: compact ? 16 : 20,
-    },
     selectorCompact: {
       paddingHorizontal: veryCompact ? 16 : 18,
       paddingVertical: veryCompact ? 14 : 16,

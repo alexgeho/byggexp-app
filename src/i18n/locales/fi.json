@@ -590,7 +590,8 @@
       "service": "Huolto",
       "installation": "Asennus",
       "jour": "Päivystys",
-      "garanti": "Takuu"
+      "garanti": "Takuu",
+      "trip": "Matka"
     }
   },
   "taskReminders": {
@@ -1829,8 +1830,6 @@
     "waiting": "{{count}} GPS-matkaa odottaa – enintään 20 matkaa päivässä.",
     "homeSaved": "Matka tallennettu · {{km}} km. Löydät sen päivän raportista.",
     "homeRunning": "Matka käynnissä",
-    "modeWork": "Työ",
-    "modeTrip": "Matka",
     "homeReady": "Uusi matka",
     "homeStart": "Aloita matka"
   },

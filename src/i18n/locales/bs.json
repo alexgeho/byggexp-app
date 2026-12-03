@@ -593,7 +593,8 @@
       "service": "Servis",
       "installation": "Instalacija",
       "jour": "Dežurstvo",
-      "garanti": "Garancija"
+      "garanti": "Garancija",
+      "trip": "Vožnja"
     }
   },
   "taskReminders": {
@@ -1832,8 +1833,6 @@
     "waiting": "{{count}} GPS vožnji čeka – najviše 20 vožnji dnevno.",
     "homeSaved": "Vožnja sačuvana · {{km}} km. Naći ćeš je u dnevnom izvještaju.",
     "homeRunning": "Vožnja u toku",
-    "modeWork": "Posao",
-    "modeTrip": "Vožnja",
     "homeReady": "Nova vožnja",
     "homeStart": "Počni vožnju"
   },

@@ -1,9 +1,9 @@
 import React from "react";
 import TestRenderer, { act } from "react-test-renderer";
 
-import { Text } from "react-native";
+import { Pressable, Text } from "react-native";
 
-import { TripGpsHomePanel, useHomeTrip } from "../TripGpsHomePanel";
+import { TripGpsHomeKm, isTripProject, useHomeTrip } from "../TripGpsHomePanel";
 import * as tripGps from "../../../../utils/tripGps";
 
 jest.mock("react-native-vector-icons/Feather", () => "Icon");
@@ -83,26 +83,38 @@ const fireEvent = {
     }),
 };
 
-// Home as it uses the panel: shown while trips are available.
+// Home as it uses the hook: the km where the timer is, one round button.
 function Harness({ shift, onEnded }) {
-  const trip = useHomeTrip(shift);
+  const trip = useHomeTrip(shift, { onEnded });
   return (
     <>
       {trip.available ? (
-        <TripGpsHomePanel shift={shift} trip={trip} onEnded={onEnded} />
+        <>
+          <TripGpsHomeKm running={trip.running} />
+          <Pressable
+            testID={trip.running ? "trip-home-end" : "trip-home-start"}
+            onPress={trip.toggle}
+          />
+        </>
       ) : null}
       <Text testID="trip-state">{trip.running ? "running" : "idle"}</Text>
     </>
   );
 }
 
-describe("TripGpsHomePanel (körjournal on home, «Resa»)", () => {
+describe("Körjournal on home («Resa» order)", () => {
+  it("an order of type trip is a Resa order", () => {
+    expect(isTripProject({ orderType: "trip" })).toBe(true);
+    expect(isTripProject({ orderType: "project" })).toBe(false);
+    expect(isTripProject(null)).toBe(false);
+  });
+
   beforeEach(() => jest.clearAllMocks());
 
   it("is not offered while the server isn't known to keep GPS trips", async () => {
     const screen = render(<Harness shift={null} />);
     await flush();
-    expect(screen.queryByTestId("trip-home-panel")).toBeNull();
+    expect(screen.queryByTestId("trip-home-km")).toBeNull();
   });
 
   it("starts a trip before the shift, filed under today", async () => {
@@ -153,6 +165,6 @@ describe("TripGpsHomePanel (körjournal on home, «Resa»)", () => {
     await flush();
     expect(onEnded).toHaveBeenCalledWith(entry);
     expect(screen.getByText("idle")).toBeTruthy();
-    expect(screen.queryByTestId("trip-home-panel")).toBeNull();
+    expect(screen.queryByTestId("trip-home-km")).toBeNull();
   });
 });

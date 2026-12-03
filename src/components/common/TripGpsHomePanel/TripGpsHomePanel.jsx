@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
+import React, { useEffect, useState } from "react";
+import { Alert, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useIsFocused } from "@react-navigation/native";
 
@@ -21,29 +21,33 @@ import {
 import { TripGpsIntroSheet } from "../TripGpsIntroSheet/TripGpsIntroSheet";
 import { styles } from "./TripGpsHomePanel.styles";
 
-// Körjournal from the home screen (owner 03.12: «начал дорогу — запустил,
-// приехал — закрыл, видим км»; then «под заказом выбираешь: поездка или
-// работа на объекте — в поездке круглые кнопки пропадают»). Home has an
-// «Arbete · Resa» switch under the project; on «Resa» this panel stands where
-// Play and the camera were (nobody takes photos while driving): the km, large,
-// and one wide button — «Starta resa», then «Avsluta resa». A trip may start
-// before the shift: it is filed under the day and appears in that day's
-// Dagens rapport.
+// Körjournal on the home screen (owner 03.12). An order of type «Resa»
+// (project.orderType "trip", set when the order is created) is driving, not
+// site work: when the worker picks it, home has no timer, no Play and no
+// camera — the km where the timer was and ONE round button in the middle that
+// starts and ends a GPS trip. A trip may start before the day's shift: it is
+// filed under the day and appears in that day's Dagens rapport.
 
 const LIVE_KM_POLL_MS = 3000;
 
 const isOpenShift = (shift) =>
   Boolean(shift?.id) && ["active", "paused"].includes(shift.status);
 
-// Whether home offers trips: the server keeps GPS trips (`tripsGps`, also
-// remembered from any loaded shift) and the employer shows mileage. And the
-// running trip, picked up again whenever home is in front (it runs on when the
-// app is closed).
-export function useHomeTrip(shift) {
+export const isTripProject = (project) => project?.orderType === "trip";
+
+// The trip on home: whether trips are offered (the server keeps GPS trips —
+// `tripsGps`, also remembered from any loaded shift — and the employer shows
+// mileage), the running trip (picked up whenever home is in front: it runs on
+// when the app is closed), and `toggle` for the round button. `introSheet` is
+// the one-time explanation, rendered by home.
+export function useHomeTrip(shift, { onEnded } = {}) {
+  const { t } = useTranslation();
   const hiddenReportFields = useHiddenReportFields();
   const showMileage = !hiddenReportFields.includes("mileage");
   const [supported, setSupported] = useState(false);
   const [running, setRunning] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [introVisible, setIntroVisible] = useState(false);
   const focused = useIsFocused();
 
   useEffect(() => {
@@ -80,26 +84,6 @@ export function useHomeTrip(shift) {
     return () => clearInterval(timer);
   }, [isRunning]);
 
-  return {
-    available: isRunning || (supported && showMileage),
-    running,
-    setRunning,
-  };
-}
-
-export function TripGpsHomePanel({
-  shift,
-  trip,
-  onEnded,
-  textColor,
-  buttonColor,
-  buttonTextColor,
-}) {
-  const { t } = useTranslation();
-  const { running, setRunning } = trip;
-  const [busy, setBusy] = useState(false);
-  const [introVisible, setIntroVisible] = useState(false);
-
   const begin = async () => {
     setBusy(true);
     try {
@@ -131,8 +115,27 @@ export function TripGpsHomePanel({
     }
   };
 
-  const start = async () => {
+  const end = async () => {
+    setBusy(true);
+    try {
+      const entry = await stopTripGps();
+      setRunning(null);
+      if (entry?.simulated)
+        Alert.alert(t("tripGps.simulatedTitle"), t("tripGps.simulatedBody"));
+      if (entry) onEnded?.(entry);
+    } catch (error) {
+      console.error("Failed to end GPS trip:", error);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggle = async () => {
     if (busy) return;
+    if (isRunning) {
+      await end();
+      return;
+    }
     if (!(await hasSeenTripIntro())) {
       setIntroVisible(true);
       return;
@@ -146,26 +149,27 @@ export function TripGpsHomePanel({
     await begin();
   };
 
-  const end = useCallback(async () => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      const entry = await stopTripGps();
-      setRunning(null);
-      if (entry?.simulated)
-        Alert.alert(t("tripGps.simulatedTitle"), t("tripGps.simulatedBody"));
-      if (entry) onEnded?.(entry);
-    } catch (error) {
-      console.error("Failed to end GPS trip:", error);
-    } finally {
-      setBusy(false);
-    }
-  }, [busy, onEnded, setRunning, t]);
+  return {
+    available: isRunning || (supported && showMileage),
+    running,
+    busy,
+    toggle,
+    introSheet: (
+      <TripGpsIntroSheet
+        visible={introVisible}
+        onContinue={continueIntro}
+        onClose={() => setIntroVisible(false)}
+      />
+    ),
+  };
+}
 
+// Where the timer is on a «Resa» order: «Ny resa» / «Resa pågår» and the km.
+export function TripGpsHomeKm({ running, textColor }) {
+  const { t } = useTranslation();
   const isRunning = Boolean(running);
-
   return (
-    <View style={styles.panel} testID="trip-home-panel">
+    <View style={styles.panel} testID="trip-home-km">
       <Text style={[styles.label, { color: textColor }]}>
         {isRunning ? t("tripGps.homeRunning") : t("tripGps.homeReady")}
       </Text>
@@ -175,30 +179,6 @@ export function TripGpsHomePanel({
       >
         {`${formatDecimal(runningTripKm(running))} km`}
       </Text>
-      <Pressable
-        onPress={isRunning ? end : start}
-        disabled={busy}
-        accessibilityRole="button"
-        style={({ pressed }) => [
-          styles.button,
-          { backgroundColor: buttonColor },
-          pressed && styles.pressed,
-        ]}
-        testID={isRunning ? "trip-home-end" : "trip-home-start"}
-      >
-        {busy ? (
-          <ActivityIndicator color={buttonTextColor} size="small" />
-        ) : (
-          <Text style={[styles.buttonText, { color: buttonTextColor }]}>
-            {isRunning ? t("tripGps.end") : t("tripGps.homeStart")}
-          </Text>
-        )}
-      </Pressable>
-      <TripGpsIntroSheet
-        visible={introVisible}
-        onContinue={continueIntro}
-        onClose={() => setIntroVisible(false)}
-      />
     </View>
   );
 }

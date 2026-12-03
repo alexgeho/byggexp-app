@@ -594,7 +594,8 @@
       "service": "Servisas",
       "installation": "Montavimas",
       "jour": "Budėjimas",
-      "garanti": "Garantija"
+      "garanti": "Garantija",
+      "trip": "Kelionė"
     }
   },
   "taskReminders": {
@@ -1833,8 +1834,6 @@
     "waiting": "{{count}} GPS kelionės laukia – daugiausia 20 kelionių per dieną.",
     "homeSaved": "Kelionė išsaugota · {{km}} km. Ją rasite dienos ataskaitoje.",
     "homeRunning": "Kelionė vyksta",
-    "modeWork": "Darbas",
-    "modeTrip": "Kelionė",
     "homeReady": "Nauja kelionė",
     "homeStart": "Pradėti kelionę"
   },
