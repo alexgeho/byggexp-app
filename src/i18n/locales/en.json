@@ -1830,7 +1830,6 @@
     "waiting": "{{count}} GPS trips waiting – max 20 trips per day.",
     "homeSaved": "Trip saved · {{km}} km. You’ll find it in the daily report.",
     "homeRunning": "Trip in progress",
-    "homeReady": "New trip",
     "homeStart": "Start trip"
   },
   "supplierInvoices": {

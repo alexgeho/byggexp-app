@@ -1830,7 +1830,6 @@
     "waiting": "{{count}} GPS-turer venter – maks 20 turer per dag.",
     "homeSaved": "Tur lagret · {{km}} km. Du finner den i dagens rapport.",
     "homeRunning": "Tur pågår",
-    "homeReady": "Ny tur",
     "homeStart": "Start tur"
   },
   "supplierInvoices": {

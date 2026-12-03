@@ -99,25 +99,10 @@ export function MainActionButtons({
         >
           {loading ? (
             <ActivityIndicator color={actionIconColor || "#2F80ED"} />
-          ) : tripRunning ? (
-            <Svg
-              width={iconActionSize}
-              height={iconActionSize}
-              viewBox="0 0 24 24"
-              opacity={0.85}
-            >
-              <Rect
-                x="5"
-                y="5"
-                width="14"
-                height="14"
-                rx="2.4"
-                fill={actionIconColor || "#2F80ED"}
-              />
-            </Svg>
           ) : (
-            <Icon
-              name="navigation"
+            // The same Play / Pause as on any order (owner 03.12).
+            <PlayPauseGlyph
+              running={tripRunning}
               size={iconActionSize}
               color={actionIconColor || "#2F80ED"}
             />

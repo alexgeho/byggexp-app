@@ -1833,7 +1833,6 @@
     "waiting": "{{count}} GPS vožnji čeka – najviše 20 vožnji dnevno.",
     "homeSaved": "Vožnja sačuvana · {{km}} km. Naći ćeš je u dnevnom izvještaju.",
     "homeRunning": "Vožnja u toku",
-    "homeReady": "Nova vožnja",
     "homeStart": "Počni vožnju"
   },
   "supplierInvoices": {

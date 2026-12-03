@@ -1830,7 +1830,6 @@
     "waiting": "{{count}} GPS-resor väntar – max 20 resor per dag.",
     "homeSaved": "Resa sparad · {{km}} km. Den finns i Dagens rapport.",
     "homeRunning": "Resa pågår",
-    "homeReady": "Ny resa",
     "homeStart": "Starta resa"
   },
   "supplierInvoices": {
