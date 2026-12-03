@@ -164,10 +164,29 @@ export function useHomeTrip(shift, { onEnded } = {}) {
   };
 }
 
-// Where the timer is on a «Resa» order: only the km (owner 03.12: no «Ny resa»,
-// no «Resa pågår»). Dimmed before the trip.
+const pad2 = (n) => String(n).padStart(2, "0");
+// 00:00:00 since the trip started.
+export const tripElapsed = (running, now = Date.now()) => {
+  const started = Date.parse(running?.startedAt);
+  const seconds = Number.isFinite(started)
+    ? Math.max(0, Math.floor((now - started) / 1000))
+    : 0;
+  return `${pad2(Math.floor(seconds / 3600))}:${pad2(
+    Math.floor((seconds % 3600) / 60),
+  )}:${pad2(seconds % 60)}`;
+};
+
+// Where the timer is on a «Resa» order: the km and, small under it, the time
+// of the trip (owner 03.12) — no labels. Both dimmed before the trip.
 export function TripGpsHomeKm({ running, textColor }) {
   const isRunning = Boolean(running);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (!isRunning) return undefined;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [isRunning]);
   return (
     <View style={styles.panel} testID="trip-home-km">
       <Text
@@ -175,6 +194,13 @@ export function TripGpsHomeKm({ running, textColor }) {
         numberOfLines={1}
       >
         {`${formatDecimal(runningTripKm(running))} km`}
+      </Text>
+      <Text
+        style={[styles.time, { color: textColor }, !isRunning && styles.kmIdle]}
+        numberOfLines={1}
+        testID="trip-home-time"
+      >
+        {tripElapsed(running, now)}
       </Text>
     </View>
   );

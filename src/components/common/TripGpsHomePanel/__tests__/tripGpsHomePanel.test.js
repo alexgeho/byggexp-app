@@ -3,7 +3,12 @@ import TestRenderer, { act } from "react-test-renderer";
 
 import { Pressable, Text } from "react-native";
 
-import { TripGpsHomeKm, isTripProject, useHomeTrip } from "../TripGpsHomePanel";
+import {
+  TripGpsHomeKm,
+  isTripProject,
+  tripElapsed,
+  useHomeTrip,
+} from "../TripGpsHomePanel";
 import * as tripGps from "../../../../utils/tripGps";
 
 jest.mock("react-native-vector-icons/Feather", () => "Icon");
@@ -103,6 +108,18 @@ function Harness({ shift, onEnded }) {
 }
 
 describe("Körjournal on home («Resa» order)", () => {
+  it("shows the trip's time as 00:00:00", () => {
+    const startedAt = "2026-12-03T10:00:00.000Z";
+    const at = (iso) => Date.parse(iso);
+    expect(tripElapsed(null)).toBe("00:00:00");
+    expect(tripElapsed({ startedAt }, at("2026-12-03T10:00:59.900Z"))).toBe(
+      "00:00:59",
+    );
+    expect(tripElapsed({ startedAt }, at("2026-12-03T11:05:07.000Z"))).toBe(
+      "01:05:07",
+    );
+  });
+
   it("an order of type trip is a Resa order", () => {
     expect(isTripProject({ orderType: "trip" })).toBe(true);
     expect(isTripProject({ orderType: "project" })).toBe(false);
