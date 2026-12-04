@@ -11,26 +11,32 @@ export const PERIOD_VIEWS = ["week", "month", "custom"];
 // "Custom" is a period of two dates, picked in PeriodSheet. A screen that has
 // one more period passes its list in `views` (Planning: also "twoWeeks") —
 // the same switch, never a second one.
+// It is also THE segmented switch of the app (owner 04.12: «these pills the
+// same as the main one»): pass `options` [{ value, label }] for any other
+// choice — Planerad · Manuell · GPS, PDF · Excel · Tidsunderlag.
 export function PeriodTabs({
   value,
   onChange,
   testIDPrefix = "period-view",
   views = PERIOD_VIEWS,
+  options,
+  onPage = false,
 }) {
   const { theme } = useTheme();
   const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
 
   return (
-    <View style={styles.toggle}>
-      {views.map((view) => {
+    <View style={[styles.toggle, onPage && styles.toggleOnPage]}>
+      {(options || views.map((view) => ({ value: view }))).map((option) => {
+        const view = option.value;
         const on = view === value;
         return (
           <TouchableOpacity
             key={view}
             style={[
               styles.button,
-              views.length > 3 && styles.buttonTight,
+              (options || views).length > 3 && styles.buttonTight,
               on && styles.buttonOn,
             ]}
             onPress={() => onChange(view)}
@@ -45,7 +51,7 @@ export function PeriodTabs({
                 on && { fontFamily: theme.text.fontFamily.semiBold },
               ]}
             >
-              {t(`schedule.views.${view}`)}
+              {option.label ?? t(`schedule.views.${view}`)}
             </Text>
           </TouchableOpacity>
         );
@@ -64,6 +70,11 @@ const createStyles = (c) =>
       borderRadius: radius.control,
       padding: 3,
       gap: 3,
+    },
+    // On the page background (not inside a white card) the track is a shade
+    // darker so the white selected pill still stands out.
+    toggleOnPage: {
+      backgroundColor: onDark(c, c.surfaceMuted, "rgba(118, 118, 128, 0.12)"),
     },
     button: {
       height: 34,

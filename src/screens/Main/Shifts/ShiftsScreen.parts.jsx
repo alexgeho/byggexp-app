@@ -388,38 +388,18 @@ export function ExportSheet({
             ) : null}
 
             <View style={styles.exportSheetCard}>
-              <View style={styles.exportButtonsContainer}>
-                {[
-                  { key: "pdf", label: "PDF" },
-                  { key: "excel", label: "Excel" },
+              <PeriodTabs
+                value={selectedExportType}
+                onChange={setSelectedExportType}
+                testIDPrefix="shifts-export"
+                options={[
+                  { value: "pdf", label: "PDF" },
+                  { value: "excel", label: "Excel" },
                   // The admin's «Tidsunderlag»: worker rows × days, the
                   // hours behind an invoice (owner 19.11).
-                  { key: "tidsunderlag", label: t("shifts.exportTimesheet") },
-                ].map((option) => (
-                  <TouchableOpacity
-                    key={option.key}
-                    style={[
-                      styles.exportButton,
-                      selectedExportType === option.key &&
-                        styles.exportButtonActive,
-                    ]}
-                    onPress={() => setSelectedExportType(option.key)}
-                    activeOpacity={0.85}
-                  >
-                    <Text
-                      numberOfLines={1}
-                      adjustsFontSizeToFit
-                      style={[
-                        styles.exportButtonText,
-                        selectedExportType === option.key &&
-                          styles.exportButtonTextActive,
-                      ]}
-                    >
-                      {option.label}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+                  { value: "tidsunderlag", label: t("shifts.exportTimesheet") },
+                ]}
+              />
             </View>
           </View>
 
@@ -465,46 +445,24 @@ export function ExportSheet({
 
 // Planned / Manual / GPS segmented toggle — picks which hours source drives
 // the numbers and their colour.
-export function HoursSourceToggle({
-  sources,
-  hoursSource,
-  setHoursSource,
-  styles,
-  mediumFontFamily,
-  t,
-}) {
+export function HoursSourceToggle({ sources, hoursSource, setHoursSource, t }) {
+  // The same switch as Vecka · Månad · Anpassad (owner 04.12).
   return (
-    <View style={styles.sourceToggle}>
-      {sources.map((s) => {
-        const on = s.key === hoursSource;
-        return (
-          <TouchableOpacity
-            key={s.key}
-            style={[styles.sourceBtn, on && styles.sourceBtnOn]}
-            onPress={() => setHoursSource(s.key)}
-            activeOpacity={0.85}
-          >
-            {/* One line, always: "Запланированные" is wider than a third of
-                the bar and broke mid-word onto a second line. It shrinks to
-                fit instead. */}
-            <Text
-              style={[
-                styles.sourceBtnText,
-                { fontFamily: mediumFontFamily },
-                on && { color: s.color },
-              ]}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.75}
-            >
-              {t(
-                `shifts.hoursSource${s.key.charAt(0).toUpperCase()}${s.key.slice(1)}`,
-                { defaultValue: s.label },
-              )}
-            </Text>
-          </TouchableOpacity>
-        );
-      })}
+    // 10 below, the same as between the order picker and the card.
+    <View style={{ marginBottom: 10 }}>
+      <PeriodTabs
+        value={hoursSource}
+        onChange={setHoursSource}
+        testIDPrefix="shifts-source"
+        onPage
+        options={sources.map((s) => ({
+          value: s.key,
+          label: t(
+            `shifts.hoursSource${s.key.charAt(0).toUpperCase()}${s.key.slice(1)}`,
+            { defaultValue: s.label },
+          ),
+        }))}
+      />
     </View>
   );
 }
