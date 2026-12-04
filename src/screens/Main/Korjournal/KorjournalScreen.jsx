@@ -2,6 +2,7 @@ import React, { useCallback, useContext, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Keyboard,
   ScrollView,
   StyleSheet,
   Text,
@@ -84,6 +85,7 @@ export default function KorjournalScreen({ navigation }) {
   const [manualHours, setManualHours] = useState("");
   const [savingHours, setSavingHours] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
+  const [typing, setTyping] = useState(false);
   const noteRef = React.useRef("");
 
   const selectedMonth = monthKeyOf(focusedDate);
@@ -275,21 +277,36 @@ export default function KorjournalScreen({ navigation }) {
       title={t("korjournal.title")}
       onBack={() => navigation.goBack()}
       right={
-        <TouchableOpacity
-          style={styles.headerButton}
-          onPress={download}
-          disabled={downloading}
-          activeOpacity={0.85}
-          accessibilityRole="button"
-          accessibilityLabel={t("korjournal.download")}
-          testID="korjournal-download"
-        >
-          {downloading ? (
-            <ActivityIndicator color={textColor} />
-          ) : (
-            <Icon name="download" size={20} color={textColor} />
-          )}
-        </TouchableOpacity>
+        typing ? (
+          // While the comment is typed: a check in place of Download saves it
+          // (leaving the field saves) and closes the keyboard (owner 04.12).
+          <TouchableOpacity
+            style={styles.headerButton}
+            onPress={() => Keyboard.dismiss()}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel={t("common.save")}
+            testID="korjournal-save"
+          >
+            <Icon name="check" size={22} color={theme.colors.primary} />
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            style={styles.headerButton}
+            onPress={download}
+            disabled={downloading}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel={t("korjournal.download")}
+            testID="korjournal-download"
+          >
+            {downloading ? (
+              <ActivityIndicator color={textColor} />
+            ) : (
+              <Icon name="download" size={20} color={textColor} />
+            )}
+          </TouchableOpacity>
+        )
       }
     >
       <ScrollView contentContainerStyle={styles.content}>
@@ -363,8 +380,12 @@ export default function KorjournalScreen({ navigation }) {
                   }}
                   onFocus={() => {
                     noteRef.current = dayNote;
+                    setTyping(true);
                   }}
-                  onBlur={saveNote}
+                  onBlur={() => {
+                    setTyping(false);
+                    saveNote();
+                  }}
                   multiline
                   autoFocus={noteOpen && !dayNote}
                   testID="korjournal-note"

@@ -1700,6 +1700,18 @@ export default function ShiftsScreen() {
               {t("shiftHistory.export")}
             </Text>
           </TouchableOpacity>
+        ) : keyboardHeight > 0 ? (
+          // While typing (comment, hours): a check in place of Share saves the
+          // day now and closes the keyboard (owner 04.12).
+          <BackButton
+            icon="check"
+            onPress={() => {
+              Keyboard.dismiss();
+              saveOpenDayRef.current?.();
+            }}
+            accessibilityLabel={t("common.save")}
+            testID="shifts-header-save"
+          />
         ) : (
           <BackButton
             icon="share"
