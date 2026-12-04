@@ -566,7 +566,11 @@ export default function DayReportScreen() {
   };
 
   const Pills = ({ values, value, onChange, labelFor }) => (
-    <View style={styles.pills}>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.pills}
+    >
       {values.map((option) => {
         const active = option === value;
         const color = OPTION_COLORS[option] || "#0785F4";
@@ -587,7 +591,7 @@ export default function DayReportScreen() {
           </TouchableOpacity>
         );
       })}
-    </View>
+    </ScrollView>
   );
 
   return (
@@ -1108,9 +1112,9 @@ const createStyles = (c) =>
       overflow: "hidden",
       paddingVertical: 4,
     },
+    // One line that scrolls sideways — pills never wrap (owner 04.12).
     pills: {
       flexDirection: "row",
-      flexWrap: "wrap",
       gap: 8,
       paddingHorizontal: 16,
       paddingVertical: 12,

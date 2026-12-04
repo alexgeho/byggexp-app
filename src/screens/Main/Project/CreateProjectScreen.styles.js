@@ -105,11 +105,11 @@ export const createStyles = (c) =>
       color: c.textPrimary,
       fontSize: 16,
     },
+    // One line that scrolls sideways — pills never wrap (owner 04.12).
+    gracePillsScroll: { marginTop: 10 },
     gracePills: {
       flexDirection: "row",
-      flexWrap: "wrap",
       gap: 8,
-      marginTop: 10,
     },
     gracePill: {
       paddingHorizontal: 14,

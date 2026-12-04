@@ -238,7 +238,11 @@ export default function ExpenseReviewSheet({
                 <Text style={styles.projectFixedText}>{projectLabel}</Text>
               </View>
             ) : (
-              <View style={styles.projectList}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.projectList}
+              >
                 {projects.length === 0 ? (
                   <Text style={styles.hint}>{t("projects.notFound")}</Text>
                 ) : (
@@ -266,7 +270,7 @@ export default function ExpenseReviewSheet({
                     );
                   })
                 )}
-              </View>
+              </ScrollView>
             )}
 
             {error ? <Text style={styles.error}>{error}</Text> : null}

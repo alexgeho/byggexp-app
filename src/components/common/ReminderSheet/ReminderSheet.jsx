@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import {
   Modal,
   Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -118,7 +119,11 @@ export function ReminderSheet({
           )}
 
           {showRepeat ? (
-            <View style={styles.intervals}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.intervals}
+            >
               {REMINDER_INTERVALS.map((minutes) => {
                 const selected = minutes === interval;
                 return (
@@ -139,7 +144,7 @@ export function ReminderSheet({
                   </TouchableOpacity>
                 );
               })}
-            </View>
+            </ScrollView>
           ) : null}
 
           <View style={styles.actions}>
@@ -199,9 +204,9 @@ const createStyles = (c) =>
       color: c.textPrimary,
       fontSize: 16,
     },
+    // One line that scrolls sideways — pills never wrap (owner 04.12).
     intervals: {
       flexDirection: "row",
-      flexWrap: "wrap",
       gap: 8,
     },
     pill: {

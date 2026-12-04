@@ -678,7 +678,6 @@ export default function BookingScreen() {
                     <FieldRow label={t("task.statusLabel")}>
                       <ChoiceChips
                         tone="soft"
-                        scroll
                         values={STATUSES}
                         value={status}
                         onChange={setStatus}

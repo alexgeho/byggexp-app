@@ -1161,7 +1161,12 @@ export default function CreateProjectScreen() {
                     <Text style={styles.scheduleInlineLabel}>
                       {t("createProject.lunchDeduction", "Lunchavdrag")}
                     </Text>
-                    <View style={styles.gracePills}>
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      style={styles.gracePillsScroll}
+                      contentContainerStyle={styles.gracePills}
+                    >
                       {SHIFT_LUNCH_MINUTE_OPTIONS.map((m) => (
                         <TouchableOpacity
                           key={`l${m}`}
@@ -1181,7 +1186,7 @@ export default function CreateProjectScreen() {
                           </Text>
                         </TouchableOpacity>
                       ))}
-                    </View>
+                    </ScrollView>
                   </View>
 
                   <View style={styles.rowSepIcon} />
@@ -1195,7 +1200,12 @@ export default function CreateProjectScreen() {
                     <Text style={styles.scheduleInlineLabel}>
                       {t("createProject.startGrace")}
                     </Text>
-                    <View style={styles.gracePills}>
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      style={styles.gracePillsScroll}
+                      contentContainerStyle={styles.gracePills}
+                    >
                       {SHIFT_GRACE_MINUTE_OPTIONS.map((m) => (
                         <TouchableOpacity
                           key={`s${m}`}
@@ -1216,7 +1226,7 @@ export default function CreateProjectScreen() {
                           </Text>
                         </TouchableOpacity>
                       ))}
-                    </View>
+                    </ScrollView>
                   </View>
 
                   <View style={styles.rowSepIcon} />
@@ -1231,7 +1241,12 @@ export default function CreateProjectScreen() {
                     <Text style={styles.scheduleInlineLabel}>
                       {t("createProject.endGrace")}
                     </Text>
-                    <View style={styles.gracePills}>
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      style={styles.gracePillsScroll}
+                      contentContainerStyle={styles.gracePills}
+                    >
                       {SHIFT_GRACE_MINUTE_OPTIONS.map((m) => (
                         <TouchableOpacity
                           key={`e${m}`}
@@ -1252,7 +1267,7 @@ export default function CreateProjectScreen() {
                           </Text>
                         </TouchableOpacity>
                       ))}
-                    </View>
+                    </ScrollView>
                   </View>
                 </View>
               </ScrollView>
@@ -1311,9 +1326,7 @@ export default function CreateProjectScreen() {
                     {t("createProject.endDate")}
                   </Text>
                   <Text style={styles.dateValue}>
-                    {endDate
-                      ? formatYmd(endDate)
-                      : t("createTask.selectDate")}
+                    {endDate ? formatYmd(endDate) : t("createTask.selectDate")}
                   </Text>
                 </View>
               </View>

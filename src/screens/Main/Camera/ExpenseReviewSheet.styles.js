@@ -103,7 +103,8 @@ export const createStyles = (c) =>
       fontSize: 15,
       fontWeight: "600",
     },
-    projectList: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    // One line that scrolls sideways — pills never wrap (owner 04.12).
+    projectList: { flexDirection: "row", gap: 8 },
     projectChip: {
       borderWidth: 1,
       borderColor: onDark(c, c.border, "#D8E0E8"),
