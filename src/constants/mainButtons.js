@@ -85,6 +85,15 @@ export const mainButtons = [
     screen: "Invoices",
     permission: "finance.manage",
   },
+  // Körjournal (owner 04.12): its own section — start / end a GPS trip and
+  // the trips of the period. Off by default: it is added from Customize.
+  {
+    id: "korjournal",
+    module: "shifts",
+    title: "Körjournal",
+    vectorIcon: "navigation",
+    screen: "Korjournal",
+  },
   // The planning calendar (Schema) — the same people who see it in the menu.
   // Off by default: it is added from Customize.
   {

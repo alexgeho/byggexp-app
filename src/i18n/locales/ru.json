@@ -303,7 +303,6 @@
     "locationRequiredMessage": "Сначала найдите адрес.",
     "location": "Местоположение",
     "useLocationAsName": "Использовать местоположение как название",
-    "tripOrder": "Поездка (журнал поездок)",
     "projectNameLabel": "Название заказа *",
     "projectTeam": "Команда заказа",
     "projectTeamTitle": "Команда заказа",
@@ -838,7 +837,8 @@
       "offer": "Оффер",
       "invoice": "Счёт",
       "egenkontroll": "Самопроверка",
-      "planning": "Планирование"
+      "planning": "Планирование",
+      "korjournal": "Журнал поездок"
     },
     "sections": {
       "shift-history": "Дневной отчёт",
@@ -2026,5 +2026,17 @@
     "descriptionRequired": "Заполните описание.",
     "invalidTime": "Время окончания должно быть позже начала.",
     "filesFailed": "Не удалось загрузить файлы."
+  },
+  "korjournal": {
+    "title": "Журнал поездок",
+    "download": "Скачать PDF",
+    "tripsCount_one": "{{count}} поездка",
+    "tripsCount_other": "{{count}} поездок",
+    "gpsKm": "{{km}} км по GPS",
+    "empty": "За этот период поездок нет. Нажмите ▶, когда поедете.",
+    "gps": "GPS",
+    "manual": "Вручную",
+    "tripsCount_few": "{{count}} поездки",
+    "tripsCount_many": "{{count}} поездок"
   }
 }

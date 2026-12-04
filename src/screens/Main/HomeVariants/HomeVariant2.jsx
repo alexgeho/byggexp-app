@@ -62,13 +62,6 @@ import { createStyles } from "./HomeVariant2.styles";
 
 import ProjectSelector2 from "../../../components/common/projectSelector/projectSelector";
 import { MainActionButtons } from "../../../components/common/mainActionButtons/mainActionButtons";
-import {
-  TripGpsHomeKm,
-  isTripProject,
-  useHomeTrip,
-} from "../../../components/common/TripGpsHomePanel/TripGpsHomePanel";
-import { useFeedback } from "../../../contexts/FeedbackContext";
-import { formatDecimal } from "../../../utils/parseDecimal";
 
 import { BottomBar } from "../../../components/common/BottomBar/BottomBar";
 
@@ -315,16 +308,6 @@ export default function HomeVariant2() {
   const [currentShift, setCurrentShift] = useState(null);
   const currentShiftRef = useRef(currentShift);
   currentShiftRef.current = currentShift;
-  // Körjournal (owner 03.12): on an order of type «Resa» home shows the km
-  // instead of the timer and one round button (start / end the trip) instead
-  // of Play and the camera. A running trip keeps that view until it ends.
-  const homeTrip = useHomeTrip(currentShift, {
-    onEnded: (entry) => handleTripEnded(entry),
-  });
-  const tripMode =
-    homeTrip.available &&
-    (isTripProject(selectedProject) || Boolean(homeTrip.running));
-  const { showSuccess } = useFeedback();
   const focusFetchIdRef = useRef(0);
   const projectsNavigationPendingRef = useRef(false);
   const [secondaryAction, setSecondaryAction] = useState("camera");
@@ -848,30 +831,6 @@ export default function HomeVariant2() {
   }
 
   /* PLAY / PAUSE BUTTON */
-  function showTripSaved(entry) {
-    showSuccess({
-      title: t("tripGps.homeSaved", {
-        km: formatDecimal(entry?.trip?.gpsKm || 0),
-      }),
-    });
-  }
-
-  // «Avsluta resa» on home: during the shift straight to Dagens rapport, where
-  // the trip waits with its km and the project as Ärende; before the shift it
-  // is kept for the day's report.
-  function handleTripEnded(entry) {
-    const shift = currentShiftRef.current;
-    const ownShift =
-      shift?.id &&
-      (entry.shiftId === shift.id ||
-        (!entry.shiftId && entry.shiftDate === shift.shiftDate));
-    if (ownShift && Array.isArray(shift.trips)) {
-      navigation.navigate("DayReport", { shift });
-      return;
-    }
-    showTripSaved(entry);
-  }
-
   async function handlePlayPause() {
     if (loadingShift) {
       return;
@@ -1143,13 +1102,7 @@ export default function HomeVariant2() {
               {/* Tapping the time opens the hours wheel — the discoverable,
                   repeatable way to fill in hours manually (same action the
                   onboarding "Fyll i timmar" guide points to). */}
-              {showTimer && tripMode ? (
-                <TripGpsHomeKm
-                  running={homeTrip.running}
-                  textColor={isLightBlueTheme ? theme.colors.text : "#FFFFFF"}
-                />
-              ) : null}
-              {showTimer && !tripMode ? (
+              {showTimer ? (
                 <TouchableOpacity
                   style={styles.timerSlot}
                   activeOpacity={0.75}
@@ -1213,12 +1166,9 @@ export default function HomeVariant2() {
               {/* ACTION BUTTONS */}
               {showActions ? (
                 <MainActionButtons
-                  tripMode={tripMode}
-                  tripRunning={Boolean(homeTrip.running)}
-                  onTripPress={homeTrip.toggle}
                   isRunning={isRunning}
                   isPaused={isPaused}
-                  loading={tripMode ? homeTrip.busy : loadingShift}
+                  loading={loadingShift}
                   onPlayPress={handlePlayPause}
                   onCameraPress={handleCameraPress}
                   secondaryMode={secondaryAction}
@@ -1255,8 +1205,6 @@ export default function HomeVariant2() {
                   }
                 />
               ) : null}
-
-              {homeTrip.introSheet}
 
               {showCoreSpacers && showActions ? (
                 <View style={styles.actionsToQuickActionsSpacer} />

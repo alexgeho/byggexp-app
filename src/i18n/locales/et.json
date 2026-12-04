@@ -303,7 +303,6 @@
     "locationRequiredMessage": "Otsi esmalt aadress.",
     "location": "Asukoht",
     "useLocationAsName": "Kasuta asukohta nimena",
-    "tripOrder": "Sõit (sõidupäevik)",
     "projectNameLabel": "Tellimuse nimi *",
     "projectTeam": "Tellimuse meeskond",
     "projectTeamTitle": "Tellimuse meeskond",
@@ -834,7 +833,8 @@
       "offer": "Pakkumine",
       "invoice": "Arve",
       "egenkontroll": "Enesekontroll",
-      "planning": "Planeerimine"
+      "planning": "Planeerimine",
+      "korjournal": "Sõidupäevik"
     },
     "sections": {
       "shift-history": "Päevaraport",
@@ -2016,5 +2016,15 @@
     "descriptionRequired": "Täida kirjeldus.",
     "invalidTime": "Lõpuaeg peab olema pärast algusaega.",
     "filesFailed": "Faile ei õnnestunud üles laadida."
+  },
+  "korjournal": {
+    "title": "Sõidupäevik",
+    "download": "Laadi PDF alla",
+    "tripsCount_one": "{{count}} sõit",
+    "tripsCount_other": "{{count}} sõitu",
+    "gpsKm": "{{km}} km GPS",
+    "empty": "Selles perioodis sõite pole. Vajuta ▶, kui hakkad sõitma.",
+    "gps": "GPS",
+    "manual": "Käsitsi"
   }
 }

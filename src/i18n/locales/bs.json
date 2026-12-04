@@ -303,7 +303,6 @@
     "locationRequiredMessage": "Prvo pretražite adresu.",
     "location": "Lokacija",
     "useLocationAsName": "Koristi lokaciju kao naziv",
-    "tripOrder": "Vožnja (putni nalog)",
     "projectNameLabel": "Naziv naloga *",
     "projectTeam": "Tim naloga",
     "projectTeamTitle": "Tim naloga",
@@ -837,7 +836,8 @@
       "offer": "Ponuda",
       "invoice": "Faktura",
       "egenkontroll": "Samokontrola",
-      "planning": "Planiranje"
+      "planning": "Planiranje",
+      "korjournal": "Putna knjiga"
     },
     "sections": {
       "shift-history": "Dnevni izvještaj",
@@ -2022,5 +2022,17 @@
     "descriptionRequired": "Unesite opis.",
     "invalidTime": "Vrijeme završetka mora biti nakon početka.",
     "filesFailed": "Datoteke nije moguće učitati."
+  },
+  "korjournal": {
+    "title": "Putna knjiga",
+    "download": "Preuzmi PDF",
+    "tripsCount_one": "{{count}} vožnja",
+    "tripsCount_other": "{{count}} vožnji",
+    "gpsKm": "{{km}} km GPS",
+    "empty": "Nema vožnji u ovom periodu. Pritisni ▶ kad kreneš.",
+    "gps": "GPS",
+    "manual": "Ručno",
+    "tripsCount_few": "{{count}} vožnji",
+    "tripsCount_many": "{{count}} vožnji"
   }
 }

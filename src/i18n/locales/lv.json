@@ -303,7 +303,6 @@
     "locationRequiredMessage": "Vispirms meklējiet adresi.",
     "location": "Atrašanās vieta",
     "useLocationAsName": "Izmantot atrašanās vietu kā nosaukumu",
-    "tripOrder": "Brauciens (braucienu žurnāls)",
     "projectNameLabel": "Pasūtījuma nosaukums *",
     "projectTeam": "Pasūtījuma komanda",
     "projectTeamTitle": "Pasūtījuma komanda",
@@ -835,7 +834,8 @@
       "offer": "Piedāvājums",
       "invoice": "Rēķins",
       "egenkontroll": "Paškontrole",
-      "planning": "Plānošana"
+      "planning": "Plānošana",
+      "korjournal": "Braucienu žurnāls"
     },
     "sections": {
       "shift-history": "Dienas atskaite",
@@ -2020,5 +2020,17 @@
     "descriptionRequired": "Aizpildiet aprakstu.",
     "invalidTime": "Beigu laikam jābūt pēc sākuma laika.",
     "filesFailed": "Failus neizdevās augšupielādēt."
+  },
+  "korjournal": {
+    "title": "Braucienu žurnāls",
+    "download": "Lejupielādēt PDF",
+    "tripsCount_one": "{{count}} brauciens",
+    "tripsCount_other": "{{count}} braucieni",
+    "gpsKm": "{{km}} km GPS",
+    "empty": "Šajā periodā braucienu nav. Nospied ▶, kad sāc braukt.",
+    "gps": "GPS",
+    "manual": "Manuāli",
+    "tripsCount_few": "{{count}} braucieni",
+    "tripsCount_many": "{{count}} braucieni"
   }
 }

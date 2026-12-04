@@ -161,6 +161,14 @@ export const shiftService = {
     return downloadResult;
   },
 
+  // Körjournal rows (the worker's own trips) for a period: rows, totalKm, gpsKm.
+  getKorjournal: async ({ from, to } = {}) => {
+    const { data } = await api.get("/shifts/korjournal", {
+      params: { from, to },
+    });
+    return data;
+  },
+
   // Körjournal — the worker's own car trips for a period as a PDF,
   // downloaded and handed to the share sheet, the same way as exportReport.
   downloadKorjournal: async ({ from, to } = {}) => {

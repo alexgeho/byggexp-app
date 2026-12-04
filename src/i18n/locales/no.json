@@ -303,7 +303,6 @@
     "locationRequiredMessage": "Søk etter en adresse først.",
     "location": "Sted",
     "useLocationAsName": "Bruk sted som navn",
-    "tripOrder": "Tur (kjørebok)",
     "projectNameLabel": "Ordrenavn *",
     "projectTeam": "Ordreteam",
     "projectTeamTitle": "Ordreteam",
@@ -834,7 +833,8 @@
       "offer": "Tilbud",
       "invoice": "Faktura",
       "egenkontroll": "Egenkontroll",
-      "planning": "Planlegging"
+      "planning": "Planlegging",
+      "korjournal": "Kjørebok"
     },
     "sections": {
       "shift-history": "Dagsrapport",
@@ -2016,5 +2016,15 @@
     "descriptionRequired": "Fyll inn beskrivelse.",
     "invalidTime": "Sluttiden må være etter starttiden.",
     "filesFailed": "Filene kunne ikke lastes opp."
+  },
+  "korjournal": {
+    "title": "Kjørebok",
+    "download": "Last ned PDF",
+    "tripsCount_one": "{{count}} tur",
+    "tripsCount_other": "{{count}} turer",
+    "gpsKm": "{{km}} km GPS",
+    "empty": "Ingen turer i perioden. Trykk ▶ når du begynner å kjøre.",
+    "gps": "GPS",
+    "manual": "Manuell"
   }
 }

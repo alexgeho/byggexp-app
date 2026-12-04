@@ -27,6 +27,7 @@ import { userService } from "../../services";
 import { BottomBar } from "../../components/common/BottomBar/BottomBar";
 import { BackButton } from "../../components/common/BackButton/BackButton";
 import { createStyles } from "./MenuScreen.styles";
+import useHiddenReportFields from "../../hooks/useHiddenReportFields";
 import { resolveUploadUrl } from "../../utils/shifts";
 import {
   isEgenkontrollOnly,
@@ -56,6 +57,7 @@ const MENU_ICONS = {
   chats: "message-circle",
   employees: "user-plus",
   tools: "tool",
+  korjournal: "navigation",
   planning: "calendar",
   economy: "dollar-sign",
   tasks: "check-square",
@@ -81,6 +83,7 @@ const MENU_ICONS = {
 export default function MenuScreen() {
   const navigation = useNavigation();
   const { t } = useTranslation();
+  const showMileage = !useHiddenReportFields().includes("mileage");
   const { theme } = useTheme();
   const styles = createStyles(theme);
   const { user, logout, hasPermission, updateStoredUser } =
@@ -421,7 +424,20 @@ export default function MenuScreen() {
 
   // Hide entries whose web module is switched off for the company (plan /
   // module settings) — e.g. the solo Egenkontroll plan shows just that.
-  const visibleMenuItems = menuItems.filter(
+  const visibleMenuItems = [
+    ...menuItems,
+    // Körjournal (owner 04.12) — for everyone whose employer keeps mileage.
+    ...(showMileage
+      ? [
+          {
+            id: "korjournal",
+            screen: "Korjournal",
+            title: t("korjournal.title"),
+            color: theme.colors.primary,
+          },
+        ]
+      : []),
+  ].filter(
     (item) =>
       isModuleEnabled(MENU_MODULES[item.id]) &&
       // Solo Egenkontroll plan: projects live behind the scenes, no menu entry.
@@ -575,6 +591,7 @@ export default function MenuScreen() {
           "tasks",
           "shifts",
           "workShifts",
+          "korjournal",
           "employees",
           "tools",
           "chats",

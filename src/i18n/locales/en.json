@@ -303,7 +303,6 @@
     "locationRequiredMessage": "Search for an address first.",
     "location": "Location",
     "useLocationAsName": "Use location as a name",
-    "tripOrder": "Trip (mileage log)",
     "projectNameLabel": "Order name *",
     "projectTeam": "Order team",
     "projectTeamTitle": "Order team",
@@ -834,7 +833,8 @@
       "offer": "Offer",
       "invoice": "Invoice",
       "egenkontroll": "Egenkontroll",
-      "planning": "Planning"
+      "planning": "Planning",
+      "korjournal": "Mileage log"
     },
     "sections": {
       "shift-history": "Daily report",
@@ -2016,5 +2016,15 @@
     "descriptionRequired": "Please fill in a description.",
     "invalidTime": "The end time must be after the start time.",
     "filesFailed": "The files could not be uploaded."
+  },
+  "korjournal": {
+    "title": "Mileage log",
+    "download": "Download PDF",
+    "tripsCount_one": "{{count}} trip",
+    "tripsCount_other": "{{count}} trips",
+    "gpsKm": "{{km}} km GPS",
+    "empty": "No trips in this period. Tap ▶ when you start driving.",
+    "gps": "GPS",
+    "manual": "Manual"
   }
 }

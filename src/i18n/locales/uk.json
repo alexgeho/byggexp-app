@@ -303,7 +303,6 @@
     "locationRequiredMessage": "Спочатку знайдіть адресу.",
     "location": "Місцезнаходження",
     "useLocationAsName": "Використати місцезнаходження як назву",
-    "tripOrder": "Поїздка (журнал поїздок)",
     "projectNameLabel": "Назва замовлення *",
     "projectTeam": "Команда замовлення",
     "projectTeamTitle": "Команда замовлення",
@@ -838,7 +837,8 @@
       "offer": "Пропозиція",
       "invoice": "Рахунок",
       "egenkontroll": "Самоконтроль",
-      "planning": "Планування"
+      "planning": "Планування",
+      "korjournal": "Журнал поїздок"
     },
     "sections": {
       "shift-history": "Денний звіт",
@@ -2026,5 +2026,17 @@
     "descriptionRequired": "Заповніть опис.",
     "invalidTime": "Час завершення має бути пізніше за початок.",
     "filesFailed": "Не вдалося завантажити файли."
+  },
+  "korjournal": {
+    "title": "Журнал поїздок",
+    "download": "Завантажити PDF",
+    "tripsCount_one": "{{count}} поїздка",
+    "tripsCount_other": "{{count}} поїздок",
+    "gpsKm": "{{km}} км за GPS",
+    "empty": "За цей період поїздок немає. Натисніть ▶, коли поїдете.",
+    "gps": "GPS",
+    "manual": "Вручну",
+    "tripsCount_few": "{{count}} поїздки",
+    "tripsCount_many": "{{count}} поїздок"
   }
 }

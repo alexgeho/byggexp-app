@@ -303,7 +303,6 @@
     "locationRequiredMessage": "Hae ensin osoite.",
     "location": "Sijainti",
     "useLocationAsName": "Käytä sijaintia nimenä",
-    "tripOrder": "Matka (ajopäiväkirja)",
     "projectNameLabel": "Tilauksen nimi *",
     "projectTeam": "Tilauksen tiimi",
     "projectTeamTitle": "Tilauksen tiimi",
@@ -834,7 +833,8 @@
       "offer": "Tarjous",
       "invoice": "Lasku",
       "egenkontroll": "Omavalvonta",
-      "planning": "Suunnittelu"
+      "planning": "Suunnittelu",
+      "korjournal": "Ajopäiväkirja"
     },
     "sections": {
       "shift-history": "Päiväraportti",
@@ -2016,5 +2016,15 @@
     "descriptionRequired": "Täytä kuvaus.",
     "invalidTime": "Päättymisajan on oltava alkamisajan jälkeen.",
     "filesFailed": "Tiedostojen lataus epäonnistui."
+  },
+  "korjournal": {
+    "title": "Ajopäiväkirja",
+    "download": "Lataa PDF",
+    "tripsCount_one": "{{count}} matka",
+    "tripsCount_other": "{{count}} matkaa",
+    "gpsKm": "{{km}} km GPS",
+    "empty": "Ei matkoja tällä jaksolla. Paina ▶, kun lähdet ajamaan.",
+    "gps": "GPS",
+    "manual": "Käsin"
   }
 }

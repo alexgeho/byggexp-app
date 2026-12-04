@@ -83,10 +83,6 @@ export default function CreateProjectScreen() {
 
   const [projectName, setProjectName] = useState("");
   // What kind of order: project / service / installation / jour / garanti.
-  // Resa (owner 04.12): a switch, not a list of order types — the kind of
-  // work is the order's articles. On: project.orderType "trip" (home shows km
-  // and one round button); off: a plain project.
-  const [tripOrder, setTripOrder] = useState(false);
   // Contract / economy fields (mirrors the admin project form).
   const [littera, setLittera] = useState("");
   const [budget, setBudget] = useState("");
@@ -477,7 +473,6 @@ export default function CreateProjectScreen() {
 
       projectData.append("name", projectName);
       projectData.append("status", "planning");
-      projectData.append("orderType", tripOrder ? "trip" : "project");
 
       if (location) {
         projectData.append("location", location);
@@ -793,23 +788,6 @@ export default function CreateProjectScreen() {
                 thumbColor="#FFFFFF"
                 ios_backgroundColor="#D9E3EC"
                 style={styles.switchControl}
-              />
-            </View>
-
-            <View style={styles.rowSep} />
-
-            <View style={[styles.switchField, styles.groupedField]}>
-              <Text style={styles.switchLabel}>
-                {t("createProject.tripOrder")}
-              </Text>
-              <Switch
-                value={tripOrder}
-                onValueChange={setTripOrder}
-                trackColor={{ false: "#D9E3EC", true: "#34C759" }}
-                thumbColor="#FFFFFF"
-                ios_backgroundColor="#D9E3EC"
-                style={styles.switchControl}
-                testID="create-project-trip"
               />
             </View>
 

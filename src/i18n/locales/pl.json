@@ -303,7 +303,6 @@
     "locationRequiredMessage": "Najpierw wyszukaj adres.",
     "location": "Lokalizacja",
     "useLocationAsName": "Użyj lokalizacji jako nazwy",
-    "tripOrder": "Trasa (ewidencja przebiegu)",
     "projectNameLabel": "Nazwa zlecenia *",
     "projectTeam": "Zespół zlecenia",
     "projectTeamTitle": "Zespół zlecenia",
@@ -838,7 +837,8 @@
       "offer": "Oferta",
       "invoice": "Faktura",
       "egenkontroll": "Kontrola własna",
-      "planning": "Planowanie"
+      "planning": "Planowanie",
+      "korjournal": "Ewidencja przebiegu"
     },
     "sections": {
       "shift-history": "Raport dzienny",
@@ -2026,5 +2026,17 @@
     "descriptionRequired": "Uzupełnij opis.",
     "invalidTime": "Godzina zakończenia musi być późniejsza niż rozpoczęcia.",
     "filesFailed": "Nie udało się przesłać plików."
+  },
+  "korjournal": {
+    "title": "Ewidencja przebiegu",
+    "download": "Pobierz PDF",
+    "tripsCount_one": "{{count}} trasa",
+    "tripsCount_other": "{{count}} tras",
+    "gpsKm": "{{km}} km GPS",
+    "empty": "Brak tras w tym okresie. Naciśnij ▶, gdy ruszasz.",
+    "gps": "GPS",
+    "manual": "Ręcznie",
+    "tripsCount_few": "{{count}} tras",
+    "tripsCount_many": "{{count}} tras"
   }
 }

@@ -303,7 +303,6 @@
     "locationRequiredMessage": "Sök efter en adress först.",
     "location": "Plats",
     "useLocationAsName": "Använd plats som namn",
-    "tripOrder": "Resa (körjournal)",
     "projectNameLabel": "Ordernamn *",
     "projectTeam": "Orderteam",
     "projectTeamTitle": "Orderteam",
@@ -834,7 +833,8 @@
       "offer": "Offert",
       "invoice": "Faktura",
       "egenkontroll": "Egenkontroll",
-      "planning": "Planering"
+      "planning": "Planering",
+      "korjournal": "Körjournal"
     },
     "sections": {
       "shift-history": "Dagsrapport",
@@ -2016,5 +2016,15 @@
     "descriptionRequired": "Fyll i beskrivning.",
     "invalidTime": "Sluttiden måste vara efter starttiden.",
     "filesFailed": "Filerna kunde inte laddas upp."
+  },
+  "korjournal": {
+    "title": "Körjournal",
+    "download": "Ladda ner PDF",
+    "tripsCount_one": "{{count}} resa",
+    "tripsCount_other": "{{count}} resor",
+    "gpsKm": "{{km}} km GPS",
+    "empty": "Inga resor under perioden. Tryck på ▶ när du börjar köra.",
+    "gps": "GPS",
+    "manual": "Manuell"
   }
 }

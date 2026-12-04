@@ -303,7 +303,6 @@
     "locationRequiredMessage": "Pirmiausia ieškokite adreso.",
     "location": "Vieta",
     "useLocationAsName": "Naudoti vietą kaip pavadinimą",
-    "tripOrder": "Kelionė (kelionių žurnalas)",
     "projectNameLabel": "Užsakymo pavadinimas *",
     "projectTeam": "Užsakymo komanda",
     "projectTeamTitle": "Užsakymo komanda",
@@ -838,7 +837,8 @@
       "offer": "Pasiūlymas",
       "invoice": "Sąskaita",
       "egenkontroll": "Savikontrolė",
-      "planning": "Planavimas"
+      "planning": "Planavimas",
+      "korjournal": "Kelionių žurnalas"
     },
     "sections": {
       "shift-history": "Dienos ataskaita",
@@ -2023,5 +2023,17 @@
     "descriptionRequired": "Užpildykite aprašymą.",
     "invalidTime": "Pabaigos laikas turi būti vėlesnis už pradžios laiką.",
     "filesFailed": "Nepavyko įkelti failų."
+  },
+  "korjournal": {
+    "title": "Kelionių žurnalas",
+    "download": "Atsisiųsti PDF",
+    "tripsCount_one": "{{count}} kelionė",
+    "tripsCount_other": "{{count}} kelionės",
+    "gpsKm": "{{km}} km GPS",
+    "empty": "Šiuo laikotarpiu kelionių nėra. Paspauskite ▶, kai pradedate važiuoti.",
+    "gps": "GPS",
+    "manual": "Rankiniu būdu",
+    "tripsCount_few": "{{count}} kelionės",
+    "tripsCount_many": "{{count}} kelionės"
   }
 }
