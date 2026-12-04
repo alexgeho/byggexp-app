@@ -2039,6 +2039,7 @@
     "gps": "GPS",
     "manual": "Manuell",
     "newTrip": "Ny tur",
-    "mine": "Min kjørebok"
+    "mine": "Min kjørebok",
+    "myTrips": "Mine turer"
   }
 }

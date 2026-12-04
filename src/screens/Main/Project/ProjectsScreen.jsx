@@ -34,7 +34,7 @@ import { projectService } from "../../../services";
 import { isTripProject } from "../../../components/common/TripGpsHomePanel/TripGpsHomePanel";
 import { orderTypeNote } from "../../../utils/orderType";
 import { EntityListScreen } from "../../../components/common/EntityListScreen/EntityListScreen";
-import { BackButton } from "../../../components/common/BackButton/BackButton";
+import { createStyles as createShiftStyles } from "../Shifts/ShiftsScreen.styles";
 import { ListCard } from "../../../components/common/ListCard/ListCard";
 import { sortByNewest } from "../../../utils/sortByNewest";
 import {
@@ -78,6 +78,11 @@ export default function ProjectsScreen() {
   const route = useRoute();
   const { t } = useTranslation();
   const { theme } = useTheme();
+  // The header's text button, the same as Arbetspass's «Välj».
+  const shiftStyles = useMemo(
+    () => createShiftStyles(theme.content),
+    [theme.content],
+  );
   const cardStyles = useCardStyles();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
   const {
@@ -345,11 +350,22 @@ export default function ProjectsScreen() {
       headerRight={
         tripsMode ? (
           // His own trips, top right (owner 04.12).
-          <BackButton
-            icon="user"
+          <TouchableOpacity
+            style={shiftStyles.headerSelectButton}
             onPress={() => navigateSafely("Korjournal")}
-            accessibilityLabel={t("korjournal.mine")}
-          />
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            testID="korjournal-my-trips"
+          >
+            <Text
+              style={[
+                shiftStyles.headerSelectText,
+                { fontFamily: theme.text.fontFamily.semiBold },
+              ]}
+            >
+              {t("korjournal.myTrips")}
+            </Text>
+          </TouchableOpacity>
         ) : undefined
       }
       onBack={goBackSafely}
@@ -464,7 +480,7 @@ export default function ProjectsScreen() {
                 {t("projects.locationLabel", { location: project.location })}
               </Text>
             ) : null}
-            {!tripsMode && orderTypeNote(project, t) ? (
+            {orderTypeNote(project, t) ? (
               <Text style={[cardStyles.cardSecondaryText, styles.mutedText]}>
                 {orderTypeNote(project, t)}
               </Text>

@@ -2039,6 +2039,7 @@
     "gps": "GPS",
     "manual": "Käsitsi",
     "newTrip": "Uus sõit",
-    "mine": "Minu sõidupäevik"
+    "mine": "Minu sõidupäevik",
+    "myTrips": "Minu sõidud"
   }
 }

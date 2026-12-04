@@ -2039,6 +2039,7 @@
     "gps": "GPS",
     "manual": "Manual",
     "newTrip": "New trip",
-    "mine": "My mileage log"
+    "mine": "My mileage log",
+    "myTrips": "My trips"
   }
 }

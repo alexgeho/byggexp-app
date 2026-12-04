@@ -2039,6 +2039,7 @@
     "gps": "GPS",
     "manual": "Käsin",
     "newTrip": "Uusi matka",
-    "mine": "Oma ajopäiväkirja"
+    "mine": "Oma ajopäiväkirja",
+    "myTrips": "Omat matkat"
   }
 }

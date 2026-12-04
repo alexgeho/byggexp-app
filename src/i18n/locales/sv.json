@@ -2039,6 +2039,7 @@
     "gps": "GPS",
     "manual": "Manuell",
     "newTrip": "Ny resa",
-    "mine": "Min körjournal"
+    "mine": "Min körjournal",
+    "myTrips": "Mina resor"
   }
 }

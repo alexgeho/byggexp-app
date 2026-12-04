@@ -2053,6 +2053,7 @@
     "tripsCount_few": "{{count}} поездки",
     "tripsCount_many": "{{count}} поездок",
     "newTrip": "Новая поездка",
-    "mine": "Мой журнал поездок"
+    "mine": "Мой журнал поездок",
+    "myTrips": "Мои поездки"
   }
 }

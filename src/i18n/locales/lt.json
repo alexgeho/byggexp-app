@@ -2050,6 +2050,7 @@
     "tripsCount_few": "{{count}} kelionės",
     "tripsCount_many": "{{count}} kelionės",
     "newTrip": "Nauja kelionė",
-    "mine": "Mano kelionių žurnalas"
+    "mine": "Mano kelionių žurnalas",
+    "myTrips": "Mano kelionės"
   }
 }

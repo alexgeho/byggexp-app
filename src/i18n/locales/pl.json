@@ -2053,6 +2053,7 @@
     "tripsCount_few": "{{count}} tras",
     "tripsCount_many": "{{count}} tras",
     "newTrip": "Nowa trasa",
-    "mine": "Moja ewidencja przebiegu"
+    "mine": "Moja ewidencja przebiegu",
+    "myTrips": "Moje trasy"
   }
 }
