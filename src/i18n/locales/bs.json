@@ -303,6 +303,7 @@
     "locationRequiredMessage": "Prvo pretražite adresu.",
     "location": "Lokacija",
     "useLocationAsName": "Koristi lokaciju kao naziv",
+    "tripOrder": "Vožnja (putni nalog)",
     "projectNameLabel": "Naziv projekta *",
     "projectTeam": "Tim projekta",
     "projectTeamTitle": "Tim projekta",

@@ -303,6 +303,7 @@
     "locationRequiredMessage": "Sök efter en adress först.",
     "location": "Plats",
     "useLocationAsName": "Använd plats som namn",
+    "tripOrder": "Resa (körjournal)",
     "projectNameLabel": "Projektnamn *",
     "projectTeam": "Projektteam",
     "projectTeamTitle": "Projektteam",

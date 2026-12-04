@@ -303,6 +303,7 @@
     "locationRequiredMessage": "Hae ensin osoite.",
     "location": "Sijainti",
     "useLocationAsName": "Käytä sijaintia nimenä",
+    "tripOrder": "Matka (ajopäiväkirja)",
     "projectNameLabel": "Projektin nimi *",
     "projectTeam": "Projektitiimi",
     "projectTeamTitle": "Projektitiimi",

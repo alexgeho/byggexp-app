@@ -303,6 +303,7 @@
     "locationRequiredMessage": "Спочатку знайдіть адресу.",
     "location": "Місцезнаходження",
     "useLocationAsName": "Використати місцезнаходження як назву",
+    "tripOrder": "Поїздка (журнал поїздок)",
     "projectNameLabel": "Назва проєкту *",
     "projectTeam": "Команда проєкту",
     "projectTeamTitle": "Команда проєкту",

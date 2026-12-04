@@ -50,12 +50,6 @@ import {
   parseTimeStringToDate,
 } from "../../../utils/shiftSchedule";
 import { canCreateProjects } from "../../../utils/userRoles";
-import { ChoiceChips } from "../../../components/common/ui";
-import {
-  FieldCard,
-  FieldRow,
-} from "../../../components/common/FieldRow/FieldRow";
-import { ORDER_TYPES } from "../../../utils/orderType";
 
 import FloatingActionButton from "../../../components/common/FloatingActionButton/FloatingActionButton";
 import { createStyles, floatingLabelAnim } from "./CreateProjectScreen.styles";
@@ -89,7 +83,10 @@ export default function CreateProjectScreen() {
 
   const [projectName, setProjectName] = useState("");
   // What kind of order: project / service / installation / jour / garanti.
-  const [orderType, setOrderType] = useState("project");
+  // Resa (owner 04.12): a switch, not a list of order types — the kind of
+  // work is the order's articles. On: project.orderType "trip" (home shows km
+  // and one round button); off: a plain project.
+  const [tripOrder, setTripOrder] = useState(false);
   // Contract / economy fields (mirrors the admin project form).
   const [littera, setLittera] = useState("");
   const [budget, setBudget] = useState("");
@@ -480,7 +477,7 @@ export default function CreateProjectScreen() {
 
       projectData.append("name", projectName);
       projectData.append("status", "planning");
-      projectData.append("orderType", orderType);
+      projectData.append("orderType", tripOrder ? "trip" : "project");
 
       if (location) {
         projectData.append("location", location);
@@ -801,6 +798,23 @@ export default function CreateProjectScreen() {
 
             <View style={styles.rowSep} />
 
+            <View style={[styles.switchField, styles.groupedField]}>
+              <Text style={styles.switchLabel}>
+                {t("createProject.tripOrder")}
+              </Text>
+              <Switch
+                value={tripOrder}
+                onValueChange={setTripOrder}
+                trackColor={{ false: "#D9E3EC", true: "#34C759" }}
+                thumbColor="#FFFFFF"
+                ios_backgroundColor="#D9E3EC"
+                style={styles.switchControl}
+                testID="create-project-trip"
+              />
+            </View>
+
+            <View style={styles.rowSep} />
+
             <View style={[styles.projectNameField, styles.groupedField]}>
               <Animated.Text
                 pointerEvents="none"
@@ -857,17 +871,6 @@ export default function CreateProjectScreen() {
               />
             </View>
           </View>
-
-          <FieldCard>
-            <FieldRow label={t("projects.orderType.label")} isLast>
-              <ChoiceChips
-                values={ORDER_TYPES}
-                value={orderType}
-                onChange={setOrderType}
-                format={(key) => t(`projects.orderType.${key}`)}
-              />
-            </FieldRow>
-          </FieldCard>
 
           <View style={styles.noteGroup}>
             <TextInput

@@ -303,6 +303,7 @@
     "locationRequiredMessage": "Search for an address first.",
     "location": "Location",
     "useLocationAsName": "Use location as a name",
+    "tripOrder": "Trip (mileage log)",
     "projectNameLabel": "Project name *",
     "projectTeam": "Project team",
     "projectTeamTitle": "Project team",

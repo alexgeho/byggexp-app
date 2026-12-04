@@ -303,6 +303,7 @@
     "locationRequiredMessage": "Søk etter en adresse først.",
     "location": "Sted",
     "useLocationAsName": "Bruk sted som navn",
+    "tripOrder": "Tur (kjørebok)",
     "projectNameLabel": "Prosjektnavn *",
     "projectTeam": "Prosjektteam",
     "projectTeamTitle": "Prosjektteam",
