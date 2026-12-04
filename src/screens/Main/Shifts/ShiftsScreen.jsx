@@ -1799,31 +1799,36 @@ export default function ShiftsScreen() {
                   textStyle={styles.dropdownText}
                 />
               </View>
-              <View style={styles.filterHalf}>
-                <TouchableOpacity
-                  style={styles.dropdownButton}
-                  onPress={() => setEmployeePickerOpen(true)}
-                >
-                  <Text
-                    style={[
-                      styles.dropdownText,
-                      !filterWorkerIds.length && styles.dropdownPlaceholderText,
-                      { fontFamily: theme.text.fontFamily.medium },
-                    ]}
-                    numberOfLines={1}
+              {/* «Mina pass» on: only the admin himself, no people picker
+                  (owner 04.12); the order picker takes the row. */}
+              {onlyMe ? null : (
+                <View style={styles.filterHalf}>
+                  <TouchableOpacity
+                    style={styles.dropdownButton}
+                    onPress={() => setEmployeePickerOpen(true)}
                   >
-                    {filterWorkerIds.length
-                      ? t("shifts.employeesSelected", {
-                          count: filterWorkerIds.length,
-                        })
-                      : t("shifts.allEmployees")}
-                  </Text>
-                  <Image
-                    style={styles.dropdownIcon}
-                    source={require("../../../assets/Arrow-down.png")}
-                  />
-                </TouchableOpacity>
-              </View>
+                    <Text
+                      style={[
+                        styles.dropdownText,
+                        !filterWorkerIds.length &&
+                          styles.dropdownPlaceholderText,
+                        { fontFamily: theme.text.fontFamily.medium },
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {filterWorkerIds.length
+                        ? t("shifts.employeesSelected", {
+                            count: filterWorkerIds.length,
+                          })
+                        : t("shifts.allEmployees")}
+                    </Text>
+                    <Image
+                      style={styles.dropdownIcon}
+                      source={require("../../../assets/Arrow-down.png")}
+                    />
+                  </TouchableOpacity>
+                </View>
+              )}
             </View>
           ) : null}
 
