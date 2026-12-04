@@ -869,7 +869,17 @@
     "manualHoursBlockedTitle": "Čia negalima registruoti valandų",
     "manualHoursBlockedMessage": "Valandas galite registruoti tik būdami objekte, kaip ir pradėdami pamainą.",
     "buttonsListTitle": "Mygtukai",
-    "sectionsListTitle": "Blokai"
+    "sectionsListTitle": "Blokai",
+    "coreInfo": "Detalės",
+    "info": {
+      "today": "Šiandien",
+      "week": "Savaitė",
+      "month": "Mėnuo",
+      "booked_one": "{{count}} suplanuotas",
+      "booked_few": "{{count}} suplanuoti",
+      "booked_many": "{{count}} suplanuota",
+      "booked_other": "{{count}} suplanuota"
+    }
   },
   "menu": {
     "title": "Meniu",

@@ -865,7 +865,15 @@
     "manualHoursBlockedTitle": "Can't log hours here",
     "manualHoursBlockedMessage": "You can only log hours while you're at the order location, just like starting a shift.",
     "buttonsListTitle": "Buttons",
-    "sectionsListTitle": "Blocks"
+    "sectionsListTitle": "Blocks",
+    "coreInfo": "Details",
+    "info": {
+      "today": "Today",
+      "week": "Week",
+      "month": "Month",
+      "booked_one": "{{count}} booked",
+      "booked_other": "{{count}} booked"
+    }
   },
   "menu": {
     "title": "Menu",

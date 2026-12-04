@@ -316,6 +316,7 @@ export default function HomeVariant2() {
   const showTimer = !hiddenCore.includes("timer");
   const showActions = !hiddenCore.includes("actions");
   const showProjectSelector = !hiddenCore.includes("project");
+  const showButtonInfo = !hiddenCore.includes("info");
   // Manual-hours edit mode (hours secondary button): the top clock turns into
   // an hours/minutes wheel and the pencil becomes a save checkmark.
   const [isEditingHours, setIsEditingHours] = useState(false);
@@ -986,9 +987,10 @@ export default function HomeVariant2() {
         enabledButtonsOverride={enabledButtons}
         buttonsOrderOverride={buttonsOrder}
         onAddPress={openCustomize}
+        showInfo={showButtonInfo}
       />
     ),
-    [enabledButtons, buttonsOrder, openCustomize],
+    [enabledButtons, buttonsOrder, openCustomize, showButtonInfo],
   );
 
   return (

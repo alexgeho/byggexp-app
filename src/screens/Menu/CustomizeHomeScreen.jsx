@@ -355,6 +355,12 @@ export default function CustomizeHomeScreen({
                     icon: "circle",
                     label: t("home.secondaryButton", "Round buttons"),
                   },
+                  // Off = the minimal look: buttons without their badges.
+                  {
+                    id: "info",
+                    icon: "info",
+                    label: t("home.coreInfo", "Details"),
+                  },
                 ].map(function renderCore(option) {
                   const active = !hiddenCore.includes(option.id);
 

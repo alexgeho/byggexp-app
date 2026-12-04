@@ -869,7 +869,17 @@
     "manualHoursBlockedTitle": "Nie można tu rejestrować godzin",
     "manualHoursBlockedMessage": "Możesz rejestrować godziny tylko będąc w lokalizacji zlecenia, tak jak przy rozpoczynaniu zmiany.",
     "buttonsListTitle": "Przyciski",
-    "sectionsListTitle": "Bloki"
+    "sectionsListTitle": "Bloki",
+    "coreInfo": "Szczegóły",
+    "info": {
+      "today": "Dziś",
+      "week": "Tydzień",
+      "month": "Miesiąc",
+      "booked_one": "{{count}} osoba",
+      "booked_few": "{{count}} osoby",
+      "booked_many": "{{count}} osób",
+      "booked_other": "{{count}} osoby"
+    }
   },
   "menu": {
     "title": "Menu",

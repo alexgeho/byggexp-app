@@ -865,7 +865,15 @@
     "manualHoursBlockedTitle": "Kan inte logga timmar här",
     "manualHoursBlockedMessage": "Du kan bara logga timmar när du är på orderns plats, precis som när du startar ett arbetspass.",
     "buttonsListTitle": "Knappar",
-    "sectionsListTitle": "Block"
+    "sectionsListTitle": "Block",
+    "coreInfo": "Detaljer",
+    "info": {
+      "today": "Idag",
+      "week": "Vecka",
+      "month": "Månad",
+      "booked_one": "{{count}} bokad",
+      "booked_other": "{{count}} bokade"
+    }
   },
   "menu": {
     "title": "Meny",

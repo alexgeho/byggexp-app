@@ -865,7 +865,15 @@
     "manualHoursBlockedTitle": "Kan ikke registrere timer her",
     "manualHoursBlockedMessage": "Du kan bare registrere timer når du er på ordrestedet, akkurat som når du starter et skift.",
     "buttonsListTitle": "Knapper",
-    "sectionsListTitle": "Blokker"
+    "sectionsListTitle": "Blokker",
+    "coreInfo": "Detaljer",
+    "info": {
+      "today": "I dag",
+      "week": "Uke",
+      "month": "Måned",
+      "booked_one": "{{count}} booket",
+      "booked_other": "{{count}} booket"
+    }
   },
   "menu": {
     "title": "Meny",

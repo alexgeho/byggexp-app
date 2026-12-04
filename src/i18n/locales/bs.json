@@ -868,7 +868,17 @@
     "manualHoursBlockedTitle": "Ovdje nije moguće evidentirati sate",
     "manualHoursBlockedMessage": "Sate možete evidentirati samo dok ste na lokaciji naloga, baš kao pri započinjanju smjene.",
     "buttonsListTitle": "Dugmad",
-    "sectionsListTitle": "Blokovi"
+    "sectionsListTitle": "Blokovi",
+    "coreInfo": "Detalji",
+    "info": {
+      "today": "Danas",
+      "week": "Sedmica",
+      "month": "Mjesec",
+      "booked_one": "{{count}} zakazan",
+      "booked_few": "{{count}} zakazana",
+      "booked_many": "{{count}} zakazanih",
+      "booked_other": "{{count}} zakazanih"
+    }
   },
   "menu": {
     "title": "Meni",

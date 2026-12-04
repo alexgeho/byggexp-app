@@ -22,6 +22,7 @@ import AuthContext from "../../../contexts/AuthContext";
 import { useUnreadChats } from "../../../hooks/useUnreadChats";
 import { useTaskProjectBadges } from "../../../hooks/useTaskProjectBadges";
 import { useHomeButtonStats } from "../../../hooks/useHomeButtonStats";
+import { useHomeButtonExtras } from "../../../hooks/useHomeButtonExtras";
 import UnreadBadge from "../UnreadBadge/UnreadBadge";
 import { HomeButtonExtraInfo } from "./HomeButtonExtraInfo";
 import { createStyles } from "./MainButtonsGrid.styles";
@@ -33,6 +34,8 @@ export default function MainButtonsGrid({
   enabledButtonsOverride,
   buttonsOrderOverride,
   onAddPress,
+  // false = the minimal look (owner 04.12): no badges on any button.
+  showInfo = true,
 } = {}) {
   const navigation = useNavigation();
   const { t } = useTranslation();
@@ -126,6 +129,18 @@ export default function MainButtonsGrid({
         hasPermission,
       );
     });
+
+  const { extras, refreshExtras } = useHomeButtonExtras({
+    projectId: selectedProjectId,
+    buttonIds: orderedButtons.map((button) => button.id),
+    enabled: showInfo,
+  });
+  // Fresh hours / bookings / km each time home is back in front.
+  useFocusEffect(
+    React.useCallback(() => {
+      refreshExtras?.();
+    }, [refreshExtras]),
+  );
 
   function handlePress(screen) {
     navigation.navigate(screen);
@@ -251,16 +266,19 @@ export default function MainButtonsGrid({
                 {t(`home.buttons.${button.id}`, button.title)}
               </Text>
 
-              <HomeButtonExtraInfo
-                buttonId={button.id}
-                showEmployeeStats={showEmployeeStats}
-                employeeStats={employeeStats}
-                shiftStats={shiftStats}
-                taskDeadlines={taskDeadlines}
-                projectStart={projectStart}
-                projectDeadline={projectDeadline}
-                style={styles.infoBadgesRow}
-              />
+              {showInfo ? (
+                <HomeButtonExtraInfo
+                  buttonId={button.id}
+                  extras={extras}
+                  showEmployeeStats={showEmployeeStats}
+                  employeeStats={employeeStats}
+                  shiftStats={shiftStats}
+                  taskDeadlines={taskDeadlines}
+                  projectStart={projectStart}
+                  projectDeadline={projectDeadline}
+                  style={styles.infoBadgesRow}
+                />
+              ) : null}
             </TouchableOpacity>
           </View>
         );

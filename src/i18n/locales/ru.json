@@ -869,7 +869,17 @@
     "manualHoursBlockedTitle": "Здесь нельзя записать часы",
     "manualHoursBlockedMessage": "Записывать часы можно только находясь на месте заказа, как и при начале смены.",
     "buttonsListTitle": "Кнопки",
-    "sectionsListTitle": "Блоки"
+    "sectionsListTitle": "Блоки",
+    "coreInfo": "Детали",
+    "info": {
+      "today": "Сегодня",
+      "week": "Неделя",
+      "month": "Месяц",
+      "booked_one": "{{count}} в плане",
+      "booked_few": "{{count}} в плане",
+      "booked_many": "{{count}} в плане",
+      "booked_other": "{{count}} в плане"
+    }
   },
   "menu": {
     "title": "Меню",

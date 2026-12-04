@@ -42,7 +42,8 @@ export async function saveSecondaryAction(action) {
 // project selector), "timer" (the clock) and "actions" (the round Play +
 // secondary buttons). Stored as the hidden ids.
 const HIDDEN_CORE_KEY = "home-hidden-core";
-export const CORE_PARTS = ["project", "timer", "actions"];
+// "info" — the live badges on the home buttons (off = the minimal look, owner 04.12).
+export const CORE_PARTS = ["project", "timer", "actions", "info"];
 
 export async function getHiddenCore() {
   const data = await AsyncStorage.getItem(HIDDEN_CORE_KEY);

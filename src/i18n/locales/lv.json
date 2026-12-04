@@ -866,7 +866,16 @@
     "manualHoursBlockedTitle": "Šeit nevar reģistrēt stundas",
     "manualHoursBlockedMessage": "Stundas var reģistrēt tikai tad, kad atrodaties pasūtījuma atrašanās vietā, tāpat kā sākot maiņu.",
     "buttonsListTitle": "Pogas",
-    "sectionsListTitle": "Bloki"
+    "sectionsListTitle": "Bloki",
+    "coreInfo": "Detaļas",
+    "info": {
+      "today": "Šodien",
+      "week": "Nedēļa",
+      "month": "Mēnesis",
+      "booked_zero": "{{count}} plānoti",
+      "booked_one": "{{count}} plānots",
+      "booked_other": "{{count}} plānoti"
+    }
   },
   "menu": {
     "title": "Izvēlne",

@@ -865,7 +865,15 @@
     "manualHoursBlockedTitle": "Siin ei saa tunde registreerida",
     "manualHoursBlockedMessage": "Tunde saad registreerida ainult siis, kui oled tellimuse asukohas, täpselt nagu vahetuse alustamisel.",
     "buttonsListTitle": "Nupud",
-    "sectionsListTitle": "Plokid"
+    "sectionsListTitle": "Plokid",
+    "coreInfo": "Üksikasjad",
+    "info": {
+      "today": "Täna",
+      "week": "Nädal",
+      "month": "Kuu",
+      "booked_one": "{{count}} broneeritud",
+      "booked_other": "{{count}} broneeritud"
+    }
   },
   "menu": {
     "title": "Menüü",

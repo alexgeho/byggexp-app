@@ -283,3 +283,7 @@ New client, New invoice, New offer (+ строки счёта, итоги, ни�
 - Вид «Resa» есть, только если сервер хранит GPS-поездки (`tripsGps` в любой загруженной смене запоминается) и работодатель не скрыл `mileage`. Начатая поездка видна всегда, чтобы её можно было закончить.
 - «Ärende» у GPS-поездки тоже = название заказа, как у поездки, добавленной вручную.
 - Закреплено: `src/utils/__tests__/trips.test.js`, `src/screens/Main/Shifts/__tests__/dayReportTrips.test.js`, `src/screens/Main/Shifts/__tests__/manualHoursProject.test.js` (km карточки), `src/screens/Menu/__tests__/myAccountCar.test.js`, `src/utils/__tests__/tripDistance.test.js`, `src/utils/__tests__/tripGps.test.js` (и крючки `tripGpsState`), `src/tasks/__tests__/tripGpsTask.test.js`.
+
+## Плашки на кнопках главного (владелец 04.12)
+- Вариант A: у кнопок есть цветные плашки (компонент `HomeButtonInfoBadge`). Planering — «Idag · N bokade», Arbetspass — «Idag · X h» и «Vecka · X h», Körjournal — «Månad · X km» и «N resor»; Anställda, Order и Uppgifter — как раньше. Белая рамка — просто цифра, оранжевая — срок, красная — проблема.
+- «Anpassa startskärmen → Visa → Detaljer» (`hiddenCore` "info"): выключено — минимализм, кнопки без плашек, данные для них не загружаются.

@@ -865,7 +865,15 @@
     "manualHoursBlockedTitle": "Tunteja ei voi kirjata tässä",
     "manualHoursBlockedMessage": "Voit kirjata tunteja vain ollessasi tilauksen sijainnissa, kuten vuoron aloittaessasi.",
     "buttonsListTitle": "Painikkeet",
-    "sectionsListTitle": "Lohkot"
+    "sectionsListTitle": "Lohkot",
+    "coreInfo": "Tiedot",
+    "info": {
+      "today": "Tänään",
+      "week": "Viikko",
+      "month": "Kuukausi",
+      "booked_one": "{{count}} varattu",
+      "booked_other": "{{count}} varattu"
+    }
   },
   "menu": {
     "title": "Valikko",
