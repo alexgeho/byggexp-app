@@ -874,7 +874,9 @@
       "month": "Mēnesis",
       "booked_zero": "{{count}} plānoti",
       "booked_one": "{{count}} plānots",
-      "booked_other": "{{count}} plānoti"
+      "booked_other": "{{count}} plānoti",
+      "total": "Kopā",
+      "unread": "Nelasītās"
     }
   },
   "menu": {

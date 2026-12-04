@@ -5,122 +5,155 @@ import HomeButtonInfoBadge from "./HomeButtonInfoBadge";
 import { formatDurationShort as formatDuration } from "../../../utils/shifts";
 import { formatDecimal } from "../../../utils/parseDecimal";
 
-export function HomeButtonExtraInfo({
-  buttonId,
-  showEmployeeStats,
-  employeeStats,
-  taskDeadlines,
-  projectStart,
-  projectDeadline,
-  extras = {},
-  style,
-}) {
+// The badges under a home button's title (owner 04.12, variant A: with
+// «Detaljer» on EVERY button has them, also when no order is picked).
+// Colours: white edge = a number, orange = a date, red = a problem, green =
+// good news. Each button: up to two badges, «Label · number».
+function badgesFor(buttonId, props, t) {
+  const {
+    showEmployeeStats,
+    employeeStats,
+    taskDeadlines,
+    projectStart,
+    projectDeadline,
+    extras = {},
+    unreadCount = 0,
+    projectName,
+  } = props;
+  const x = extras[buttonId];
+  const n = (label, value, variant = "shift") => ({
+    label: `${label} · ${value}`,
+    variant,
+  });
+
+  switch (buttonId) {
+    case "employees":
+      if (showEmployeeStats)
+        return [
+          {
+            label: `• ${t("employees.atWork")} - ${employeeStats.live}`,
+            variant: "live",
+          },
+          {
+            label: `• ${t("employees.notAtWork")} - ${employeeStats.notAtWork}`,
+            variant: "notAtWork",
+          },
+        ];
+      return x ? [n(t("home.info.total"), x.total)] : [];
+    case "projects":
+      if (projectStart || projectDeadline)
+        return [
+          projectStart && n(t("home.projectStart"), projectStart, "deadline"),
+          projectDeadline &&
+            n(t("home.projectEnd"), projectDeadline, "deadline"),
+        ];
+      return x ? [n(t("projects.status.in_progress"), x.inProgress)] : [];
+    case "tasks":
+      if (taskDeadlines?.length)
+        return taskDeadlines.map((d) => ({
+          label: d.label,
+          variant: d.overdue ? "overdue" : "deadline",
+        }));
+      return x ? [n(t("task.filter.open"), x.open)] : [];
+    case "planning":
+      return x
+        ? [
+            {
+              label: `${t("home.info.today")} · ${t("home.info.booked", {
+                count: x.today,
+              })}`,
+              variant: "shift",
+            },
+          ]
+        : [];
+    case "shifts":
+      return x
+        ? [
+            n(t("home.info.today"), `${formatDuration(x.todayMs)} h`),
+            n(t("home.info.week"), `${formatDuration(x.weekMs)} h`),
+          ]
+        : [];
+    case "korjournal":
+      return x
+        ? [
+            n(t("home.info.month"), `${formatDecimal(x.km)} km`),
+            {
+              label: t("korjournal.tripsCount", { count: x.trips }),
+              variant: "shift",
+            },
+          ]
+        : [];
+    case "tools":
+      return x
+        ? [
+            n(t("tools.status.available"), x.available, "live"),
+            x.broken
+              ? n(t("tools.status.broken"), x.broken, "overdue")
+              : n(t("tools.status.occupied"), x.occupied, "deadline"),
+          ]
+        : [];
+    case "chats":
+      return [
+        n(
+          t("home.info.unread"),
+          unreadCount,
+          unreadCount ? "overdue" : "shift",
+        ),
+      ];
+    case "camera":
+      return [
+        projectName
+          ? { label: projectName, variant: "shift" }
+          : { label: t("home.projectRequired"), variant: "deadline" },
+      ];
+    case "egenkontroll":
+      return x
+        ? [
+            n(t("egenkontroll.status.draft"), x.draft, "deadline"),
+            n(t("egenkontroll.status.signed"), x.signed, "live"),
+          ]
+        : [];
+    case "offer":
+      return x
+        ? [
+            n(t("economy.offerStatus.draft"), x.draft),
+            n(t("economy.offerStatus.sent"), x.sent, "deadline"),
+          ]
+        : [];
+    case "invoice":
+      return x
+        ? [
+            n(t("economy.invoiceStatus.sent"), x.sent, "deadline"),
+            n(
+              t("economy.invoiceStatus.overdue"),
+              x.overdue,
+              x.overdue ? "overdue" : "shift",
+            ),
+          ]
+        : [];
+    default:
+      return [];
+  }
+}
+
+export function HomeButtonExtraInfo(props) {
   const { t } = useTranslation();
-  const column = [style, { flexDirection: "column", alignItems: "flex-start" }];
-
-  // Planering: today's bookings on the order (owner 04.12, variant A).
-  if (buttonId === "planning" && extras.planning) {
-    return (
-      <View style={column}>
+  const badges = badgesFor(props.buttonId, props, t).filter(Boolean);
+  if (!badges.length) return null;
+  return (
+    <View
+      style={[
+        props.style,
+        { flexDirection: "column", alignItems: "flex-start" },
+      ]}
+    >
+      {badges.map((badge, index) => (
         <HomeButtonInfoBadge
-          label={`${t("home.info.today")} · ${t("home.info.booked", {
-            count: extras.planning.today,
-          })}`}
-          variant="shift"
+          key={`${badge.label}-${index}`}
+          label={badge.label}
+          variant={badge.variant}
         />
-      </View>
-    );
-  }
-
-  // Arbetspass: hours today and this week.
-  if (buttonId === "shifts" && extras.shifts) {
-    return (
-      <View style={column}>
-        <HomeButtonInfoBadge
-          label={`${t("home.info.today")} · ${formatDuration(
-            extras.shifts.todayMs,
-          )} h`}
-          variant="shift"
-        />
-        <HomeButtonInfoBadge
-          label={`${t("home.info.week")} · ${formatDuration(
-            extras.shifts.weekMs,
-          )} h`}
-          variant="shift"
-        />
-      </View>
-    );
-  }
-
-  // Körjournal: this month's km and trips.
-  if (buttonId === "korjournal" && extras.korjournal) {
-    return (
-      <View style={column}>
-        <HomeButtonInfoBadge
-          label={`${t("home.info.month")} · ${formatDecimal(
-            extras.korjournal.km,
-          )} km`}
-          variant="shift"
-        />
-        <HomeButtonInfoBadge
-          label={t("korjournal.tripsCount", { count: extras.korjournal.trips })}
-          variant="shift"
-        />
-      </View>
-    );
-  }
-
-  if (buttonId === "tasks" && taskDeadlines?.length) {
-    return (
-      <View
-        style={[style, { flexDirection: "column", alignItems: "flex-start" }]}
-      >
-        {taskDeadlines.map((deadline, index) => (
-          <HomeButtonInfoBadge
-            key={`${deadline.label}-${index}`}
-            label={deadline.label}
-            variant={deadline.overdue ? "overdue" : "deadline"}
-          />
-        ))}
-      </View>
-    );
-  }
-
-  if (buttonId === "projects" && (projectStart || projectDeadline)) {
-    return (
-      <View
-        style={[style, { flexDirection: "column", alignItems: "flex-start" }]}
-      >
-        {projectStart ? (
-          <HomeButtonInfoBadge
-            label={`${t("home.projectStart")} · ${projectStart}`}
-            variant="deadline"
-          />
-        ) : null}
-        {projectDeadline ? (
-          <HomeButtonInfoBadge
-            label={`${t("home.projectEnd")} · ${projectDeadline}`}
-            variant="deadline"
-          />
-        ) : null}
-      </View>
-    );
-  }
-
-  if (buttonId === "employees" && showEmployeeStats) {
-    return (
-      <View style={style}>
-        <HomeButtonInfoBadge
-          label={`• ${t("employees.atWork")} - ${employeeStats.live}`}
-          variant="live"
-        />
-        <HomeButtonInfoBadge
-          label={`• ${t("employees.notAtWork")} - ${employeeStats.notAtWork}`}
-          variant="notAtWork"
-        />
-      </View>
-    );
-  }
-
-  return null;
+      ))}
+    </View>
+  );
 }

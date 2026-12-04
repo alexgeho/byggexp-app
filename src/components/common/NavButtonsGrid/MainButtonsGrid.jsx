@@ -251,7 +251,8 @@ export default function MainButtonsGrid({
                   />
                 )}
 
-                {button.id === "chats" ? (
+                {/* With Detaljer on the count is in the badge «Olästa · N». */}
+                {button.id === "chats" && !showInfo ? (
                   <UnreadBadge count={unreadCount} />
                 ) : null}
 
@@ -270,6 +271,8 @@ export default function MainButtonsGrid({
                 <HomeButtonExtraInfo
                   buttonId={button.id}
                   extras={extras}
+                  unreadCount={unreadCount}
+                  projectName={selectedProject?.name}
                   showEmployeeStats={showEmployeeStats}
                   employeeStats={employeeStats}
                   shiftStats={shiftStats}

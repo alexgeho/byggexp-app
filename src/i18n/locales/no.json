@@ -872,7 +872,9 @@
       "week": "Uke",
       "month": "Måned",
       "booked_one": "{{count}} booket",
-      "booked_other": "{{count}} booket"
+      "booked_other": "{{count}} booket",
+      "total": "Totalt",
+      "unread": "Uleste"
     }
   },
   "menu": {

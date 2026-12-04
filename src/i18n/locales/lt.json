@@ -878,7 +878,9 @@
       "booked_one": "{{count}} suplanuotas",
       "booked_few": "{{count}} suplanuoti",
       "booked_many": "{{count}} suplanuota",
-      "booked_other": "{{count}} suplanuota"
+      "booked_other": "{{count}} suplanuota",
+      "total": "Iš viso",
+      "unread": "Neperskaitytos"
     }
   },
   "menu": {

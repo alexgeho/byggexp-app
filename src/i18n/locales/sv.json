@@ -872,7 +872,9 @@
       "week": "Vecka",
       "month": "Månad",
       "booked_one": "{{count}} bokad",
-      "booked_other": "{{count}} bokade"
+      "booked_other": "{{count}} bokade",
+      "total": "Totalt",
+      "unread": "Olästa"
     }
   },
   "menu": {

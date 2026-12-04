@@ -872,7 +872,9 @@
       "week": "Week",
       "month": "Month",
       "booked_one": "{{count}} booked",
-      "booked_other": "{{count}} booked"
+      "booked_other": "{{count}} booked",
+      "total": "Total",
+      "unread": "Unread"
     }
   },
   "menu": {

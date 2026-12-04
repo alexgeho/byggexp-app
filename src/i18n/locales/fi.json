@@ -872,7 +872,9 @@
       "week": "Viikko",
       "month": "Kuukausi",
       "booked_one": "{{count}} varattu",
-      "booked_other": "{{count}} varattu"
+      "booked_other": "{{count}} varattu",
+      "total": "Yhteensä",
+      "unread": "Lukemattomat"
     }
   },
   "menu": {

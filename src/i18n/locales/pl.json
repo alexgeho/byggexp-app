@@ -878,7 +878,9 @@
       "booked_one": "{{count}} osoba",
       "booked_few": "{{count}} osoby",
       "booked_many": "{{count}} osób",
-      "booked_other": "{{count}} osoby"
+      "booked_other": "{{count}} osoby",
+      "total": "Razem",
+      "unread": "Nieprzeczytane"
     }
   },
   "menu": {

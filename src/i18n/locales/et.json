@@ -872,7 +872,9 @@
       "week": "Nädal",
       "month": "Kuu",
       "booked_one": "{{count}} broneeritud",
-      "booked_other": "{{count}} broneeritud"
+      "booked_other": "{{count}} broneeritud",
+      "total": "Kokku",
+      "unread": "Lugemata"
     }
   },
   "menu": {

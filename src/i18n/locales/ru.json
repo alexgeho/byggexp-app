@@ -878,7 +878,9 @@
       "booked_one": "{{count}} в плане",
       "booked_few": "{{count}} в плане",
       "booked_many": "{{count}} в плане",
-      "booked_other": "{{count}} в плане"
+      "booked_other": "{{count}} в плане",
+      "total": "Всего",
+      "unread": "Непрочитанные"
     }
   },
   "menu": {

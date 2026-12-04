@@ -877,7 +877,9 @@
       "booked_one": "{{count}} zakazan",
       "booked_few": "{{count}} zakazana",
       "booked_many": "{{count}} zakazanih",
-      "booked_other": "{{count}} zakazanih"
+      "booked_other": "{{count}} zakazanih",
+      "total": "Ukupno",
+      "unread": "Nepročitane"
     }
   },
   "menu": {
