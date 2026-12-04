@@ -40,7 +40,8 @@
     "ok": "Labi",
     "tryAgain": "Lūdzu, mēģiniet vēlreiz.",
     "edit": "Rediģēt",
-    "delete": "Dzēst"
+    "delete": "Dzēst",
+    "createdLabel": "Izveidots: {{date}}"
   },
   "locationConsent": {
     "title": "Automātiskas maiņas",

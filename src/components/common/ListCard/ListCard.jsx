@@ -3,7 +3,10 @@ import { Text, TouchableOpacity, View } from "react-native";
 import { useCardStyles } from "../../../styles/cards";
 import { useTheme } from "../../../theme/ThemeContext";
 
-/* Shared "projects list" style card, used for every entity list (projects, tasks, employees, tools). */
+/* Shared "projects list" style card, used for every entity list (projects, tasks, employees, tools).
+   Owner 04.12: every list card is the same height — always three lines: the
+   title (+ badge), `line2` (accent: usually a date) and `line3` (muted). Both
+   lines are always drawn, one line each; an empty one shows «—». */
 export function ListCard({
   onPress,
   selected,
@@ -15,6 +18,8 @@ export function ListCard({
   children,
   style,
   titleStyle,
+  line2,
+  line3,
 }) {
   const { theme } = useTheme();
   const cardStyles = useCardStyles();
@@ -74,6 +79,30 @@ export function ListCard({
         ) : null}
       </View>
 
+      {line2 !== undefined || line3 !== undefined ? (
+        <>
+          <Text
+            numberOfLines={1}
+            ellipsizeMode="tail"
+            style={[
+              cardStyles.cardPrimaryText,
+              { color: theme.colors.primary },
+            ]}
+          >
+            {line2 || "—"}
+          </Text>
+          <Text
+            numberOfLines={1}
+            ellipsizeMode="tail"
+            style={[
+              cardStyles.cardSecondaryText,
+              { color: theme.content.textMuted },
+            ]}
+          >
+            {line3 || "—"}
+          </Text>
+        </>
+      ) : null}
       {children}
     </Container>
   );

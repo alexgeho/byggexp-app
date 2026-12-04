@@ -40,7 +40,8 @@
     "ok": "OK",
     "tryAgain": "Försök igen.",
     "edit": "Redigera",
-    "delete": "Ta bort"
+    "delete": "Ta bort",
+    "createdLabel": "Skapad: {{date}}"
   },
   "locationConsent": {
     "title": "Automatiska arbetspass",

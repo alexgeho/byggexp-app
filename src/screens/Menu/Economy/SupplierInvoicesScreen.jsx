@@ -278,31 +278,20 @@ export default function SupplierInvoicesScreen() {
               onPress={
                 fromFortnox(invoice) ? undefined : () => setActionItem(invoice)
               }
-            >
-              <View style={{ flexDirection: "row", gap: 8 }}>
-                <Text
-                  style={[
-                    cardStyles.cardPrimaryText,
-                    { color: theme.colors.primary },
-                  ]}
-                >
-                  {formatMoney(invoice.total)}
-                </Text>
-                <Text style={cardStyles.cardSecondaryText} numberOfLines={1}>
-                  {[invoice.invoiceNumber, invoice.category]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </Text>
-              </View>
-              {origin ? (
-                <Text
-                  style={[cardStyles.cardSecondaryText, { marginTop: 4 }]}
-                  numberOfLines={1}
-                >
-                  {origin}
-                </Text>
-              ) : null}
-            </ListCard>
+              line2={[
+                formatMoney(invoice.total),
+                invoice.invoiceNumber,
+                invoice.category,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+              line3={
+                origin ||
+                (invoice.dueDate
+                  ? `${t("supplierInvoices.dueDate")}: ${String(invoice.dueDate).slice(0, 10)}`
+                  : "")
+              }
+            />
           );
         }}
       />

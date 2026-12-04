@@ -32,7 +32,7 @@ import {
 } from "../../../utils/internalProject";
 import { projectService } from "../../../services";
 import { isTripProject } from "../../../components/common/TripGpsHomePanel/TripGpsHomePanel";
-import { orderTypeNote } from "../../../utils/orderType";
+import { orderCardLines } from "../../../utils/orderType";
 import { EntityListScreen } from "../../../components/common/EntityListScreen/EntityListScreen";
 import { createStyles as createShiftStyles } from "../Shifts/ShiftsScreen.styles";
 import { ListCard } from "../../../components/common/ListCard/ListCard";
@@ -43,7 +43,6 @@ import {
   sortByFavourite,
 } from "../../../utils/favouriteProjects";
 import { resolveLocalProjectSelection } from "../../../utils/localProjectSelection";
-import { useCardStyles } from "../../../styles/cards";
 import { createStyles } from "./ProjectsScreen.styles";
 import { canCreateProjects } from "../../../utils/userRoles";
 import {
@@ -83,7 +82,6 @@ export default function ProjectsScreen() {
     () => createShiftStyles(theme.content),
     [theme.content],
   );
-  const cardStyles = useCardStyles();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
   const {
     userId,
@@ -342,7 +340,6 @@ export default function ProjectsScreen() {
     navigateSafely("Project", { id: getProjectId(project) });
   };
 
-  const themedAccentTextStyle = { color: theme.colors.primary };
 
   return (
     <EntityListScreen
@@ -466,26 +463,8 @@ export default function ProjectsScreen() {
               formatProjectStatus(project.status),
             )}
             badgeStyle={getProjectStatusBadgeStyle(project.status)}
-          >
-            {formatDateOrNull(project.beginningDate) ? (
-              <Text style={[cardStyles.cardPrimaryText, themedAccentTextStyle]}>
-                {t("projects.startLabel", {
-                  date: formatDateOrNull(project.beginningDate),
-                })}
-              </Text>
-            ) : null}
-
-            {project.location ? (
-              <Text style={[cardStyles.cardSecondaryText, styles.mutedText]}>
-                {t("projects.locationLabel", { location: project.location })}
-              </Text>
-            ) : null}
-            {orderTypeNote(project, t) ? (
-              <Text style={[cardStyles.cardSecondaryText, styles.mutedText]}>
-                {orderTypeNote(project, t)}
-              </Text>
-            ) : null}
-          </ListCard>
+            {...orderCardLines(project, t, formatDateOrNull)}
+          />
         )
       }
     />

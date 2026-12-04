@@ -1,9 +1,8 @@
-import React, { useCallback, useMemo, useState } from "react";
-import { Alert, StyleSheet, Text } from "react-native";
+import React, { useCallback, useState } from "react";
+import { Alert } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 
-import { useTheme } from "../../../theme/ThemeContext";
 import { articleService } from "../../../services/article.service";
 import { EntityListScreen } from "../../../components/common/EntityListScreen/EntityListScreen";
 import { ListCard } from "../../../components/common/ListCard/ListCard";
@@ -11,8 +10,6 @@ import { getEntityId } from "../../../utils/entityId";
 
 export default function ArticlesScreen() {
   const { t } = useTranslation();
-  const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme.content), [theme.content]);
 
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -70,27 +67,22 @@ export default function ArticlesScreen() {
       emptyText={t("articleForm.emptyList")}
       addScreen="CreateArticle"
       renderCard={(article) => (
-        <ListCard title={article.name || t("common.noName")}>
-          <Text style={styles.cardMeta} numberOfLines={1}>
-            {[
-              article.articleNumber,
-              article.unit || "st",
-              `${article.momsPercent ?? 25}%`,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </Text>
-        </ListCard>
+        <ListCard
+          title={article.name || t("common.noName")}
+          line2={
+            article.priceExclMoms != null
+              ? `${article.priceExclMoms} kr / ${article.unit || "st"}`
+              : ""
+          }
+          line3={[
+            article.articleNumber,
+            article.unit || "st",
+            `${article.momsPercent ?? 25}%`,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        />
       )}
     />
   );
 }
-
-const createStyles = (c) =>
-  StyleSheet.create({
-    cardMeta: {
-      color: c.textMuted,
-      fontSize: 13,
-      marginTop: 4,
-    },
-  });

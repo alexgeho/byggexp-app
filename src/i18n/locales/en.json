@@ -40,7 +40,8 @@
     "ok": "OK",
     "tryAgain": "Please try again.",
     "edit": "Edit",
-    "delete": "Delete"
+    "delete": "Delete",
+    "createdLabel": "Created: {{date}}"
   },
   "locationConsent": {
     "title": "Automatic shifts",

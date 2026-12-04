@@ -40,7 +40,8 @@
     "ok": "Gerai",
     "tryAgain": "Bandykite dar kartą.",
     "edit": "Redaguoti",
-    "delete": "Ištrinti"
+    "delete": "Ištrinti",
+    "createdLabel": "Sukurta: {{date}}"
   },
   "locationConsent": {
     "title": "Automatinės pamainos",

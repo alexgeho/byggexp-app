@@ -40,7 +40,8 @@
     "ok": "U redu",
     "tryAgain": "Pokušajte ponovo.",
     "edit": "Uredi",
-    "delete": "Obriši"
+    "delete": "Obriši",
+    "createdLabel": "Kreirano: {{date}}"
   },
   "locationConsent": {
     "title": "Automatske smjene",

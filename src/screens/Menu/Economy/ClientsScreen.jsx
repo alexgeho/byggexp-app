@@ -1,9 +1,9 @@
+import { formatDateOrNull } from "../../../utils/dateLocale";
 import React, { useCallback, useMemo, useState } from "react";
-import { Alert, StyleSheet, Text } from "react-native";
+import { Alert } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 
-import { useTheme } from "../../../theme/ThemeContext";
 import { clientService } from "../../../services/client.service";
 import { EntityListScreen } from "../../../components/common/EntityListScreen/EntityListScreen";
 import { ListCard } from "../../../components/common/ListCard/ListCard";
@@ -20,9 +20,7 @@ const clientName = (client) =>
 export default function ClientsScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation();
-  const { theme } = useTheme();
   const cardStyles = useCardStyles();
-  const styles = useMemo(() => createStyles(theme.content), [theme.content]);
 
   const [clients, setClients] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -105,24 +103,19 @@ export default function ClientsScreen() {
                 ? cardStyles.cardBadgeOccupied
                 : cardStyles.cardBadgeAvailable
             }
-          >
-            <Text style={styles.cardMeta} numberOfLines={1}>
-              {[client.customerNumber, client.email, client.phone]
-                .filter(Boolean)
-                .join(" · ")}
-            </Text>
-          </ListCard>
+            line2={
+              formatDateOrNull(client.createdAt)
+                ? t("common.createdLabel", {
+                    date: formatDateOrNull(client.createdAt),
+                  })
+                : ""
+            }
+            line3={[client.customerNumber, client.email, client.phone]
+              .filter(Boolean)
+              .join(" · ")}
+          />
         );
       }}
     />
   );
 }
-
-const createStyles = (c) =>
-  StyleSheet.create({
-    cardMeta: {
-      color: c.textMuted,
-      fontSize: 13,
-      marginTop: 4,
-    },
-  });

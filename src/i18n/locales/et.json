@@ -40,7 +40,8 @@
     "ok": "OK",
     "tryAgain": "Palun proovi uuesti.",
     "edit": "Muuda",
-    "delete": "Kustuta"
+    "delete": "Kustuta",
+    "createdLabel": "Loodud: {{date}}"
   },
   "locationConsent": {
     "title": "Automaatsed vahetused",

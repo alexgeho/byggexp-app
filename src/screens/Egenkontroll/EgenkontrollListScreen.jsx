@@ -1,5 +1,5 @@
+import { formatDateOrNull } from "../../utils/dateLocale";
 import React, { useCallback, useState } from "react";
-import { Text } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 
@@ -7,7 +7,6 @@ import { useTheme } from "../../theme/ThemeContext";
 import { checklistService, projectService } from "../../services";
 import { EntityListScreen } from "../../components/common/EntityListScreen/EntityListScreen";
 import { ListCard } from "../../components/common/ListCard/ListCard";
-import { useCardStyles } from "../../styles/cards";
 import { getEntityId } from "../../utils/entityId";
 import { isEgenkontrollOnly } from "../../utils/companyModules";
 import { shortTitle, titleAddress } from "../../utils/egenkontrollTitle";
@@ -26,7 +25,6 @@ export default function EgenkontrollListScreen({ isHome = false }) {
   const navigation = useNavigation();
   const { t } = useTranslation();
   const { theme } = useTheme();
-  const cardStyles = useCardStyles();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -105,27 +103,16 @@ export default function EgenkontrollListScreen({ isHome = false }) {
           title={shortTitle(item.title)}
           badgeLabel={t(`egenkontroll.status.${item.status || "draft"}`)}
           badgeStyle={egenkontrollBadgeStyle(theme.content, item.status)}
-        >
-          <Text
-            style={[
-              cardStyles.cardPrimaryText,
-              { color: theme.colors.primary },
-            ]}
-          >
-            {t("egenkontroll.pointsDone", progressOf(item))}
-          </Text>
-          {item.address ? (
-            <Text
-              style={[
-                cardStyles.cardSecondaryText,
-                { color: theme.content.textMuted },
-              ]}
-              numberOfLines={2}
-            >
-              {item.address}
-            </Text>
-          ) : null}
-        </ListCard>
+          line2={t("egenkontroll.pointsDone", progressOf(item))}
+          line3={
+            item.address ||
+            (formatDateOrNull(item.createdAt)
+              ? t("common.createdLabel", {
+                  date: formatDateOrNull(item.createdAt),
+                })
+              : "")
+          }
+        />
       )}
     />
   );

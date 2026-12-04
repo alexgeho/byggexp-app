@@ -40,7 +40,8 @@
     "ok": "OK",
     "tryAgain": "Prøv igjen.",
     "edit": "Rediger",
-    "delete": "Slett"
+    "delete": "Slett",
+    "createdLabel": "Opprettet: {{date}}"
   },
   "locationConsent": {
     "title": "Automatiske skift",

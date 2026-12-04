@@ -1,11 +1,10 @@
 import React from "react";
-import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { ListCard } from "../ListCard/ListCard";
-import { useCardStyles } from "../../../styles/cards";
 import { useTheme } from "../../../theme/ThemeContext";
 import { formatDateOrNull } from "../../../utils/dateLocale";
+import { orderCardLines } from "../../../utils/orderType";
 import {
   formatProjectStatus,
   getProjectStatusBadgeStyle,
@@ -17,8 +16,6 @@ import {
 export function ProjectListCard({ project, onPress, selected = false }) {
   const { t } = useTranslation();
   const { theme } = useTheme();
-  const cardStyles = useCardStyles();
-  const startDate = formatDateOrNull(project.beginningDate);
 
   return (
     <ListCard
@@ -30,25 +27,8 @@ export function ProjectListCard({ project, onPress, selected = false }) {
         formatProjectStatus(project.status),
       )}
       badgeStyle={getProjectStatusBadgeStyle(project.status, theme.content)}
-    >
-      {startDate ? (
-        <Text
-          style={[cardStyles.cardPrimaryText, { color: theme.colors.primary }]}
-        >
-          {t("projects.startLabel", { date: startDate })}
-        </Text>
-      ) : null}
-      {project.location ? (
-        <Text
-          style={[
-            cardStyles.cardSecondaryText,
-            { color: theme.content.textMuted },
-          ]}
-        >
-          {t("projects.locationLabel", { location: project.location })}
-        </Text>
-      ) : null}
-    </ListCard>
+      {...orderCardLines(project, t, formatDateOrNull)}
+    />
   );
 }
 

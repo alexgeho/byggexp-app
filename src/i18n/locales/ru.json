@@ -40,7 +40,8 @@
     "ok": "ОК",
     "tryAgain": "Попробуйте снова.",
     "edit": "Редактировать",
-    "delete": "Удалить"
+    "delete": "Удалить",
+    "createdLabel": "Создано: {{date}}"
   },
   "locationConsent": {
     "title": "Автоматические смены",

@@ -40,7 +40,8 @@
     "ok": "OK",
     "tryAgain": "Spróbuj ponownie.",
     "edit": "Edytuj",
-    "delete": "Usuń"
+    "delete": "Usuń",
+    "createdLabel": "Utworzono: {{date}}"
   },
   "locationConsent": {
     "title": "Automatyczne zmiany",

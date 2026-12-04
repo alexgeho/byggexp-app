@@ -1,9 +1,9 @@
-import React, { useCallback, useMemo, useState } from "react";
-import { Alert, StyleSheet, Text } from "react-native";
+import { formatDateOrNull } from "../../../utils/dateLocale";
+import React, { useCallback, useState } from "react";
+import { Alert } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 
-import { useTheme } from "../../../theme/ThemeContext";
 import { materialOrderService } from "../../../services/material-order.service";
 import { EntityListScreen } from "../../../components/common/EntityListScreen/EntityListScreen";
 import { ListCard } from "../../../components/common/ListCard/ListCard";
@@ -14,8 +14,6 @@ import { getApiErrorMessage } from "../../../utils/apiError";
 export default function SuppliersScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation();
-  const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme.content), [theme.content]);
 
   const [suppliers, setSuppliers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -64,23 +62,18 @@ export default function SuppliersScreen() {
         <ListCard
           title={item.supplier}
           onPress={() => navigation.navigate("Supplier", { supplier: item })}
-        >
-          <Text style={styles.cardMeta} numberOfLines={1}>
-            {[item.orderEmail, item.customerNumber]
-              .filter(Boolean)
-              .join(" · ") || "—"}
-          </Text>
-        </ListCard>
+          line2={
+            formatDateOrNull(item.createdAt)
+              ? t("common.createdLabel", {
+                  date: formatDateOrNull(item.createdAt),
+                })
+              : ""
+          }
+          line3={[item.orderEmail, item.customerNumber]
+            .filter(Boolean)
+            .join(" · ")}
+        />
       )}
     />
   );
 }
-
-const createStyles = (c) =>
-  StyleSheet.create({
-    cardMeta: {
-      color: c.textMuted,
-      fontSize: 13,
-      marginTop: 4,
-    },
-  });
