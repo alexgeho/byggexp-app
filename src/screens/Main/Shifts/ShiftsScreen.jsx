@@ -27,6 +27,8 @@ import {
   useRoute,
 } from "@react-navigation/native";
 import { BackButton } from "../../../components/common/BackButton/BackButton";
+import Icon from "react-native-vector-icons/Feather";
+import FloatingActionButton from "../../../components/common/FloatingActionButton/FloatingActionButton";
 import { BottomBar } from "../../../components/common/BottomBar/BottomBar";
 import { ProjectFilterSelector } from "../../../components/common/ProjectFilterSelector/ProjectFilterSelector";
 import AuthContext from "../../../contexts/AuthContext";
@@ -1703,14 +1705,15 @@ export default function ShiftsScreen() {
         ) : keyboardHeight > 0 ? (
           // While typing (comment, hours): a check in place of Share saves the
           // day now and closes the keyboard (owner 04.12).
-          <BackButton
-            icon="check"
+          <FloatingActionButton
             onPress={() => {
               Keyboard.dismiss();
               saveOpenDayRef.current?.();
             }}
             accessibilityLabel={t("common.save")}
-            testID="shifts-header-save"
+            renderContent={() => (
+              <Icon name="check" size={24} color="#FFFFFF" />
+            )}
           />
         ) : (
           <BackButton

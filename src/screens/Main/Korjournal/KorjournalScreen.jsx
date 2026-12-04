@@ -11,6 +11,7 @@ import {
   View,
 } from "react-native";
 import Icon from "react-native-vector-icons/Feather";
+import FloatingActionButton from "../../../components/common/FloatingActionButton/FloatingActionButton";
 import { useTranslation } from "react-i18next";
 import { useFocusEffect } from "@react-navigation/native";
 
@@ -280,16 +281,13 @@ export default function KorjournalScreen({ navigation }) {
         typing ? (
           // While the comment is typed: a check in place of Download saves it
           // (leaving the field saves) and closes the keyboard (owner 04.12).
-          <TouchableOpacity
-            style={styles.headerButton}
+          <FloatingActionButton
             onPress={() => Keyboard.dismiss()}
-            activeOpacity={0.85}
-            accessibilityRole="button"
             accessibilityLabel={t("common.save")}
-            testID="korjournal-save"
-          >
-            <Icon name="check" size={22} color={theme.colors.primary} />
-          </TouchableOpacity>
+            renderContent={() => (
+              <Icon name="check" size={24} color="#FFFFFF" />
+            )}
+          />
         ) : (
           <TouchableOpacity
             style={styles.headerButton}
