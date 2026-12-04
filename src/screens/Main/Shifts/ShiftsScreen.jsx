@@ -134,9 +134,9 @@ export default function ShiftsScreen() {
   // Admin filters: scope the calendar + export to a project and/or people.
   const [projects, setProjects] = useState([]);
   const [employees, setEmployees] = useState([]);
-  // The project picked on the home screen is the source of truth: shifts,
-  // plan and export open on it. An admin can switch the filter; a worker
-  // (who has no filter) always follows the home pick.
+  // The project picked on the home screen is where the screen opens: shifts,
+  // plan and export start on it. Everyone (owner 04.12: the worker too) can
+  // switch the order above the calendar; a new home pick moves a worker's.
   const homeProjectId = selectedProject?._id || selectedProject?.id || null;
   const [filterProjectId, setFilterProjectId] = useState(homeProjectId);
   useEffect(() => {
@@ -253,6 +253,8 @@ export default function ShiftsScreen() {
   // "ask", and callers open the project picker.
   const resolveManualProjectId = useCallback(
     () =>
+      // The order picked above the calendar (owner 04.12: workers have it too).
+      filterProjectId ||
       selectedProject?._id ||
       selectedProject?.id ||
       // One client site → that one; «Intern tid» is always offered too, so it
@@ -260,7 +262,7 @@ export default function ShiftsScreen() {
       (withoutInternal(projects).length === 1
         ? withoutInternal(projects)[0]._id || withoutInternal(projects)[0].id
         : null),
-    [selectedProject, projects],
+    [filterProjectId, selectedProject, projects],
   );
 
   // Track the keyboard height so we can park the edited day just above it and
@@ -1788,49 +1790,48 @@ export default function ShiftsScreen() {
             t={t}
           />
 
-          {isAdmin ? (
-            <View style={styles.filtersRow}>
-              <View style={styles.filterHalf}>
-                <ProjectFilterSelector
-                  projects={projects}
-                  selectedProjectId={filterProjectId}
-                  onSelect={setFilterProjectId}
-                  triggerStyle={styles.dropdownButton}
-                  textStyle={styles.dropdownText}
-                />
-              </View>
-              {/* «Mina pass» on: only the admin himself, no people picker
-                  (owner 04.12); the order picker takes the row. */}
-              {onlyMe ? null : (
-                <View style={styles.filterHalf}>
-                  <TouchableOpacity
-                    style={styles.dropdownButton}
-                    onPress={() => setEmployeePickerOpen(true)}
-                  >
-                    <Text
-                      style={[
-                        styles.dropdownText,
-                        !filterWorkerIds.length &&
-                          styles.dropdownPlaceholderText,
-                        { fontFamily: theme.text.fontFamily.medium },
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {filterWorkerIds.length
-                        ? t("shifts.employeesSelected", {
-                            count: filterWorkerIds.length,
-                          })
-                        : t("shifts.allEmployees")}
-                    </Text>
-                    <Image
-                      style={styles.dropdownIcon}
-                      source={require("../../../assets/Arrow-down.png")}
-                    />
-                  </TouchableOpacity>
-                </View>
-              )}
+          {/* Order picker for everyone (owner 04.12), people picker only for
+              the admin outside «Mina pass». */}
+          <View style={styles.filtersRow}>
+            <View style={styles.filterHalf}>
+              <ProjectFilterSelector
+                projects={projects}
+                selectedProjectId={filterProjectId}
+                onSelect={setFilterProjectId}
+                triggerStyle={styles.dropdownButton}
+                textStyle={styles.dropdownText}
+              />
             </View>
-          ) : null}
+            {/* «Mina pass» on: only the admin himself, no people picker
+                  (owner 04.12); the order picker takes the row. */}
+            {!isAdmin || onlyMe ? null : (
+              <View style={styles.filterHalf}>
+                <TouchableOpacity
+                  style={styles.dropdownButton}
+                  onPress={() => setEmployeePickerOpen(true)}
+                >
+                  <Text
+                    style={[
+                      styles.dropdownText,
+                      !filterWorkerIds.length && styles.dropdownPlaceholderText,
+                      { fontFamily: theme.text.fontFamily.medium },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {filterWorkerIds.length
+                      ? t("shifts.employeesSelected", {
+                          count: filterWorkerIds.length,
+                        })
+                      : t("shifts.allEmployees")}
+                  </Text>
+                  <Image
+                    style={styles.dropdownIcon}
+                    source={require("../../../assets/Arrow-down.png")}
+                  />
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
 
           {selectMode ? (
             <Text style={styles.selectModeHint} numberOfLines={1}>
