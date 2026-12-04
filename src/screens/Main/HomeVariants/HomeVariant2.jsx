@@ -317,13 +317,23 @@ export default function HomeVariant2() {
   currentShiftRef.current = currentShift;
   // Körjournal (owner 03.12): on an order of type «Resa» home shows the km
   // instead of the timer and one round button (start / end the trip) instead
-  // of Play and the camera. A running trip keeps that view until it ends.
+  // of Play and the camera. Only on a trip order (owner 04.12: «a trip can't
+  // run on an order that isn't for trips»): picking another order ends a
+  // running trip quietly and home is the plain timer again.
   const homeTrip = useHomeTrip(currentShift, {
     onEnded: (entry) => handleTripEnded(entry),
   });
-  const tripMode =
-    homeTrip.available &&
-    (isTripProject(selectedProject) || Boolean(homeTrip.running));
+  const tripOrder = isTripProject(selectedProject);
+  const tripMode = homeTrip.available && tripOrder;
+  const tripAutoEndRef = useRef(false);
+  const selectedProjectKey = selectedProject?._id || selectedProject?.id;
+  useEffect(() => {
+    if (!homeTrip.running) tripAutoEndRef.current = false;
+    if (!selectedProjectKey || tripOrder) return;
+    if (!homeTrip.running || homeTrip.busy || tripAutoEndRef.current) return;
+    tripAutoEndRef.current = true;
+    homeTrip.toggle();
+  }, [selectedProjectKey, tripOrder, homeTrip.running, homeTrip.busy]); // eslint-disable-line react-hooks/exhaustive-deps
   const { showSuccess } = useFeedback();
   const focusFetchIdRef = useRef(0);
   const projectsNavigationPendingRef = useRef(false);
@@ -861,6 +871,11 @@ export default function HomeVariant2() {
   // the trip waits with its km and the project as Ärende; before the shift it
   // is kept for the day's report.
   function handleTripEnded(entry) {
+    // Ended because another order was picked: no jump to the report.
+    if (tripAutoEndRef.current) {
+      tripAutoEndRef.current = false;
+      return;
+    }
     const shift = currentShiftRef.current;
     const ownShift =
       shift?.id &&
