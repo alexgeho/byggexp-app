@@ -715,7 +715,6 @@ export const createStyles = (c) =>
     },
     dayEntryChips: {
       flexDirection: "row",
-      flexWrap: "wrap",
       gap: 8,
     },
     dayEntryChip: {

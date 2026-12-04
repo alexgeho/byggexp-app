@@ -144,7 +144,6 @@ export const createStyles = (c) =>
     },
     dateChips: {
       flexDirection: "row",
-      flexWrap: "wrap",
       gap: 8,
     },
     scheduleRowContent: {

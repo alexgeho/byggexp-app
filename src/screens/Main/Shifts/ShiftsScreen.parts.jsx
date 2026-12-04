@@ -1303,7 +1303,12 @@ function DayChoiceRow({ styles, label, options, value, onPick, disabled }) {
   return (
     <View style={styles.dayEntryChoice}>
       <Text style={styles.dayEntryLabel}>{label}</Text>
-      <View style={styles.dayEntryChips}>
+      {/* Pills never wrap: one line that scrolls sideways (owner 04.12). */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.dayEntryChips}
+      >
         {options.map(([key, text]) => {
           const active = key === value;
           return (
@@ -1325,7 +1330,7 @@ function DayChoiceRow({ styles, label, options, value, onPick, disabled }) {
             </TouchableOpacity>
           );
         })}
-      </View>
+      </ScrollView>
     </View>
   );
 }
