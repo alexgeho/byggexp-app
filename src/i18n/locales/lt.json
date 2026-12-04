@@ -542,7 +542,8 @@
     "hoursUnit": "val.",
     "saved": "Išsaugota",
     "saving": "Saugoma…",
-    "exportTimesheet": "Darbo laiko žiniaraštis"
+    "exportTimesheet": "Darbo laiko žiniaraštis",
+    "myShifts": "Mano pamainos"
   },
   "shiftHistory": {
     "title": "Dienos ataskaita",

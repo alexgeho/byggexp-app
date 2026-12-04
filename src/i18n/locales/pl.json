@@ -542,7 +542,8 @@
     "hoursUnit": "godz.",
     "saved": "Zapisano",
     "saving": "Zapisywanie…",
-    "exportTimesheet": "Karta czasu"
+    "exportTimesheet": "Karta czasu",
+    "myShifts": "Moje zmiany"
   },
   "shiftHistory": {
     "title": "Raport dzienny",

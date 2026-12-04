@@ -542,7 +542,8 @@
     "hoursUnit": "год",
     "saved": "Збережено",
     "saving": "Збереження…",
-    "exportTimesheet": "Табель"
+    "exportTimesheet": "Табель",
+    "myShifts": "Мої зміни"
   },
   "shiftHistory": {
     "title": "Денний звіт",

@@ -542,7 +542,8 @@
     "hoursUnit": "ч",
     "saved": "Сохранено",
     "saving": "Сохранение…",
-    "exportTimesheet": "Табель"
+    "exportTimesheet": "Табель",
+    "myShifts": "Мои смены"
   },
   "shiftHistory": {
     "title": "Дневной отчёт",

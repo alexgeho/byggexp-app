@@ -1161,6 +1161,9 @@ export default function ShiftsScreen() {
   // so it's only meaningful when the day's subject is unambiguously "me": a
   // worker's own view, or an admin who filtered down to just themselves. For an
   // admin looking at the whole team a tap must never open self-entry.
+  const onlyMe =
+    filterWorkerIds.length === 1 &&
+    String(filterWorkerIds[0]) === String(currentUserId);
   const canInlineEnter =
     hoursSource === "manual" &&
     (!isAdmin ||
@@ -1685,8 +1688,7 @@ export default function ShiftsScreen() {
         >
           {t("menu.workShifts")}
         </Text>
-        {/* Export is a manager's errand, not why a worker opens the screen:
-            a quiet share button here instead of the big blue one below. */}
+        {/* Export: the round button at the bottom (owner 04.12). */}
         {selectMode ? (
           <TouchableOpacity
             style={styles.headerSelectButton}
@@ -1715,12 +1717,39 @@ export default function ShiftsScreen() {
               <Icon name="check" size={24} color="#FFFFFF" />
             )}
           />
+        ) : isAdmin ? (
+          // The admin's own shifts, like «Mina resor» in Körjournal (owner
+          // 04.12): Manuell + just me, ready to log his own hours. Again → all.
+          <TouchableOpacity
+            style={[
+              styles.headerSelectButton,
+              onlyMe && styles.headerSelectButtonActive,
+            ]}
+            onPress={() => {
+              if (onlyMe) {
+                pickPeople([]);
+                return;
+              }
+              setHoursSource("manual");
+              pickPeople([currentUserId]);
+            }}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityState={{ selected: onlyMe }}
+            testID="shifts-my-shifts"
+          >
+            <Text
+              style={[
+                styles.headerSelectText,
+                onlyMe && styles.headerSelectTextActive,
+                { fontFamily: theme.text.fontFamily["semiBold"] },
+              ]}
+            >
+              {t("shifts.myShifts")}
+            </Text>
+          </TouchableOpacity>
         ) : (
-          <BackButton
-            icon="share"
-            onPress={openExportSheet}
-            accessibilityLabel={t("shiftHistory.export")}
-          />
+          <View style={{ width: 44 }} />
         )}
       </View>
 
@@ -2325,7 +2354,9 @@ export default function ShiftsScreen() {
       <BottomBar
         onLeftPress={() => navigation.navigate("Main")}
         onRightPress={() => navigation.navigate("Menu")}
-        showAddButton={false}
+        showAddButton={!selectMode && keyboardHeight === 0}
+        renderAddContent={() => <Icon name="share" size={26} color="#FFFFFF" />}
+        onAddPress={openExportSheet}
       />
 
       <ExportSheet

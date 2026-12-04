@@ -538,7 +538,8 @@
     "hoursUnit": "tim",
     "saved": "Sparat",
     "saving": "Sparar…",
-    "exportTimesheet": "Tidsunderlag"
+    "exportTimesheet": "Tidsunderlag",
+    "myShifts": "Mina pass"
   },
   "shiftHistory": {
     "title": "Dagsrapport",

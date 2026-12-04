@@ -538,7 +538,8 @@
     "hoursUnit": "h",
     "saved": "Tallennettu",
     "saving": "Tallennetaan…",
-    "exportTimesheet": "Tuntierittely"
+    "exportTimesheet": "Tuntierittely",
+    "myShifts": "Omat vuorot"
   },
   "shiftHistory": {
     "title": "Päiväraportti",

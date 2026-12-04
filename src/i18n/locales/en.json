@@ -538,7 +538,8 @@
     "hoursUnit": "h",
     "saved": "Saved",
     "saving": "Saving…",
-    "exportTimesheet": "Timesheet"
+    "exportTimesheet": "Timesheet",
+    "myShifts": "My shifts"
   },
   "shiftHistory": {
     "title": "Daily report",

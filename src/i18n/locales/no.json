@@ -538,7 +538,8 @@
     "hoursUnit": "t",
     "saved": "Lagret",
     "saving": "Lagrer…",
-    "exportTimesheet": "Timeliste"
+    "exportTimesheet": "Timeliste",
+    "myShifts": "Mine skift"
   },
   "shiftHistory": {
     "title": "Dagsrapport",
