@@ -2047,7 +2047,7 @@
     "tripsCount_one": "{{count}} поїздка",
     "tripsCount_other": "{{count}} поїздок",
     "gpsKm": "{{km}} км за GPS",
-    "empty": "За цей період поїздок немає. Натисніть ▶, коли поїдете.",
+    "empty": "Поїздок немає.",
     "gps": "GPS",
     "manual": "Вручну",
     "tripsCount_few": "{{count}} поїздки",

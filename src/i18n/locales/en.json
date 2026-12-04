@@ -2035,7 +2035,7 @@
     "tripsCount_one": "{{count}} trip",
     "tripsCount_other": "{{count}} trips",
     "gpsKm": "{{km}} km GPS",
-    "empty": "No trips in this period. Tap ▶ when you start driving.",
+    "empty": "No trips.",
     "gps": "GPS",
     "manual": "Manual",
     "newTrip": "New trip"

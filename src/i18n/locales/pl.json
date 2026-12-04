@@ -2047,7 +2047,7 @@
     "tripsCount_one": "{{count}} trasa",
     "tripsCount_other": "{{count}} tras",
     "gpsKm": "{{km}} km GPS",
-    "empty": "Brak tras w tym okresie. Naciśnij ▶, gdy ruszasz.",
+    "empty": "Brak tras.",
     "gps": "GPS",
     "manual": "Ręcznie",
     "tripsCount_few": "{{count}} tras",

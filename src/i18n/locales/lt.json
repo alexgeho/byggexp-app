@@ -2044,7 +2044,7 @@
     "tripsCount_one": "{{count}} kelionė",
     "tripsCount_other": "{{count}} kelionės",
     "gpsKm": "{{km}} km GPS",
-    "empty": "Šiuo laikotarpiu kelionių nėra. Paspauskite ▶, kai pradedate važiuoti.",
+    "empty": "Kelionių nėra.",
     "gps": "GPS",
     "manual": "Rankiniu būdu",
     "tripsCount_few": "{{count}} kelionės",

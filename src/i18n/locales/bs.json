@@ -2043,7 +2043,7 @@
     "tripsCount_one": "{{count}} vožnja",
     "tripsCount_other": "{{count}} vožnji",
     "gpsKm": "{{km}} km GPS",
-    "empty": "Nema vožnji u ovom periodu. Pritisni ▶ kad kreneš.",
+    "empty": "Nema vožnji.",
     "gps": "GPS",
     "manual": "Ručno",
     "tripsCount_few": "{{count}} vožnji",

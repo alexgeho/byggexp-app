@@ -2035,7 +2035,7 @@
     "tripsCount_one": "{{count}} sõit",
     "tripsCount_other": "{{count}} sõitu",
     "gpsKm": "{{km}} km GPS",
-    "empty": "Selles perioodis sõite pole. Vajuta ▶, kui hakkad sõitma.",
+    "empty": "Sõite pole.",
     "gps": "GPS",
     "manual": "Käsitsi",
     "newTrip": "Uus sõit"

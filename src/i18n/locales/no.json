@@ -2035,7 +2035,7 @@
     "tripsCount_one": "{{count}} tur",
     "tripsCount_other": "{{count}} turer",
     "gpsKm": "{{km}} km GPS",
-    "empty": "Ingen turer i perioden. Trykk ▶ når du begynner å kjøre.",
+    "empty": "Ingen turer.",
     "gps": "GPS",
     "manual": "Manuell",
     "newTrip": "Ny tur"

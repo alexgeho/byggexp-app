@@ -14,88 +14,110 @@ import { useFocusEffect } from "@react-navigation/native";
 
 import { Screen } from "../../../components/common/Screen/Screen";
 import { Badge } from "../../../components/common/ui";
-import { PeriodTabs } from "../../../components/common/PeriodTabs/PeriodTabs";
 import { PeriodSheet } from "../../../components/common/PeriodSheet/PeriodSheet";
-import { MainActionButtons } from "../../../components/common/mainActionButtons/mainActionButtons";
-import {
-  TripGpsHomeKm,
-  useHomeTrip,
-} from "../../../components/common/TripGpsHomePanel/TripGpsHomePanel";
 import AuthContext from "../../../contexts/AuthContext";
-import { useFeedback } from "../../../contexts/FeedbackContext";
 import { shiftService } from "../../../services/shift.service";
 import { useTheme } from "../../../theme/ThemeContext";
 import { formatYmd } from "../../../utils/dateLocale";
 import { formatDecimal } from "../../../utils/parseDecimal";
-import { korjournalPeriod } from "./korjournalPeriod";
+import {
+  formatMonthLabel,
+  getCurrentMonthKey,
+  getTodayDateKey,
+} from "../../../utils/shifts";
+import {
+  getISOWeekNumber,
+  monthKeyOf,
+  weekDateKeys,
+} from "../../../utils/shiftsCalendar";
+import {
+  SelectionSummary,
+  ShiftWeekPicker,
+} from "../Shifts/ShiftsScreen.parts";
+import { createStyles as createShiftStyles } from "../Shifts/ShiftsScreen.styles";
 
-// Körjournal — its own section (owner 04.12: «not an order type, a feature of
-// its own»). On top the trip itself: km, the time small under it and one round
-// Play / Pause (the same look the owner approved on 03.12). Under it the
-// worker's trips for the period (Vecka · Månad · Anpassad), the total and the
-// PDF for Skatteverket / the employer. A trip is filed under its day, so a tap
-// opens that day's Dagens rapport, where Från / Till / Ärende are filled in.
+// Körjournal (owner 04.12): the worker's trips day by day, with the SAME
+// calendar and totals card as Arbetspass — km where the hours are. The trip
+// itself (km, time, Play) lives on home on a trip order, never twice here.
+// Under the calendar: the chosen day's trips; a tap opens that day's report.
+const KM = (km) => formatDecimal(Math.round((Number(km) || 0) * 10) / 10);
+const capitalize = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
+const monthEnd = (monthKey) => {
+  const [y, m] = monthKey.split("-").map(Number);
+  return `${monthKey}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`;
+};
+
 export default function KorjournalScreen({ navigation }) {
   const { t } = useTranslation();
   const { theme } = useTheme();
   const { user } = useContext(AuthContext);
-  const { showSuccess } = useFeedback();
+  const shiftStyles = useMemo(
+    () => createShiftStyles(theme.content),
+    [theme.content],
+  );
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const weekdayLabels = t("shifts.weekdays", { returnObjects: true });
 
-  const [view, setView] = useState("month");
+  const todayKey = getTodayDateKey();
+  const maxMonthKey = getCurrentMonthKey();
+  const [viewMode, setViewMode] = useState("week");
+  const [focusedDate, setFocusedDate] = useState(todayKey);
   const [custom, setCustom] = useState({ from: null, to: null });
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [shift, setShift] = useState(null);
-  const [report, setReport] = useState(null);
+  const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
-
-  const period = korjournalPeriod(view, custom);
   const userId = user?._id || user?.id;
 
+  const selectedMonth = monthKeyOf(focusedDate);
+  const weekKeys = weekDateKeys(focusedDate);
+  // Loaded span: the month and the whole shown week (it may spill over).
+  const range =
+    viewMode === "custom" && custom.from && custom.to
+      ? custom.from <= custom.to
+        ? { from: custom.from, to: custom.to }
+        : { from: custom.to, to: custom.from }
+      : {
+          from: [`${selectedMonth}-01`, weekKeys[0]].sort()[0],
+          to: [monthEnd(selectedMonth), weekKeys[6]].sort()[1],
+        };
+
   const load = useCallback(async () => {
-    if (!period.from || !period.to) return;
     setLoading(true);
     try {
-      setReport(await shiftService.getKorjournal(period));
+      const report = await shiftService.getKorjournal(range);
+      setRows(Array.isArray(report?.rows) ? report.rows : []);
     } catch (error) {
       console.error("Failed to load körjournal:", error);
-      setReport(null);
+      setRows([]);
     } finally {
       setLoading(false);
     }
-  }, [period.from, period.to]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [range.from, range.to]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useFocusEffect(
     useCallback(() => {
       load();
-      shiftService
-        .getCurrent()
-        .then((current) => setShift(current || null))
-        .catch(() => setShift(null));
     }, [load]),
   );
 
-  // Ended during the day's shift: straight to Dagens rapport (Från / Till /
-  // Ärende); before the shift it waits there for the day.
-  const trip = useHomeTrip(shift, {
-    onEnded: (entry) => {
-      load();
-      const own =
-        shift?.id &&
-        (entry.shiftId === shift.id ||
-          (!entry.shiftId && entry.shiftDate === shift.shiftDate));
-      if (own && Array.isArray(shift.trips)) {
-        navigation.navigate("DayReport", { shift });
-        return;
-      }
-      showSuccess({
-        title: t("tripGps.homeSaved", {
-          km: formatDecimal(entry?.trip?.gpsKm || 0),
-        }),
-      });
-    },
-  });
+  const kmByDay = useMemo(() => {
+    const map = new Map();
+    rows.forEach((row) => {
+      const key = String(row?.date || "").slice(0, 10);
+      map.set(key, (map.get(key) || 0) + (Number(row?.km) || 0));
+    });
+    return map;
+  }, [rows]);
+  const sumKm = (keys) => keys.reduce((s, k) => s + (kmByDay.get(k) || 0), 0);
+  const monthKm = [...kmByDay.entries()]
+    .filter(([key]) => monthKeyOf(key) === selectedMonth)
+    .reduce((s, [, km]) => s + km, 0);
+
+  const dayRows =
+    viewMode === "custom"
+      ? rows
+      : rows.filter((row) => String(row?.date).slice(0, 10) === focusedDate);
 
   const openDay = async (date) => {
     try {
@@ -116,7 +138,7 @@ export default function KorjournalScreen({ navigation }) {
     if (downloading) return;
     setDownloading(true);
     try {
-      await shiftService.downloadKorjournal(period);
+      await shiftService.downloadKorjournal(range);
     } catch (error) {
       console.error("Failed to download körjournal:", error);
       Alert.alert(t("common.error"), t("myAccount.korjournalFailed"));
@@ -125,13 +147,16 @@ export default function KorjournalScreen({ navigation }) {
     }
   };
 
-  const changeView = (next) => {
-    setView(next);
-    if (next === "custom") setSheetOpen(true);
+  const changeViewMode = (mode) => {
+    setViewMode(mode);
+    if (mode === "custom") setSheetOpen(true);
   };
 
-  const rows = report?.rows || [];
   const textColor = theme.content.textPrimary;
+  const customLabel =
+    custom.from && custom.to
+      ? `${formatYmd(range.from)} – ${formatYmd(range.to)}`
+      : t("schedule.views.custom");
 
   return (
     <Screen
@@ -156,60 +181,61 @@ export default function KorjournalScreen({ navigation }) {
       }
     >
       <ScrollView contentContainerStyle={styles.content}>
-        {trip.available ? (
-          <View style={styles.tripBlock}>
-            <TripGpsHomeKm running={trip.running} textColor={textColor} />
-            <MainActionButtons
-              tripMode
-              tripRunning={Boolean(trip.running)}
-              onTripPress={trip.toggle}
-              loading={trip.busy}
-              actionButtonColor={theme.colors.primary}
-              actionIconColor="#FFFFFF"
-            />
-          </View>
-        ) : null}
-
-        <PeriodTabs
-          value={view}
-          onChange={changeView}
-          testIDPrefix="korjournal-period"
+        <ShiftWeekPicker
+          styles={shiftStyles}
+          t={t}
+          semiBoldFontFamily={theme.text.fontFamily.semiBold}
+          focusedDate={focusedDate}
+          todayDateKey={todayKey}
+          selectedMonth={selectedMonth}
+          maxMonthKey={maxMonthKey}
+          weekdayLabels={weekdayLabels}
+          dayMap={kmByDay}
+          daySourceMs={(km) => km || 0}
+          sourceColor={theme.colors.primary}
+          hoursSource="km"
+          pendingManual={{}}
+          selectMode={false}
+          selectedDates={[]}
+          onDayPress={(key) => {
+            if (viewMode === "month") setViewMode("week");
+            setFocusedDate(key);
+          }}
+          onFocusDate={setFocusedDate}
+          onPickMonth={(monthKey) =>
+            setFocusedDate(
+              monthKey === maxMonthKey ? todayKey : `${monthKey}-01`,
+            )
+          }
+          viewMode={viewMode}
+          onChangeViewMode={changeViewMode}
+          periodLabel={customLabel}
+          onPickPeriod={() => setSheetOpen(true)}
+          formatValue={KM}
+          showBars={false}
         />
-        <Text style={styles.periodText}>
-          {`${formatYmd(period.from)} – ${formatYmd(period.to)}`}
-        </Text>
-
-        <View style={styles.totals}>
-          <Text style={styles.totalKm} testID="korjournal-total">
-            {`${formatDecimal(report?.totalKm || 0)} km`}
-          </Text>
-          <Text style={styles.totalSub}>
-            {t("korjournal.tripsCount", { count: rows.length })}
-            {report?.gpsKm
-              ? ` · ${t("korjournal.gpsKm", { km: formatDecimal(report.gpsKm) })}`
-              : ""}
-          </Text>
-        </View>
 
         {loading ? (
           <ActivityIndicator style={styles.loader} color={textColor} />
-        ) : rows.length === 0 ? (
+        ) : dayRows.length === 0 ? (
           <Text style={styles.empty}>{t("korjournal.empty")}</Text>
         ) : (
           <View style={styles.card}>
-            {rows.map((row, index) => (
+            {dayRows.map((row, index) => (
               <TouchableOpacity
                 key={`${row.date}-${index}`}
                 style={[
                   styles.row,
-                  index === rows.length - 1 && styles.rowLast,
+                  index === dayRows.length - 1 && styles.rowLast,
                 ]}
-                onPress={() => openDay(row.date)}
+                onPress={() => openDay(String(row.date).slice(0, 10))}
                 activeOpacity={0.7}
                 testID={`korjournal-row-${index}`}
               >
                 <View style={styles.rowMain}>
-                  <Text style={styles.rowDate}>{formatYmd(row.date)}</Text>
+                  {viewMode === "custom" ? (
+                    <Text style={styles.rowDate}>{formatYmd(row.date)}</Text>
+                  ) : null}
                   <Text style={styles.rowRoute} numberOfLines={1}>
                     {`${row.from || "—"} → ${row.to || "—"}`}
                   </Text>
@@ -220,9 +246,7 @@ export default function KorjournalScreen({ navigation }) {
                   ) : null}
                 </View>
                 <View style={styles.rowSide}>
-                  <Text style={styles.rowKm}>
-                    {`${formatDecimal(row.km)} km`}
-                  </Text>
+                  <Text style={styles.rowKm}>{`${KM(row.km)} km`}</Text>
                   <Badge
                     label={
                       row.check === "manual"
@@ -242,9 +266,36 @@ export default function KorjournalScreen({ navigation }) {
             ))}
           </View>
         )}
+
+        {viewMode === "custom" ? (
+          <SelectionSummary
+            heroValueMs={sumKm([...kmByDay.keys()])}
+            weekValueMs={rows.length}
+            weekLabel={t("korjournal.tripsCount", { count: rows.length })}
+            monthLabel={customLabel}
+            selectedDates={[]}
+            styles={shiftStyles}
+            regularFontFamily={theme.text.fontFamily.regular}
+            t={t}
+            formatValue={(v) => v}
+          />
+        ) : (
+          <SelectionSummary
+            heroValueMs={monthKm}
+            weekValueMs={sumKm(weekKeys)}
+            weekLabel={t("schedule.week", {
+              number: getISOWeekNumber(new Date(`${weekKeys[0]}T12:00:00`)),
+            })}
+            monthLabel={capitalize(formatMonthLabel(selectedMonth))}
+            selectedDates={[]}
+            styles={shiftStyles}
+            regularFontFamily={theme.text.fontFamily.regular}
+            t={t}
+            formatValue={(km) => `${KM(km)} km`}
+          />
+        )}
       </ScrollView>
 
-      {trip.introSheet}
       <PeriodSheet
         visible={sheetOpen}
         from={custom.from}
@@ -269,22 +320,12 @@ const createStyles = (theme) => {
       justifyContent: "center",
       backgroundColor: c.surface,
     },
-    tripBlock: { alignItems: "center", gap: 20, paddingVertical: 12 },
-    periodText: { color: c.textMuted, fontSize: 14, textAlign: "center" },
-    totals: { alignItems: "center", gap: 2 },
-    totalKm: {
-      color: c.textPrimary,
-      fontSize: 28,
-      fontWeight: "700",
-      fontVariant: ["tabular-nums"],
-    },
-    totalSub: { color: c.textMuted, fontSize: 14 },
     loader: { marginTop: 24 },
     empty: {
       color: c.textMuted,
       fontSize: 15,
       textAlign: "center",
-      marginTop: 24,
+      marginVertical: 16,
     },
     card: { backgroundColor: c.surface, borderRadius: 16, overflow: "hidden" },
     row: {

@@ -509,6 +509,8 @@ export function SelectionSummary({
   styles,
   regularFontFamily,
   t,
+  // Körjournal shows km in the same card (owner 04.12): its own formatter.
+  formatValue = formatDurationCompact,
 }) {
   const hasSelection = selectedDates.length > 0;
   return (
@@ -520,7 +522,7 @@ export function SelectionSummary({
             { fontFamily: regularFontFamily },
           ]}
         >
-          {formatDurationCompact(hasSelection ? heroValueMs : weekValueMs)}
+          {formatValue(hasSelection ? heroValueMs : weekValueMs)}
         </Text>
         <Text style={styles.selectionSummaryLabel}>
           {hasSelection ? t("shifts.selected") : weekLabel}
@@ -545,7 +547,7 @@ export function SelectionSummary({
         >
           {hasSelection
             ? t("shifts.dayCount", { count: selectionSummary?.dayCount || 0 })
-            : formatDurationCompact(heroValueMs)}
+            : formatValue(heroValueMs)}
         </Text>
         <Text style={styles.selectionSummaryLabel}>
           {hasSelection ? t("shifts.selected") : monthLabel}
@@ -599,6 +601,10 @@ export function ShiftWeekPicker({
   onChangeViewMode,
   periodLabel,
   onPickPeriod,
+  // Körjournal reuses the calendar with km per day (owner 04.12): the day's
+  // number is formatted here, and the hours bar is left out.
+  formatValue = formatDurationShort,
+  showBars = true,
 }) {
   const [monthGridOpen, setMonthGridOpen] = React.useState(false);
   const [gridYear, setGridYear] = React.useState(() =>
@@ -708,10 +714,10 @@ export function ShiftWeekPicker({
             displayMs > 0 ? { color: sourceColor } : styles.weekDayHoursEmpty,
           ]}
         >
-          {displayMs > 0 ? formatDurationShort(displayMs) : "–"}
+          {displayMs > 0 ? formatValue(displayMs) : "–"}
         </Text>
         {/* Every day with hours gets its bar, not only days with övertid. */}
-        {displayMs > 0 ? (
+        {showBars && displayMs > 0 ? (
           <View style={styles.weekDayBarSlot} pointerEvents="none">
             <HoursBar
               styles={styles}

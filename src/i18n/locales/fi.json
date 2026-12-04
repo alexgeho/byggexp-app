@@ -2035,7 +2035,7 @@
     "tripsCount_one": "{{count}} matka",
     "tripsCount_other": "{{count}} matkaa",
     "gpsKm": "{{km}} km GPS",
-    "empty": "Ei matkoja tällä jaksolla. Paina ▶, kun lähdet ajamaan.",
+    "empty": "Ei matkoja.",
     "gps": "GPS",
     "manual": "Käsin",
     "newTrip": "Uusi matka"

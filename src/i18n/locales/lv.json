@@ -2040,7 +2040,7 @@
     "tripsCount_one": "{{count}} brauciens",
     "tripsCount_other": "{{count}} braucieni",
     "gpsKm": "{{km}} km GPS",
-    "empty": "Šajā periodā braucienu nav. Nospied ▶, kad sāc braukt.",
+    "empty": "Braucienu nav.",
     "gps": "GPS",
     "manual": "Manuāli",
     "tripsCount_few": "{{count}} braucieni",

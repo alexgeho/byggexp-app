@@ -2035,7 +2035,7 @@
     "tripsCount_one": "{{count}} resa",
     "tripsCount_other": "{{count}} resor",
     "gpsKm": "{{km}} km GPS",
-    "empty": "Inga resor under perioden. Tryck på ▶ när du börjar köra.",
+    "empty": "Inga resor.",
     "gps": "GPS",
     "manual": "Manuell",
     "newTrip": "Ny resa"
