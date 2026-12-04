@@ -2195,6 +2195,45 @@ export default function ShiftsScreen() {
                                 {shortAddress(shift.location) || "—"}
                               </Text>
                             </View>
+                            {/* The day's comment (owner 04.12), once per day:
+                                on the day's first card. */}
+                            {(() => {
+                              const firstOfDay =
+                                detailShifts.find(
+                                  (item) => item.date === shift.date,
+                                )?.id === shift.id;
+                              const note = firstOfDay
+                                ? dayExtras(dayMap.get(shift.date)).note
+                                : shift.dayNote;
+                              return note ? (
+                                <View style={styles.shiftDetailRow}>
+                                  <Text
+                                    style={[
+                                      styles.shiftDetailLabel,
+                                      {
+                                        fontFamily:
+                                          theme.text.fontFamily["regular"],
+                                      },
+                                    ]}
+                                  >
+                                    {t("shifts.comment")}
+                                  </Text>
+                                  <Text
+                                    numberOfLines={3}
+                                    style={[
+                                      styles.shiftDetailValue,
+                                      {
+                                        fontFamily:
+                                          theme.text.fontFamily["regular"],
+                                      },
+                                    ]}
+                                    testID="shift-card-comment"
+                                  >
+                                    {note}
+                                  </Text>
+                                </View>
+                              ) : null;
+                            })()}
                             <View style={styles.shiftDetailRow}>
                               <Text
                                 style={[
