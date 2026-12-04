@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, Image } from "react-native";
 import Svg, { Defs, RadialGradient, Stop, Rect } from "react-native-svg";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/Feather";
+import { AppIcon, isCustomIcon } from "../AppIcon";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "../../../theme/ThemeContext";
 import {
@@ -210,7 +211,16 @@ export default function MainButtonsGrid({
               }}
             >
               <View style={styles.iconWrapper}>
-                {button.vectorIcon ? (
+                {isCustomIcon(button.vectorIcon) ? (
+                  // A glyph Feather lacks (the Körjournal car), with the
+                  // font's stroke so it matches the other buttons.
+                  <AppIcon
+                    name={button.vectorIcon}
+                    size={theme.homeButton.iconSize}
+                    color={iconColor}
+                    strokeWidth={2}
+                  />
+                ) : button.vectorIcon ? (
                   <Icon
                     name={button.vectorIcon}
                     size={theme.homeButton.iconSize}

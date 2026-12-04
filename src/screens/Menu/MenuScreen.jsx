@@ -57,7 +57,7 @@ const MENU_ICONS = {
   chats: "message-circle",
   employees: "user-plus",
   tools: "tool",
-  korjournal: "navigation",
+  korjournal: "car",
   planning: "calendar",
   economy: "dollar-sign",
   tasks: "check-square",

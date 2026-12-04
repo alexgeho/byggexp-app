@@ -91,7 +91,8 @@ export const mainButtons = [
     id: "korjournal",
     module: "shifts",
     title: "Körjournal",
-    vectorIcon: "navigation",
+    // Drawn in AppIcon (Feather has no car), owner 04.12.
+    vectorIcon: "car",
     screen: "Korjournal",
   },
   // The planning calendar (Schema) — the same people who see it in the menu.
