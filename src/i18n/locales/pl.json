@@ -2052,6 +2052,7 @@
     "manual": "Ręcznie",
     "tripsCount_few": "{{count}} tras",
     "tripsCount_many": "{{count}} tras",
-    "newTrip": "Nowa trasa"
+    "newTrip": "Nowa trasa",
+    "mine": "Moja ewidencja przebiegu"
   }
 }

@@ -2049,6 +2049,7 @@
     "manual": "Rankiniu būdu",
     "tripsCount_few": "{{count}} kelionės",
     "tripsCount_many": "{{count}} kelionės",
-    "newTrip": "Nauja kelionė"
+    "newTrip": "Nauja kelionė",
+    "mine": "Mano kelionių žurnalas"
   }
 }

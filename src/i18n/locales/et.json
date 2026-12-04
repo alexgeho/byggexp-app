@@ -2038,6 +2038,7 @@
     "empty": "Sõite pole.",
     "gps": "GPS",
     "manual": "Käsitsi",
-    "newTrip": "Uus sõit"
+    "newTrip": "Uus sõit",
+    "mine": "Minu sõidupäevik"
   }
 }

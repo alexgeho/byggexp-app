@@ -2038,6 +2038,7 @@
     "empty": "Ei matkoja.",
     "gps": "GPS",
     "manual": "Käsin",
-    "newTrip": "Uusi matka"
+    "newTrip": "Uusi matka",
+    "mine": "Oma ajopäiväkirja"
   }
 }

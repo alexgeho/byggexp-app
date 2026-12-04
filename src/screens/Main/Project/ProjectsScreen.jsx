@@ -31,6 +31,10 @@ import {
   isInternalProject,
 } from "../../../utils/internalProject";
 import { projectService } from "../../../services";
+import { shiftService } from "../../../services/shift.service";
+import { korjournalPeriod } from "../Korjournal/korjournalPeriod";
+import { isTripProject } from "../../../components/common/TripGpsHomePanel/TripGpsHomePanel";
+import { formatDecimal } from "../../../utils/parseDecimal";
 import { orderTypeNote } from "../../../utils/orderType";
 import { EntityListScreen } from "../../../components/common/EntityListScreen/EntityListScreen";
 import { ListCard } from "../../../components/common/ListCard/ListCard";
@@ -108,6 +112,24 @@ export default function ProjectsScreen() {
   const projectsSignatureRef = useRef(getProjectsSignature(projects));
 
   const showCreateProject = canCreateProjects(user?.role);
+  // Körjournal for the foreman (owner 04.12, variant A): the same list, only
+  // the trip orders, «＋» makes a trip order, and the first card opens his own
+  // körjournal.
+  const tripsMode = route.params?.orderType === "trip";
+  const [myMonthKm, setMyMonthKm] = useState(null);
+  useFocusEffect(
+    useCallback(() => {
+      if (!tripsMode) return undefined;
+      let active = true;
+      shiftService
+        .getKorjournal(korjournalPeriod("month"))
+        .then((report) => active && setMyMonthKm(report?.totalKm || 0))
+        .catch(() => {});
+      return () => {
+        active = false;
+      };
+    }, [tripsMode]),
+  );
 
   // Swipe a project card left to reveal a red "Ta bort" (delete) action. Only
   // for roles that can manage projects. Tapping it deletes immediately (no
@@ -269,8 +291,11 @@ export default function ProjectsScreen() {
           return searchableText.includes(normalizedQuery);
         })
       : projects;
+    const scoped = tripsMode
+      ? visibleProjects.filter(isTripProject)
+      : visibleProjects;
 
-    const byNewest = sortByNewest(visibleProjects, (project) => [
+    const byNewest = sortByNewest(scoped, (project) => [
       project?.createdAt,
       project?.updatedAt,
       project?.beginningDate,
@@ -280,7 +305,7 @@ export default function ProjectsScreen() {
     // of them and should not scroll past everything else to find them.
     // «Intern tid» is not a client site: its own row at the very bottom.
     return internalLast(sortByFavourite(byNewest, favouriteIds, getProjectId));
-  }, [projects, searchQuery, favouriteIds]);
+  }, [projects, searchQuery, favouriteIds, tripsMode]);
 
   useEffect(() => {
     let active = true;
@@ -332,7 +357,7 @@ export default function ProjectsScreen() {
 
   return (
     <EntityListScreen
-      title={t("projects.myProjects")}
+      title={tripsMode ? t("korjournal.title") : t("projects.myProjects")}
       onBack={goBackSafely}
       onNavigateHome={() => navigateSafely("Main")}
       onNavigateMenu={() => navigateSafely("Menu")}
@@ -346,10 +371,16 @@ export default function ProjectsScreen() {
         color: "#F3B530",
         onPress: handleToggleFavourite,
       }}
-      emptyText={t("projects.notFound")}
+      emptyText={tripsMode ? t("korjournal.empty") : t("projects.notFound")}
       addScreen={showCreateProject ? "CreateProject" : undefined}
       onAdd={
-        showCreateProject ? () => navigateSafely("CreateProject") : undefined
+        showCreateProject
+          ? () =>
+              navigateSafely(
+                "CreateProject",
+                tripsMode ? { orderType: "trip" } : undefined,
+              )
+          : undefined
       }
       beforeList={
         /* Search only earns its space once the list is long enough to scan —
@@ -373,7 +404,18 @@ export default function ProjectsScreen() {
         ) : null
       }
       listHeader={
-        allowAllProjectsOption ? (
+        tripsMode ? (
+          <ListCard
+            onPress={() => navigateSafely("Korjournal")}
+            title={t("korjournal.mine")}
+          >
+            <Text style={[cardStyles.cardPrimaryText, themedAccentTextStyle]}>
+              {`${myMonthKm == null ? "–" : formatDecimal(myMonthKm)} km · ${t(
+                "shifts.currentMonth",
+              )}`}
+            </Text>
+          </ListCard>
+        ) : allowAllProjectsOption ? (
           /* Not a card: "All projects" is the heading this list sits under,
              so it reads as a heading — a slab that size carried more weight
              than the choice deserves. */
@@ -437,7 +479,7 @@ export default function ProjectsScreen() {
             <Text style={[cardStyles.cardSecondaryText, styles.mutedText]}>
               {t("projects.locationLabel", { location: project.location })}
             </Text>
-            {orderTypeNote(project, t) ? (
+            {!tripsMode && orderTypeNote(project, t) ? (
               <Text style={[cardStyles.cardSecondaryText, styles.mutedText]}>
                 {orderTypeNote(project, t)}
               </Text>

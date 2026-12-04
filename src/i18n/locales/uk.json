@@ -2052,6 +2052,7 @@
     "manual": "Вручну",
     "tripsCount_few": "{{count}} поїздки",
     "tripsCount_many": "{{count}} поїздок",
-    "newTrip": "Нова поїздка"
+    "newTrip": "Нова поїздка",
+    "mine": "Мій журнал поїздок"
   }
 }

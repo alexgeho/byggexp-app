@@ -2045,6 +2045,7 @@
     "manual": "Manuāli",
     "tripsCount_few": "{{count}} braucieni",
     "tripsCount_many": "{{count}} braucieni",
-    "newTrip": "Jauns brauciens"
+    "newTrip": "Jauns brauciens",
+    "mine": "Mans braucienu žurnāls"
   }
 }

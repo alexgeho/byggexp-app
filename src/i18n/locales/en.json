@@ -2038,6 +2038,7 @@
     "empty": "No trips.",
     "gps": "GPS",
     "manual": "Manual",
-    "newTrip": "New trip"
+    "newTrip": "New trip",
+    "mine": "My mileage log"
   }
 }
