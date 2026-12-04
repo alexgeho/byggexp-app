@@ -15,7 +15,6 @@ import {
   getButtonsOrder,
 } from "../../../utils/homeButtonsStorage";
 import {
-  canCreateProjects,
   isHomeButtonVisible,
   canViewEmployeeStatsForProject,
 } from "../../../utils/userRoles";
@@ -144,12 +143,8 @@ export default function MainButtonsGrid({
   );
 
   function handlePress(screen) {
-    // Körjournal (owner 04.12): the worker sees their trips; the foreman
-    // creates a trip order with one tap.
-    if (screen === "Korjournal" && canCreateProjects(user?.role)) {
-      navigation.navigate("CreateProject", { orderType: "trip" });
-      return;
-    }
+    // Körjournal opens the trips for everyone; the foreman's «Ny resa» is on
+    // that screen (owner 04.12).
     navigation.navigate(screen);
   }
 

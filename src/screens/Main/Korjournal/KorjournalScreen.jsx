@@ -19,6 +19,7 @@ import { Screen } from "../../../components/common/Screen/Screen";
 import { Badge } from "../../../components/common/ui";
 import { PeriodSheet } from "../../../components/common/PeriodSheet/PeriodSheet";
 import AuthContext from "../../../contexts/AuthContext";
+import { canCreateProjects } from "../../../utils/userRoles";
 import { shiftService } from "../../../services/shift.service";
 import { projectService } from "../../../services";
 import { isTripProject } from "../../../components/common/TripGpsHomePanel/TripGpsHomePanel";
@@ -341,6 +342,34 @@ export default function KorjournalScreen({ navigation }) {
           formatValue={KM}
           showBars={false}
         />
+
+        {/* The foreman sees his own trips here too and starts a new trip
+            order from this button (owner 04.12). */}
+        {canCreateProjects(user?.role) ? (
+          <TouchableOpacity
+            style={shiftStyles.dayEntrySecondary}
+            onPress={() =>
+              navigation.navigate("CreateProject", { orderType: "trip" })
+            }
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            testID="korjournal-new-trip"
+          >
+            <Icon
+              name="plus"
+              size={16}
+              color={shiftStyles.weekNavIcon?.color}
+            />
+            <Text
+              style={[
+                shiftStyles.dayEntrySecondaryText,
+                { fontFamily: theme.text.fontFamily.semiBold },
+              ]}
+            >
+              {t("korjournal.newTrip")}
+            </Text>
+          </TouchableOpacity>
+        ) : null}
 
         {viewMode === "custom" ? null : (
           <View style={shiftStyles.dayEntryCard}>
