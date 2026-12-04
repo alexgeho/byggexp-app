@@ -288,3 +288,9 @@ New client, New invoice, New offer (+ строки счёта, итоги, ни�
 - Вариант A: при включённых «Detaljer» плашки есть у ВСЕХ кнопок, и без выбранного заказа (тогда цифры по всей фирме). Формат «Подпись · число», у КАЖДОЙ кнопки ровно две плашки (владелец 04.12): Planering — Idag/Imorgon bokade; Anställda — Totalt/På jobbet; Order — даты или Pågår/Planering; Uppgifter — сроки или Öppna/Klara; Chattar — Olästa/Chattar; Kamera — заказ/Foton idag. Planering — «Idag · N bokade»; Arbetspass — Idag/Vecka; Körjournal — Månad km + resor; Anställda — на работе/нет (или «Totalt · N»); Order — Start/Slut (или «Pågår · N»); Uppgifter — сроки (или «Öppna · N»); Verktyg — Tillgänglig/Upptagen (Trasig красным); Chattar — «Olästa · N» (красный кружок на значке тогда не дублируется); Kamera — имя заказа (или «Order krävs»); Egenkontroll — Pågående/Signerad; Offert — Utkast/Skickad; Faktura — Skickad/Förfallen. Белая рамка — просто цифра, оранжевая — срок, красная — проблема.
 - «Anpassa startskärmen → Visa → Detaljer» (`hiddenCore` "info"): выключено — минимализм, кнопки без плашек, данные для них не загружаются.
 - Минимализм (Detaljer выкл.) — кнопки без плашек и без своих цветов: цвет даёт только тема (есть цветная тема). Разноцветные кнопки не делать (владелец 04.12).
+
+## Körjournal — заказ-поездка (владелец 04.12, заменяет «отдельный раздел без типа заказа»)
+- Главное правило: где можно короче — делаем короче, без лишних шагов для людей.
+- Работник выбрал заказ-поездку (`orderType: "trip"`) → на главной вместо таймера км крупно и под ним маленькое время, Play по центру, камеры нет (во время езды никто не фотографирует).
+- Работник нажал кнопку «Körjournal» → экран статистики своих поездок (Vecka · Månad · Anpassad, PDF).
+- Прораб (может создавать заказы) нажал «Körjournal» → сразу экран создания заказа с заголовком «Ny resa», заказ сохраняется как поездка. Никакого бегунка «Resa» в обычной форме.

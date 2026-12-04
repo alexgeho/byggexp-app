@@ -2047,6 +2047,7 @@
     "gps": "GPS",
     "manual": "Ručno",
     "tripsCount_few": "{{count}} vožnji",
-    "tripsCount_many": "{{count}} vožnji"
+    "tripsCount_many": "{{count}} vožnji",
+    "newTrip": "Nova vožnja"
   }
 }

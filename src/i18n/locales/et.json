@@ -2037,6 +2037,7 @@
     "gpsKm": "{{km}} km GPS",
     "empty": "Selles perioodis sõite pole. Vajuta ▶, kui hakkad sõitma.",
     "gps": "GPS",
-    "manual": "Käsitsi"
+    "manual": "Käsitsi",
+    "newTrip": "Uus sõit"
   }
 }

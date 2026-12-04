@@ -2051,6 +2051,7 @@
     "gps": "GPS",
     "manual": "Вручну",
     "tripsCount_few": "{{count}} поїздки",
-    "tripsCount_many": "{{count}} поїздок"
+    "tripsCount_many": "{{count}} поїздок",
+    "newTrip": "Нова поїздка"
   }
 }

@@ -2037,6 +2037,7 @@
     "gpsKm": "{{km}} km GPS",
     "empty": "No trips in this period. Tap ▶ when you start driving.",
     "gps": "GPS",
-    "manual": "Manual"
+    "manual": "Manual",
+    "newTrip": "New trip"
   }
 }

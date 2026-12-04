@@ -2037,6 +2037,7 @@
     "gpsKm": "{{km}} km GPS",
     "empty": "Ingen turer i perioden. Trykk ▶ når du begynner å kjøre.",
     "gps": "GPS",
-    "manual": "Manuell"
+    "manual": "Manuell",
+    "newTrip": "Ny tur"
   }
 }

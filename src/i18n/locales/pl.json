@@ -2051,6 +2051,7 @@
     "gps": "GPS",
     "manual": "Ręcznie",
     "tripsCount_few": "{{count}} tras",
-    "tripsCount_many": "{{count}} tras"
+    "tripsCount_many": "{{count}} tras",
+    "newTrip": "Nowa trasa"
   }
 }

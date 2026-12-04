@@ -2037,6 +2037,7 @@
     "gpsKm": "{{km}} km GPS",
     "empty": "Inga resor under perioden. Tryck på ▶ när du börjar köra.",
     "gps": "GPS",
-    "manual": "Manuell"
+    "manual": "Manuell",
+    "newTrip": "Ny resa"
   }
 }

@@ -2037,6 +2037,7 @@
     "gpsKm": "{{km}} km GPS",
     "empty": "Ei matkoja tällä jaksolla. Paina ▶, kun lähdet ajamaan.",
     "gps": "GPS",
-    "manual": "Käsin"
+    "manual": "Käsin",
+    "newTrip": "Uusi matka"
   }
 }

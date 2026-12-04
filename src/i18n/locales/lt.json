@@ -2048,6 +2048,7 @@
     "gps": "GPS",
     "manual": "Rankiniu būdu",
     "tripsCount_few": "{{count}} kelionės",
-    "tripsCount_many": "{{count}} kelionės"
+    "tripsCount_many": "{{count}} kelionės",
+    "newTrip": "Nauja kelionė"
   }
 }

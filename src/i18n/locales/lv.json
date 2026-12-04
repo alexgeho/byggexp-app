@@ -2044,6 +2044,7 @@
     "gps": "GPS",
     "manual": "Manuāli",
     "tripsCount_few": "{{count}} braucieni",
-    "tripsCount_many": "{{count}} braucieni"
+    "tripsCount_many": "{{count}} braucieni",
+    "newTrip": "Jauns brauciens"
   }
 }

@@ -14,7 +14,7 @@ import {
   Modal,
 } from "react-native";
 import { useTheme } from "../../../theme/ThemeContext";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import {
   useCallback,
@@ -71,7 +71,12 @@ import {
 
 export default function CreateProjectScreen() {
   const navigation = useNavigation();
+  const route = useRoute();
   const { t } = useTranslation();
+  // Körjournal button (owner 04.12): the foreman taps it and creates a trip
+  // order straight away — no switch, no order-type list. The worker who picks
+  // that order gets the km, the trip time and one Play on home.
+  const tripOrder = route?.params?.orderType === "trip";
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
   const { showSuccess } = useFeedback();
@@ -473,6 +478,7 @@ export default function CreateProjectScreen() {
 
       projectData.append("name", projectName);
       projectData.append("status", "planning");
+      if (tripOrder) projectData.append("orderType", "trip");
 
       if (location) {
         projectData.append("location", location);
@@ -657,7 +663,7 @@ export default function CreateProjectScreen() {
                 { fontFamily: theme.text.fontFamily["semiBold"] },
               ]}
             >
-              {t("createProject.title")}
+              {tripOrder ? t("korjournal.newTrip") : t("createProject.title")}
             </Text>
 
             <View style={styles.placeholder} />
@@ -725,7 +731,7 @@ export default function CreateProjectScreen() {
               { fontFamily: theme.text.fontFamily["semiBold"] },
             ]}
           >
-            {t("createProject.title")}
+            {tripOrder ? t("korjournal.newTrip") : t("createProject.title")}
           </Text>
 
           {/* FloatingActionButton ======================================= */}
