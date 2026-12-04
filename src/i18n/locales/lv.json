@@ -876,7 +876,9 @@
       "booked_one": "{{count}} plānots",
       "booked_other": "{{count}} plānoti",
       "total": "Kopā",
-      "unread": "Nelasītās"
+      "unread": "Nelasītās",
+      "tomorrow": "Rīt",
+      "photosToday": "Foto šodien"
     }
   },
   "menu": {

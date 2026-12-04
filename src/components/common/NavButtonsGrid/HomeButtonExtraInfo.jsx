@@ -8,7 +8,7 @@ import { formatDecimal } from "../../../utils/parseDecimal";
 // The badges under a home button's title (owner 04.12, variant A: with
 // «Detaljer» on EVERY button has them, also when no order is picked).
 // Colours: white edge = a number, orange = a date, red = a problem, green =
-// good news. Each button: up to two badges, «Label · number».
+// good news. Every button: exactly two badges, «Label · number» (owner 04.12).
 function badgesFor(buttonId, props, t) {
   const {
     showEmployeeStats,
@@ -39,28 +39,40 @@ function badgesFor(buttonId, props, t) {
             variant: "notAtWork",
           },
         ];
-      return x ? [n(t("home.info.total"), x.total)] : [];
+      return x
+        ? [
+            n(t("home.info.total"), x.total),
+            n(t("employees.atWork"), x.atWork, "live"),
+          ]
+        : [];
     case "projects":
-      if (projectStart || projectDeadline)
-        return [
-          projectStart && n(t("home.projectStart"), projectStart, "deadline"),
-          projectDeadline &&
-            n(t("home.projectEnd"), projectDeadline, "deadline"),
-        ];
-      return x ? [n(t("projects.status.in_progress"), x.inProgress)] : [];
+      return [
+        projectStart && n(t("home.projectStart"), projectStart, "deadline"),
+        projectDeadline && n(t("home.projectEnd"), projectDeadline, "deadline"),
+        x && n(t("projects.status.in_progress"), x.inProgress),
+        x && n(t("projects.status.planning"), x.planned),
+      ];
     case "tasks":
-      if (taskDeadlines?.length)
-        return taskDeadlines.map((d) => ({
+      return [
+        ...(taskDeadlines || []).map((d) => ({
           label: d.label,
           variant: d.overdue ? "overdue" : "deadline",
-        }));
-      return x ? [n(t("task.filter.open"), x.open)] : [];
+        })),
+        x && n(t("task.filter.open"), x.open),
+        x && n(t("task.filter.completed"), x.done, "live"),
+      ];
     case "planning":
       return x
         ? [
             {
               label: `${t("home.info.today")} · ${t("home.info.booked", {
                 count: x.today,
+              })}`,
+              variant: "shift",
+            },
+            {
+              label: `${t("home.info.tomorrow")} · ${t("home.info.booked", {
+                count: x.tomorrow,
               })}`,
               variant: "shift",
             },
@@ -99,12 +111,14 @@ function badgesFor(buttonId, props, t) {
           unreadCount,
           unreadCount ? "overdue" : "shift",
         ),
+        x && n(t("home.buttons.chats"), x.total),
       ];
     case "camera":
       return [
         projectName
           ? { label: projectName, variant: "shift" }
           : { label: t("home.projectRequired"), variant: "deadline" },
+        x && n(t("home.info.photosToday"), x.photos),
       ];
     case "egenkontroll":
       return x
@@ -138,7 +152,9 @@ function badgesFor(buttonId, props, t) {
 
 export function HomeButtonExtraInfo(props) {
   const { t } = useTranslation();
-  const badges = badgesFor(props.buttonId, props, t).filter(Boolean);
+  const badges = badgesFor(props.buttonId, props, t)
+    .filter(Boolean)
+    .slice(0, 2);
   if (!badges.length) return null;
   return (
     <View

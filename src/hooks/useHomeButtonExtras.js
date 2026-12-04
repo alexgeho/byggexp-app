@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import {
+  chatService,
   checklistService,
   invoiceService,
   offerService,
@@ -55,18 +56,37 @@ export function sumShiftHours(days = [], today = new Date()) {
 
 // One loader per button: returns that button's numbers.
 const LOADERS = {
-  planning: async ({ projectId, todayKey }) => {
+  planning: async ({ projectId, today, todayKey }) => {
+    const next = new Date(today);
+    next.setDate(today.getDate() + 1);
+    const tomorrowKey = isoDate(next);
     const list = await assignmentService.getRange(
       todayKey,
-      todayKey,
+      tomorrowKey,
       projectId || undefined,
     );
+    const on = (key) =>
+      countBy(list, (a) => String(a?.date || "").slice(0, 10) === key);
+    return { today: on(todayKey), tomorrow: on(tomorrowKey) };
+  },
+  camera: async ({ projectId, today, todayKey }) => {
+    const history = await shiftService.getHistory({
+      month: getCurrentMonthKey(),
+      ...(projectId ? { projectId } : {}),
+    });
+    const day = (history?.days || []).find(
+      (d) => String(d?.date || "").slice(0, 10) === todayKey,
+    );
     return {
-      today: countBy(
-        list,
-        (a) => String(a?.date || "").slice(0, 10) === todayKey,
+      photos: (day?.shifts || []).reduce(
+        (sum, shift) => sum + (shift?.photos || []).length,
+        0,
       ),
     };
+  },
+  chats: async () => {
+    const chats = asList(await chatService.getAll(), "chats");
+    return { total: chats.length };
   },
   shifts: async ({ projectId, today }) => {
     const history = await shiftService.getHistory({
@@ -85,7 +105,11 @@ const LOADERS = {
     const users = await userService
       .getMyCompanyUsers()
       .catch(() => userService.getColleagues());
-    return { total: asList(users, "users").length };
+    const list = asList(users, "users");
+    return {
+      total: list.length,
+      atWork: countBy(list, (u) => u?.workStatus === "working"),
+    };
   },
   tools: async () => {
     const tools = asList(await toolService.getAll(), "tools");
@@ -104,6 +128,7 @@ const LOADERS = {
     const projects = asList(await projectService.getMyProjects(), "projects");
     return {
       inProgress: countBy(projects, (p) => p?.status === "in_progress"),
+      planned: countBy(projects, (p) => p?.status === "planning"),
     };
   },
   tasks: async ({ projectId }) => {
@@ -113,7 +138,10 @@ const LOADERS = {
         : await taskService.getAll(),
       "tasks",
     );
-    return { open: countBy(tasks, (x) => x?.status !== "completed") };
+    return {
+      open: countBy(tasks, (x) => x?.status !== "completed"),
+      done: countBy(tasks, (x) => x?.status === "completed"),
+    };
   },
   egenkontroll: async ({ projectId }) => {
     const docs = asList(

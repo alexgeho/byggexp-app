@@ -880,7 +880,9 @@
       "booked_many": "{{count}} у плані",
       "booked_other": "{{count}} у плані",
       "total": "Усього",
-      "unread": "Непрочитані"
+      "unread": "Непрочитані",
+      "tomorrow": "Завтра",
+      "photosToday": "Фото сьогодні"
     }
   },
   "menu": {

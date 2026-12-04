@@ -874,7 +874,9 @@
       "booked_one": "{{count}} bokad",
       "booked_other": "{{count}} bokade",
       "total": "Totalt",
-      "unread": "Olästa"
+      "unread": "Olästa",
+      "tomorrow": "Imorgon",
+      "photosToday": "Foton idag"
     }
   },
   "menu": {

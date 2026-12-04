@@ -874,7 +874,9 @@
       "booked_one": "{{count}} varattu",
       "booked_other": "{{count}} varattu",
       "total": "Yhteensä",
-      "unread": "Lukemattomat"
+      "unread": "Lukemattomat",
+      "tomorrow": "Huomenna",
+      "photosToday": "Kuvat tänään"
     }
   },
   "menu": {

@@ -874,7 +874,9 @@
       "booked_one": "{{count}} booked",
       "booked_other": "{{count}} booked",
       "total": "Total",
-      "unread": "Unread"
+      "unread": "Unread",
+      "tomorrow": "Tomorrow",
+      "photosToday": "Photos today"
     }
   },
   "menu": {

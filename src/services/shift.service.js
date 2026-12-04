@@ -1,6 +1,6 @@
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
-import { getToken } from "../utils/storage";
+import { getToken, getUser } from "../utils/storage";
 import api, { API_BASE_URL } from "./api";
 import { rememberTripsGpsSupport } from "../utils/tripsGpsSupport";
 
@@ -60,6 +60,11 @@ const buildExportFileName = ({
   ].filter(Boolean);
 
   return `${nameParts.join("-")}.${extension}`;
+};
+
+const ownUserId = async () => {
+  const user = await getUser();
+  return user?._id || user?.id || user?.userId || undefined;
 };
 
 export const shiftService = {
@@ -162,16 +167,18 @@ export const shiftService = {
   },
 
   // Körjournal rows (the worker's own trips) for a period: rows, totalKm, gpsKm.
-  getKorjournal: async ({ from, to } = {}) => {
+  // The server needs workerId from anyone but a worker (an admin got 400 and
+  // an empty körjournal): default to the signed-in user's own.
+  getKorjournal: async ({ from, to, workerId } = {}) => {
     const { data } = await api.get("/shifts/korjournal", {
-      params: { from, to },
+      params: { from, to, workerId: workerId || (await ownUserId()) },
     });
     return data;
   },
 
   // Körjournal — the worker's own car trips for a period as a PDF,
   // downloaded and handed to the share sheet, the same way as exportReport.
-  downloadKorjournal: async ({ from, to } = {}) => {
+  downloadKorjournal: async ({ from, to, workerId } = {}) => {
     const token = await getToken();
     if (!token) {
       throw new Error("Authentication token is missing.");
@@ -184,7 +191,11 @@ export const shiftService = {
     }
 
     const fileName = `korjournal-${sanitizeFilePart(from)}_${sanitizeFilePart(to)}.pdf`;
-    const queryString = buildQueryString({ from, to });
+    const queryString = buildQueryString({
+      from,
+      to,
+      workerId: workerId || (await ownUserId()),
+    });
     const downloadResult = await FileSystem.downloadAsync(
       `${API_BASE_URL}/shifts/korjournal/pdf?${queryString}`,
       `${baseDirectory}${fileName}`,

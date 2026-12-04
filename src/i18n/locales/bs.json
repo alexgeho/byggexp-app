@@ -879,7 +879,9 @@
       "booked_many": "{{count}} zakazanih",
       "booked_other": "{{count}} zakazanih",
       "total": "Ukupno",
-      "unread": "Nepročitane"
+      "unread": "Nepročitane",
+      "tomorrow": "Sutra",
+      "photosToday": "Slike danas"
     }
   },
   "menu": {

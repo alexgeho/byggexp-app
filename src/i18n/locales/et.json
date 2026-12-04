@@ -874,7 +874,9 @@
       "booked_one": "{{count}} broneeritud",
       "booked_other": "{{count}} broneeritud",
       "total": "Kokku",
-      "unread": "Lugemata"
+      "unread": "Lugemata",
+      "tomorrow": "Homme",
+      "photosToday": "Fotod täna"
     }
   },
   "menu": {

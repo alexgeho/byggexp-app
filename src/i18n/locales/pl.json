@@ -880,7 +880,9 @@
       "booked_many": "{{count}} osób",
       "booked_other": "{{count}} osoby",
       "total": "Razem",
-      "unread": "Nieprzeczytane"
+      "unread": "Nieprzeczytane",
+      "tomorrow": "Jutro",
+      "photosToday": "Zdjęcia dziś"
     }
   },
   "menu": {

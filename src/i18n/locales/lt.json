@@ -880,7 +880,9 @@
       "booked_many": "{{count}} suplanuota",
       "booked_other": "{{count}} suplanuota",
       "total": "Iš viso",
-      "unread": "Neperskaitytos"
+      "unread": "Neperskaitytos",
+      "tomorrow": "Rytoj",
+      "photosToday": "Nuotraukos šiandien"
     }
   },
   "menu": {
