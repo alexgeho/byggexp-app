@@ -26,6 +26,7 @@ import {
   useNavigation,
   useRoute,
 } from "@react-navigation/native";
+import { PeriodWheels } from "../../../components/common/PeriodSheet/PeriodSheet";
 import { BackButton } from "../../../components/common/BackButton/BackButton";
 import Icon from "react-native-vector-icons/Feather";
 import FloatingActionButton from "../../../components/common/FloatingActionButton/FloatingActionButton";
@@ -1359,30 +1360,12 @@ export default function ShiftsScreen() {
     t,
   ]);
 
-  // The export sheet carries its own Från / Till wheels (owner 04.12), set on
-  // opening to what the card shows: the week, the chosen period or the month.
-  // Picked days export as they are, without wheels.
-  const [exportRange, setExportRange] = useState(null);
   const openExportSheet = useCallback(() => {
+    // No date selection required: with nothing selected the sheet exports
+    // the period chosen in it (the page's own week / month / Anpassad).
     setSelectedExportType("pdf");
-    setExportRange(
-      selectedDates.length
-        ? null
-        : viewMode === "week"
-          ? { from: weekDates[0], to: weekDates[6] }
-          : viewMode === "custom" && getPeriodExportRange()
-            ? getPeriodExportRange()
-            : getMonthDateRange(selectedMonth || currentMonthKey),
-    );
     setExportSheetOpen(true);
-  }, [
-    selectedDates.length,
-    viewMode,
-    weekDates,
-    getPeriodExportRange,
-    selectedMonth,
-    currentMonthKey,
-  ]);
+  }, []);
 
   // Period needs a period: the first time, the period sheet opens.
   const changeViewMode = useCallback(
@@ -1471,13 +1454,17 @@ export default function ShiftsScreen() {
       return;
     }
 
-    // Picked days export as they are; otherwise the sheet's Från / Till.
-    const usePeriod = !selectedDates.length && Boolean(exportRange);
-    const range = usePeriod
-      ? exportRange.from <= exportRange.to
-        ? exportRange
-        : { from: exportRange.to, to: exportRange.from }
-      : null;
+    // Picked days export as they are; otherwise what the card shows: the
+    // period, the week, or the month.
+    const usePeriod =
+      !selectedDates.length && (viewMode === "custom" || viewMode === "week");
+    const range = !usePeriod
+      ? null
+      : viewMode === "week"
+        ? { from: weekDates[0], to: weekDates[6] }
+        : exportPeriodApplied
+          ? getPeriodExportRange()
+          : null;
 
     if (usePeriod && !range) {
       Alert.alert(
@@ -1525,8 +1512,9 @@ export default function ShiftsScreen() {
   }, [
     closeExportSheet,
     currentMonthKey,
-    exportRange,
+    exportPeriodApplied,
     exporting,
+    getPeriodExportRange,
     hoursSource,
     selectedDates,
     selectedExportType,
@@ -2385,8 +2373,60 @@ export default function ShiftsScreen() {
         setSelectedExportType={setSelectedExportType}
         exporting={exporting}
         onExport={handleExport}
-        range={selectedDates.length ? null : exportRange}
-        onRangeChange={setExportRange}
+        periodPicker={
+          selectedDates.length ? null : (
+            <>
+              <ShiftWeekPicker
+                periodOnly
+                styles={styles}
+                t={t}
+                semiBoldFontFamily={theme.text.fontFamily["semiBold"]}
+                focusedDate={focusedDate}
+                todayDateKey={todayDateKey}
+                selectedMonth={selectedMonth}
+                maxMonthKey={currentMonthKey}
+                weekdayLabels={weekdayLabels}
+                dayMap={dayMap}
+                daySourceMs={daySourceMs}
+                sourceColor={sourceMeta.color}
+                hoursSource={hoursSource}
+                pendingManual={pendingManual}
+                dayOvertimeOf={dayOvertimeOf}
+                selectMode={selectMode}
+                selectedDates={selectedDates}
+                onDayPress={handleDayPress}
+                onFocusDate={focusDate}
+                onPickMonth={pickMonth}
+                viewMode={viewMode}
+                onChangeViewMode={(mode) => {
+                  // Anpassad in the sheet: the wheels right below, no
+                  // second sheet; they start on the month shown.
+                  if (mode === "custom" && !exportPeriodApplied) {
+                    const month = getMonthDateRange(
+                      selectedMonth || currentMonthKey,
+                    );
+                    setExportFromDate(month.from);
+                    setExportToDate(month.to);
+                    setExportPeriodApplied(true);
+                  }
+                  setViewMode(mode);
+                }}
+                periodLabel={exportPeriodLabel}
+              />
+              {viewMode === "custom" ? (
+                <PeriodWheels
+                  from={exportFromDate || todayDateKey}
+                  to={exportToDate || todayDateKey}
+                  onChange={(from, to) => {
+                    setExportFromDate(from);
+                    setExportToDate(to);
+                    setExportPeriodApplied(true);
+                  }}
+                />
+              ) : null}
+            </>
+          )
+        }
         hasSelection={selectedDates.length > 0 || exportPeriodApplied}
         onPickDays={
           selectMode

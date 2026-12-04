@@ -544,8 +544,7 @@
     "saved": "Сохранено",
     "saving": "Сохранение…",
     "exportTimesheet": "Табель",
-    "myShifts": "Мои смены",
-    "exportRun": "Экспортировать"
+    "myShifts": "Мои смены"
   },
   "shiftHistory": {
     "title": "Дневной отчёт",

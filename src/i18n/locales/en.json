@@ -540,8 +540,7 @@
     "saved": "Saved",
     "saving": "Saving…",
     "exportTimesheet": "Timesheet",
-    "myShifts": "My shifts",
-    "exportRun": "Export"
+    "myShifts": "My shifts"
   },
   "shiftHistory": {
     "title": "Daily report",

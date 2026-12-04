@@ -1,4 +1,3 @@
-import { PeriodWheels } from "../../../components/common/PeriodSheet/PeriodSheet";
 import React from "react";
 import {
   ActivityIndicator,
@@ -335,8 +334,7 @@ export function ExportSheet({
   onPickPeriod,
   exportLabel,
   onPickDays,
-  range,
-  onRangeChange,
+  periodPicker,
   styles,
   sheetStyles,
   titleFontFamily,
@@ -377,30 +375,22 @@ export function ExportSheet({
               </TouchableOpacity>
             ) : null}
 
-            {/* The period right here, Från and Till on wheels (owner 04.12):
-                no second sheet to open. */}
-            {range ? (
-              <PeriodWheels
-                from={range.from}
-                to={range.to}
-                onChange={(from, to) => onRangeChange({ from, to })}
-              />
-            ) : null}
+            {/* The period right here, with the page's own components
+                (owner 04.12): Vecka · Månad · Anpassad and the ‹ week ›. */}
+            {periodPicker}
 
-            <View style={styles.exportSheetCard}>
-              <PeriodTabs
-                value={selectedExportType}
-                onChange={setSelectedExportType}
-                testIDPrefix="shifts-export"
-                options={[
-                  { value: "pdf", label: "PDF" },
-                  { value: "excel", label: "Excel" },
-                  // The admin's «Tidsunderlag»: worker rows × days, the
-                  // hours behind an invoice (owner 19.11).
-                  { value: "tidsunderlag", label: t("shifts.exportTimesheet") },
-                ]}
-              />
-            </View>
+            <PeriodTabs
+              value={selectedExportType}
+              onChange={setSelectedExportType}
+              testIDPrefix="shifts-export"
+              options={[
+                { value: "pdf", label: "PDF" },
+                { value: "excel", label: "Excel" },
+                // The admin's «Tidsunderlag»: worker rows × days, the
+                // hours behind an invoice (owner 19.11).
+                { value: "tidsunderlag", label: t("shifts.exportTimesheet") },
+              ]}
+            />
           </View>
 
           {onPickDays ? (
@@ -425,15 +415,13 @@ export function ExportSheet({
               <ActivityIndicator color="#FFFFFF" />
             ) : (
               <Text style={styles.exportMainButtonText}>
-                {range
-                  ? t("shifts.exportRun")
-                  : exportLabel
-                    ? t("shifts.exportWhat", { what: exportLabel })
-                    : t(
-                        hasSelection
-                          ? "shifts.exportSelected"
-                          : "shifts.exportThisMonth",
-                      )}
+                {exportLabel
+                  ? t("shifts.exportWhat", { what: exportLabel })
+                  : t(
+                      hasSelection
+                        ? "shifts.exportSelected"
+                        : "shifts.exportThisMonth",
+                    )}
               </Text>
             )}
           </TouchableOpacity>
@@ -578,6 +566,7 @@ export function ShiftWeekPicker({
   // number is formatted here, and the hours bar is left out.
   formatValue = formatDurationShort,
   showBars = true,
+  periodOnly = false,
 }) {
   const [monthGridOpen, setMonthGridOpen] = React.useState(false);
   const [gridYear, setGridYear] = React.useState(() =>
@@ -718,7 +707,7 @@ export function ShiftWeekPicker({
         />
       ) : null}
 
-      {viewMode === "custom" ? (
+      {viewMode === "custom" && periodOnly ? null : viewMode === "custom" ? (
         <TouchableOpacity
           style={styles.periodPickButton}
           onPress={onPickPeriod}
@@ -850,7 +839,7 @@ export function ShiftWeekPicker({
         </View>
       ) : null}
 
-      {viewMode === "month" ? (
+      {viewMode === "month" && !periodOnly ? (
         <View style={styles.weekStrip}>
           {CALENDAR_WEEKDAYS.map((fallback, columnIndex) => (
             <Text key={fallback} style={styles.monthWeekdayHeader}>
@@ -861,7 +850,7 @@ export function ShiftWeekPicker({
           ))}
         </View>
       ) : null}
-      {viewMode === "custom"
+      {viewMode === "custom" || periodOnly
         ? null
         : (viewMode === "month" ? monthWeeks : [weekKeys]).map((keys) => (
             <View
