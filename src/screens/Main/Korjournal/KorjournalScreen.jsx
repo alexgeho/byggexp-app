@@ -5,6 +5,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -17,10 +18,15 @@ import { Badge } from "../../../components/common/ui";
 import { PeriodSheet } from "../../../components/common/PeriodSheet/PeriodSheet";
 import AuthContext from "../../../contexts/AuthContext";
 import { shiftService } from "../../../services/shift.service";
+import { projectService } from "../../../services";
+import { isTripProject } from "../../../components/common/TripGpsHomePanel/TripGpsHomePanel";
+import { internalLast } from "../../../utils/internalProject";
 import { useTheme } from "../../../theme/ThemeContext";
 import { formatYmd } from "../../../utils/dateLocale";
 import { formatDecimal } from "../../../utils/parseDecimal";
 import {
+  effectiveDurationMs,
+  formatDuration,
   formatMonthLabel,
   getCurrentMonthKey,
   getTodayDateKey,
@@ -31,6 +37,7 @@ import {
   weekDateKeys,
 } from "../../../utils/shiftsCalendar";
 import {
+  ManualHoursModal,
   SelectionSummary,
   ShiftWeekPicker,
 } from "../Shifts/ShiftsScreen.parts";
@@ -68,6 +75,16 @@ export default function KorjournalScreen({ navigation }) {
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
   const userId = user?._id || user?.id;
+  // The chosen day's hours and comment (owner 04.12), with the same rows and
+  // the same hours sheet as Arbetspass.
+  const [dayShifts, setDayShifts] = useState([]);
+  const [projects, setProjects] = useState([]);
+  const [manualProjectId, setManualProjectId] = useState(null);
+  const [hoursEntry, setHoursEntry] = useState(null);
+  const [manualHours, setManualHours] = useState("");
+  const [savingHours, setSavingHours] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
+  const noteRef = React.useRef("");
 
   const selectedMonth = monthKeyOf(focusedDate);
   const weekKeys = weekDateKeys(focusedDate);
@@ -95,11 +112,106 @@ export default function KorjournalScreen({ navigation }) {
     }
   }, [range.from, range.to]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const loadDay = useCallback(async () => {
+    try {
+      const list = await shiftService.list({
+        from: focusedDate,
+        to: focusedDate,
+        ...(userId ? { workerId: userId } : {}),
+      });
+      const shifts = Array.isArray(list) ? list : list?.shifts || [];
+      setDayShifts(shifts.filter((s) => s.shiftDate === focusedDate));
+    } catch {
+      setDayShifts([]);
+    }
+  }, [focusedDate, userId]);
+
   useFocusEffect(
     useCallback(() => {
       load();
     }, [load]),
   );
+  useFocusEffect(
+    useCallback(() => {
+      setNoteOpen(false);
+      loadDay();
+    }, [loadDay]),
+  );
+  React.useEffect(() => {
+    projectService
+      .getMyProjects({ includeInternal: true })
+      .then((data) => {
+        const list = internalLast(Array.isArray(data) ? data : []);
+        setProjects(list);
+        // Hours from the körjournal go to the trip order when there is one.
+        const pick = list.find(isTripProject) || list[0];
+        setManualProjectId(pick ? pick._id || pick.id : null);
+      })
+      .catch(() => {});
+  }, []);
+
+  const dayMs = dayShifts.reduce((s, x) => s + effectiveDurationMs(x), 0);
+  const dayShift = dayShifts[0] || null;
+  const dayNote = dayShifts.map((s) => s.dayNote).find(Boolean) || "";
+
+  const saveHours = async () => {
+    const hours = Number(String(manualHours || "0").replace(",", ".")) || 0;
+    const durationMs = Math.round(hours * 3600000);
+    if (durationMs > 24 * 3600000) {
+      Alert.alert(t("shifts.manualHoursError"), t("shifts.manualHoursTooLong"));
+      return;
+    }
+    if (!manualProjectId) {
+      Alert.alert(
+        t("shifts.manualHoursError"),
+        t("shifts.manualHoursNoProject"),
+      );
+      return;
+    }
+    setSavingHours(true);
+    try {
+      await shiftService.addManualHours({
+        workerId: userId,
+        projectId: manualProjectId,
+        date: hoursEntry.date,
+        durationMs,
+      });
+      setHoursEntry(null);
+      await loadDay();
+    } catch (error) {
+      Alert.alert(
+        t("shifts.manualHoursError"),
+        error?.response?.data?.message || error?.message || "",
+      );
+    } finally {
+      setSavingHours(false);
+    }
+  };
+
+  // Saved when the field is left: on the day's shift, or as a 0 h day.
+  const saveNote = async () => {
+    const text = noteRef.current.trim();
+    if (text === dayNote.trim()) return;
+    try {
+      if (dayShift?.id || dayShift?._id) {
+        await shiftService.saveDayReport(dayShift.id || dayShift._id, {
+          dayNote: text,
+        });
+      } else if (text && manualProjectId) {
+        await shiftService.addManualHours({
+          workerId: userId,
+          projectId: manualProjectId,
+          date: focusedDate,
+          durationMs: 0,
+          dayNote: text,
+        });
+      }
+      await loadDay();
+    } catch (error) {
+      console.error("Failed to save the comment:", error);
+      Alert.alert(t("common.error"));
+    }
+  };
 
   const kmByDay = useMemo(() => {
     const map = new Map();
@@ -215,6 +327,69 @@ export default function KorjournalScreen({ navigation }) {
           showBars={false}
         />
 
+        {viewMode === "custom" ? null : (
+          <View style={shiftStyles.dayEntryCard}>
+            <TouchableOpacity
+              style={shiftStyles.dayEntryValueRow}
+              onPress={() => {
+                setManualHours(dayMs ? String(dayMs / 3600000) : "");
+                setHoursEntry({ date: focusedDate });
+              }}
+              activeOpacity={0.7}
+              testID="korjournal-hours"
+            >
+              <Text style={shiftStyles.dayEntryLabel}>
+                {t("shifts.manualHours")}
+              </Text>
+              <Text
+                style={
+                  dayMs ? shiftStyles.dayEntryValue : shiftStyles.dayEntryLink
+                }
+              >
+                {dayMs ? formatDuration(dayMs) : `＋ ${t("dayReport.add")}`}
+              </Text>
+            </TouchableOpacity>
+            {noteOpen || dayNote ? (
+              <View style={shiftStyles.dayEntryChoice}>
+                <Text style={shiftStyles.dayEntryLabel}>
+                  {t("shifts.comment")}
+                </Text>
+                <TextInput
+                  key={`${focusedDate}-${dayNote}`}
+                  style={shiftStyles.dayEntryNote}
+                  defaultValue={dayNote}
+                  onChangeText={(text) => {
+                    noteRef.current = text;
+                  }}
+                  onFocus={() => {
+                    noteRef.current = dayNote;
+                  }}
+                  onBlur={saveNote}
+                  multiline
+                  autoFocus={noteOpen && !dayNote}
+                  testID="korjournal-note"
+                />
+              </View>
+            ) : (
+              <TouchableOpacity
+                style={shiftStyles.dayEntryValueRow}
+                onPress={() => {
+                  noteRef.current = "";
+                  setNoteOpen(true);
+                }}
+                activeOpacity={0.7}
+              >
+                <Text style={shiftStyles.dayEntryLabel}>
+                  {t("shifts.comment")}
+                </Text>
+                <Text style={shiftStyles.dayEntryLink}>
+                  {`＋ ${t("dayReport.add")}`}
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
+
         {loading ? (
           <ActivityIndicator style={styles.loader} color={textColor} />
         ) : dayRows.length === 0 ? (
@@ -296,6 +471,21 @@ export default function KorjournalScreen({ navigation }) {
         )}
       </ScrollView>
 
+      <ManualHoursModal
+        manualHoursShift={null}
+        manualDateEntry={hoursEntry}
+        onClose={() => setHoursEntry(null)}
+        projects={projects}
+        manualProjectId={manualProjectId}
+        setManualProjectId={setManualProjectId}
+        manualHours={manualHours}
+        setManualHours={setManualHours}
+        savingManualHours={savingHours}
+        onSave={saveHours}
+        onClear={() => setHoursEntry(null)}
+        styles={shiftStyles}
+        t={t}
+      />
       <PeriodSheet
         visible={sheetOpen}
         from={custom.from}
