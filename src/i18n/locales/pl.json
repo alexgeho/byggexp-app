@@ -544,7 +544,8 @@
     "saved": "Zapisano",
     "saving": "Zapisywanie…",
     "exportTimesheet": "Karta czasu",
-    "myShifts": "Moje zmiany"
+    "myShifts": "Moje zmiany",
+    "exportRun": "Eksportuj"
   },
   "shiftHistory": {
     "title": "Raport dzienny",

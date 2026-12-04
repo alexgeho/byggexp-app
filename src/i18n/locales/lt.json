@@ -544,7 +544,8 @@
     "saved": "Išsaugota",
     "saving": "Saugoma…",
     "exportTimesheet": "Darbo laiko žiniaraštis",
-    "myShifts": "Mano pamainos"
+    "myShifts": "Mano pamainos",
+    "exportRun": "Eksportuoti"
   },
   "shiftHistory": {
     "title": "Dienos ataskaita",

@@ -540,7 +540,8 @@
     "saved": "Tallennettu",
     "saving": "Tallennetaan…",
     "exportTimesheet": "Tuntierittely",
-    "myShifts": "Omat vuorot"
+    "myShifts": "Omat vuorot",
+    "exportRun": "Vie"
   },
   "shiftHistory": {
     "title": "Päiväraportti",

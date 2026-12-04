@@ -118,6 +118,38 @@ const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const thisMonth = () =>
   `${new Date().getFullYear()}-${pad(new Date().getMonth() + 1)}`;
 
+// Från and Till, each a day, a month and a year — the one period picker, used
+// by PeriodSheet and inline in the export sheet (owner 04.12).
+export function PeriodWheels({ from, to, onChange }) {
+  const { theme } = useTheme();
+  const { t } = useTranslation();
+  const styles = useMemo(() => createStyles(theme.content), [theme.content]);
+  return (
+    <View style={styles.card}>
+      <View style={styles.stack}>
+        <View>
+          <Text style={styles.label}>{t("shiftHistory.from")}</Text>
+          <DateWheels
+            value={from}
+            onChange={(next) => onChange(next, to)}
+            styles={styles}
+            prefix="from"
+          />
+        </View>
+        <View>
+          <Text style={styles.label}>{t("shiftHistory.to")}</Text>
+          <DateWheels
+            value={to}
+            onChange={(next) => onChange(from, next)}
+            styles={styles}
+            prefix="to"
+          />
+        </View>
+      </View>
+    </View>
+  );
+}
+
 // THE "Custom" period picker — Planning and Shifts both open this one sheet.
 // No tabs inside: From and To are both on screen at once, each a day, a month
 // and a year (owner 15.11: both ends visible at once, no nesting; then "add
@@ -161,28 +193,7 @@ export function PeriodSheet({ visible, from, to, onChange, onApply, onClose }) {
             {t("schedule.views.custom")}
           </Text>
 
-          <View style={styles.card}>
-            <View style={styles.stack}>
-              <View>
-                <Text style={styles.label}>{t("shiftHistory.from")}</Text>
-                <DateWheels
-                  value={fromDay}
-                  onChange={(next) => emit(next, toDay)}
-                  styles={styles}
-                  prefix="from"
-                />
-              </View>
-              <View>
-                <Text style={styles.label}>{t("shiftHistory.to")}</Text>
-                <DateWheels
-                  value={toDay}
-                  onChange={(next) => emit(fromDay, next)}
-                  styles={styles}
-                  prefix="to"
-                />
-              </View>
-            </View>
-          </View>
+          <PeriodWheels from={fromDay} to={toDay} onChange={emit} />
 
           <TouchableOpacity
             testID="period-apply"

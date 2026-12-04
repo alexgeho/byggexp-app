@@ -540,7 +540,8 @@
     "saved": "Salvestatud",
     "saving": "Salvestan…",
     "exportTimesheet": "Tunnileht",
-    "myShifts": "Minu vahetused"
+    "myShifts": "Minu vahetused",
+    "exportRun": "Ekspordi"
   },
   "shiftHistory": {
     "title": "Päevaraport",

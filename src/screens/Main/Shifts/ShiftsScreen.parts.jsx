@@ -1,3 +1,4 @@
+import { PeriodWheels } from "../../../components/common/PeriodSheet/PeriodSheet";
 import React from "react";
 import {
   ActivityIndicator,
@@ -334,6 +335,8 @@ export function ExportSheet({
   onPickPeriod,
   exportLabel,
   onPickDays,
+  range,
+  onRangeChange,
   styles,
   sheetStyles,
   titleFontFamily,
@@ -372,6 +375,16 @@ export function ExportSheet({
                   color={styles.navChevron?.color}
                 />
               </TouchableOpacity>
+            ) : null}
+
+            {/* The period right here, Från and Till on wheels (owner 04.12):
+                no second sheet to open. */}
+            {range ? (
+              <PeriodWheels
+                from={range.from}
+                to={range.to}
+                onChange={(from, to) => onRangeChange({ from, to })}
+              />
             ) : null}
 
             <View style={styles.exportSheetCard}>
@@ -432,13 +445,15 @@ export function ExportSheet({
               <ActivityIndicator color="#FFFFFF" />
             ) : (
               <Text style={styles.exportMainButtonText}>
-                {exportLabel
-                  ? t("shifts.exportWhat", { what: exportLabel })
-                  : t(
-                      hasSelection
-                        ? "shifts.exportSelected"
-                        : "shifts.exportThisMonth",
-                    )}
+                {range
+                  ? t("shifts.exportRun")
+                  : exportLabel
+                    ? t("shifts.exportWhat", { what: exportLabel })
+                    : t(
+                        hasSelection
+                          ? "shifts.exportSelected"
+                          : "shifts.exportThisMonth",
+                      )}
               </Text>
             )}
           </TouchableOpacity>

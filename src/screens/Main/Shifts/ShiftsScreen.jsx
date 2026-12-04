@@ -1359,12 +1359,30 @@ export default function ShiftsScreen() {
     t,
   ]);
 
+  // The export sheet carries its own Från / Till wheels (owner 04.12), set on
+  // opening to what the card shows: the week, the chosen period or the month.
+  // Picked days export as they are, without wheels.
+  const [exportRange, setExportRange] = useState(null);
   const openExportSheet = useCallback(() => {
-    // No date selection required: with nothing selected we export the current
-    // month by default (see handleExport).
     setSelectedExportType("pdf");
+    setExportRange(
+      selectedDates.length
+        ? null
+        : viewMode === "week"
+          ? { from: weekDates[0], to: weekDates[6] }
+          : viewMode === "custom" && getPeriodExportRange()
+            ? getPeriodExportRange()
+            : getMonthDateRange(selectedMonth || currentMonthKey),
+    );
     setExportSheetOpen(true);
-  }, []);
+  }, [
+    selectedDates.length,
+    viewMode,
+    weekDates,
+    getPeriodExportRange,
+    selectedMonth,
+    currentMonthKey,
+  ]);
 
   // Period needs a period: the first time, the period sheet opens.
   const changeViewMode = useCallback(
@@ -1453,17 +1471,13 @@ export default function ShiftsScreen() {
       return;
     }
 
-    // Picked days export as they are; otherwise what the card shows: the
-    // period, the week, or the month.
-    const usePeriod =
-      !selectedDates.length && (viewMode === "custom" || viewMode === "week");
-    const range = !usePeriod
-      ? null
-      : viewMode === "week"
-        ? { from: weekDates[0], to: weekDates[6] }
-        : exportPeriodApplied
-          ? getPeriodExportRange()
-          : null;
+    // Picked days export as they are; otherwise the sheet's Från / Till.
+    const usePeriod = !selectedDates.length && Boolean(exportRange);
+    const range = usePeriod
+      ? exportRange.from <= exportRange.to
+        ? exportRange
+        : { from: exportRange.to, to: exportRange.from }
+      : null;
 
     if (usePeriod && !range) {
       Alert.alert(
@@ -1511,9 +1525,8 @@ export default function ShiftsScreen() {
   }, [
     closeExportSheet,
     currentMonthKey,
-    exportPeriodApplied,
+    exportRange,
     exporting,
-    getPeriodExportRange,
     hoursSource,
     selectedDates,
     selectedExportType,
@@ -2372,6 +2385,8 @@ export default function ShiftsScreen() {
         setSelectedExportType={setSelectedExportType}
         exporting={exporting}
         onExport={handleExport}
+        range={selectedDates.length ? null : exportRange}
+        onRangeChange={setExportRange}
         hasSelection={selectedDates.length > 0 || exportPeriodApplied}
         onPickDays={
           selectMode
