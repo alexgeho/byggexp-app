@@ -12,6 +12,14 @@ Tick items as they are completed.
 - Старые сборки той же версии, собранные до последних OTA, — устаревшие, в стор их не отправлять.
 - `eas build` для сторов: `npx eas-cli build --platform all --profile production` (autoIncrement поднимает номера сборок; версию не трогать без решения владельца). Отправляет в сторы владелец.
 
+## Как выпускали 1.1.10 (05.12) — повторять так же
+
+1. Только по «собирай». `git status -sb` = `## main...origin/main`; версия +1 в app.json (`expo.version`), runtimeVersion НЕ трогать (1.1.0 — чтобы OTA доходили до старых сборок); коммит + пуш + OTA.
+2. `npx eas-cli build --platform all --profile production --non-interactive --no-wait` → autoIncrement меняет buildNumber/versionCode в app.json, build.gradle, Info.plist → закоммитить.
+3. iOS: `npx eas-cli submit -p ios --id <buildId> --non-interactive` (ключ ASC в EAS). ASC → iOS App ＋ → версия → What's New (локаль English (U.S.), текст шведский) → Add Build → Save → Add for Review → Submit for Review.
+4. Android: AAB скачать на `~/Desktop/byggexp-app/` (+ OneDrive). Play Console → Produktion → Skapa ny version → AAB перетаскивает владелец (файл > 10 МБ) → Viktig information `<sv-SE>…</sv-SE>` → Nästa → Spara → Publiceringsöversikt → Skicka för granskning. Предупреждение «нет deobfuskeringsfil» — обычное.
+5. Nyheter — в `docs/STORE_LISTING_COPY.md`, итог — в WORKLOG.
+
 ## Key facts (reference)
 
 - **Bundle ID / package:** `se.byggexp.app` (iOS + Android)
