@@ -220,61 +220,13 @@ export const createStyles = (c) =>
       fontSize: 10,
       fontWeight: "700",
     },
-    projectPickerOverlay: {
-      flex: 1,
-      backgroundColor: onDark(
-        c,
-        "rgba(0, 0, 0, 0.35)",
-        "rgba(5, 45, 80, 0.28)",
-      ),
-      justifyContent: "center",
-      alignItems: "center",
-      paddingHorizontal: 20,
-    },
-    projectPickerCard: {
-      width: "100%",
-      maxWidth: 420,
-      maxHeight: "75%",
-      backgroundColor: c.surface,
-      borderRadius: radius.sheet,
-      padding: 16,
-      borderWidth: 1,
-      borderColor: c.border,
-    },
-    projectPickerHeader: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      marginBottom: 12,
-    },
-    projectPickerTitle: {
-      color: c.textPrimary,
-      fontSize: 18,
-      fontWeight: "600",
-    },
-    projectPickerClose: {
-      width: 36,
-      height: 36,
-      borderRadius: 18,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: onDark(c, c.surfaceMuted, "rgba(5, 45, 80, 0.06)"),
-    },
-    // Multi-select picker: the header button confirms the choice.
-    projectPickerDone: {
-      backgroundColor: "#3183FF",
-    },
+    // Long lists scroll inside the sheet (BottomSheet maxHeight 90%).
     projectPickerList: {
       width: "100%",
+      flexShrink: 1,
     },
     projectPickerListContent: {
       gap: 8,
-    },
-    projectPickerEmpty: {
-      color: c.textMuted,
-      fontSize: 15,
-      textAlign: "center",
-      paddingVertical: 20,
     },
     projectPickerItem: {
       minHeight: 58,
@@ -293,18 +245,10 @@ export const createStyles = (c) =>
       borderColor: "#0091FF",
       backgroundColor: "rgba(0, 145, 255, 0.08)",
     },
-    projectPickerItemText: {
-      flex: 1,
-    },
     projectPickerItemTitle: {
       color: c.textPrimary,
       fontSize: 16,
       fontWeight: "600",
-    },
-    projectPickerItemSubtitle: {
-      color: c.textMuted,
-      fontSize: 13,
-      marginTop: 2,
     },
     createButton: {
       height: size.control,
@@ -322,41 +266,6 @@ export const createStyles = (c) =>
       color: "#FFFFFF",
       fontSize: 16,
       fontWeight: "700",
-    },
-    datePickerOverlay: {
-      flex: 1,
-      backgroundColor: onDark(c, c.divider, "rgba(5, 45, 80, 0.28)"),
-      justifyContent: "center",
-      alignItems: "center",
-      paddingHorizontal: 20,
-    },
-    datePickerCard: {
-      width: "100%",
-      maxWidth: 360,
-      backgroundColor: c.surface,
-      borderRadius: radius.sheet,
-      padding: 16,
-      borderWidth: 1,
-      borderColor: c.border,
-    },
-    datePickerTitle: {
-      color: c.textPrimary,
-      fontSize: 18,
-      fontWeight: "600",
-      textAlign: "center",
-      marginBottom: 12,
-    },
-    datePickerButton: {
-      marginTop: 12,
-      alignSelf: "center",
-      paddingHorizontal: 18,
-      paddingVertical: 10,
-      borderRadius: radius.control,
-      backgroundColor: "#0091FF",
-    },
-    datePickerButtonText: {
-      color: "#FFFFFF",
-      fontWeight: "600",
     },
     scheduleRow: {
       minHeight: 62,
@@ -397,55 +306,9 @@ export const createStyles = (c) =>
     dateChipPlaceholder: {
       color: c.textMuted,
     },
-    sheetOverlay: {
-      flex: 1,
-      backgroundColor: onDark(
-        c,
-        "rgba(0, 0, 0, 0.35)",
-        "rgba(5, 45, 80, 0.32)",
-      ),
-      justifyContent: "flex-end",
-    },
-    sheetBackdrop: {
-      flex: 1,
-    },
-    sheetCard: {
-      maxHeight: "88%",
-      backgroundColor: onDark(c, c.background, "#EEF5FB"),
-      borderTopLeftRadius: 28,
-      borderTopRightRadius: 28,
-      paddingHorizontal: 16,
-      paddingTop: 10,
-      paddingBottom: 24,
-    },
-    sheetHeader: {
-      minHeight: 44,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      marginBottom: 8,
-    },
-    sheetTitle: {
-      color: c.textPrimary,
-      fontSize: 20,
-      fontWeight: "600",
-    },
-    sheetCloseButton: {
-      width: 36,
-      height: 36,
-      borderRadius: 18,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: onDark(c, c.surfaceMuted, "rgba(5, 45, 80, 0.06)"),
-    },
     sheetScroll: {
       width: "100%",
-    },
-    sheetContent: {
-      paddingBottom: 16,
-    },
-    sheetSection: {
-      marginBottom: 16,
+      flexShrink: 1,
     },
     sheetSectionTitle: {
       color: c.textPrimary,

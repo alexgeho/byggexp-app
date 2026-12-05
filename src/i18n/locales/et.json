@@ -27,6 +27,7 @@
     "files": "Failid"
   },
   "common": {
+    "shareDocument": "Laadi alla / jaga",
     "goBack": "Tagasi",
     "save": "Salvesta",
     "cancel": "Tühista",
@@ -1265,7 +1266,6 @@
     "filterByCustomer": "Filtreeri kliendi järgi",
     "deleteFailed": "Dokumendi kustutamine ebaõnnestus.",
     "sendByEmail": "Saada e-postiga",
-    "shareDocument": "Laadi alla / jaga",
     "creditInvoice": "Krediteeri",
     "markPaid": "Märgi makstuks",
     "copyDocument": "Kopeeri",
@@ -1949,7 +1949,6 @@
     "showLess": "näita vähem",
     "pointsLeft_one": "{{count}} punkt jäänud",
     "pointsLeft_other": "{{count}} punkti jäänud",
-    "sharePdf": "Jaga PDF-i",
     "readingContract": "Loen lepingut…",
     "creatingPoints": "Loon kontrollpunkte…",
     "readFailedShort": "Faili lugemine ebaõnnestus",

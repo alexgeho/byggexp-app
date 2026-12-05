@@ -12,8 +12,6 @@ import {
   ScrollView,
   ActivityIndicator,
   Alert,
-  Modal,
-  FlatList,
 } from "react-native";
 import Icon from "react-native-vector-icons/Feather";
 import { useTranslation } from "react-i18next";
@@ -34,7 +32,6 @@ import {
   formatMonthSpanLabel,
   getMonthKey,
   normalizeId,
-  parseMonthKey,
   startOfDay,
   startOfMonth,
 } from "../../../utils/schedule";
@@ -54,7 +51,6 @@ import ScheduleGrid, { gridDaysFor, isHourGrid } from "./ScheduleGrid";
 import { canCreateProjects } from "../../../utils/userRoles";
 import { createStyles } from "./ScheduleScreen.styles";
 import { useTheme } from "../../../theme/ThemeContext";
-import { SheetView } from "../../../components/common/SheetSlideIn/SheetSlideIn";
 
 // Dev-only preview with fake, varied data. Never true in production
 // (guarded by __DEV__ at the call site); flip to preview colors locally.
@@ -77,7 +73,7 @@ export default function ScheduleScreen() {
 
   // The view picked last time is the one the screen opens on.
   const [view, setView] = useState("week");
-  const [anchor, setAnchor] = useState(() => startOfDay(new Date()));
+  const [anchor] = useState(() => startOfDay(new Date()));
   const [hiddenPeople, setHiddenPeople] = useState([]);
   useEffect(() => {
     AsyncStorage.multiGet([VIEW_KEY, HIDDEN_PEOPLE_KEY, RANGE_KEY])
@@ -149,7 +145,6 @@ export default function ScheduleScreen() {
     user,
     SCHEDULE_DEMO,
   );
-  const [monthPickerOpen, setMonthPickerOpen] = useState(false);
 
   const projectMap = useMemo(() => buildProjectMap(projects), [projects]);
 
@@ -236,16 +231,6 @@ export default function ScheduleScreen() {
   } else if (view === "custom" && !focusDay) {
     headerLabel = formatMonthSpanLabel(rangeDays.from, rangeDays.to);
   }
-
-  const monthOptions = useMemo(() => {
-    const base = startOfMonth(new Date());
-    const options = [];
-    for (let offset = -24; offset <= 12; offset += 1) {
-      const date = addMonths(base, offset);
-      options.push({ key: getMonthKey(date), label: formatMonthLabel(date) });
-    }
-    return options;
-  }, []);
 
   // The "+" of the bottom bar: a new booking on the first day on screen
   // (today when the month on screen is the current one).
@@ -440,49 +425,6 @@ export default function ScheduleScreen() {
         onChange={setRangeDraft}
         onApply={applyRange}
       />
-
-      {/* Month picker */}
-      <Modal
-        visible={monthPickerOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setMonthPickerOpen(false)}
-      >
-        <TouchableOpacity
-          style={styles.modalOverlay}
-          activeOpacity={1}
-          onPress={() => setMonthPickerOpen(false)}
-        >
-          <SheetView style={styles.modalSheet}>
-            <Text style={styles.modalTitle}>{t("schedule.selectMonth")}</Text>
-            <FlatList
-              data={monthOptions}
-              keyExtractor={(option) => option.key}
-              initialScrollIndex={24}
-              getItemLayout={(_, index) => ({
-                length: 52,
-                offset: 52 * index,
-                index,
-              })}
-              renderItem={({ item: option }) => (
-                <TouchableOpacity
-                  style={styles.optionRow}
-                  onPress={() => {
-                    setAnchor(parseMonthKey(option.key));
-                    setMonthPickerOpen(false);
-                  }}
-                  activeOpacity={0.85}
-                >
-                  <Text style={styles.optionName}>{option.label}</Text>
-                  {option.key === getMonthKey(anchor) ? (
-                    <Icon name="check" size={20} color="#0091FF" />
-                  ) : null}
-                </TouchableOpacity>
-              )}
-            />
-          </SheetView>
-        </TouchableOpacity>
-      </Modal>
     </View>
   );
 }

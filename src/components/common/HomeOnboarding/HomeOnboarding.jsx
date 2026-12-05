@@ -1,12 +1,13 @@
 import React, { useMemo, useState } from "react";
 
-import { View, Text, TouchableOpacity, Modal, Pressable } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Icon from "react-native-vector-icons/Feather";
 
 import { useTheme } from "../../../theme/ThemeContext";
 import { track } from "../../../utils/analytics";
+import { BottomSheet } from "../BottomSheet/BottomSheet";
 import { createStyles } from "./HomeOnboarding.styles";
 
 // "Kom igång" first-run checklist.
@@ -377,92 +378,84 @@ export function HomeOnboarding({
       ) : null}
 
       {/* Worker report-time chooser sheet. */}
-      <Modal
+      <BottomSheet
         visible={timeSheet !== null}
-        transparent
-        animationType="fade"
-        onRequestClose={closeSheet}
+        onClose={closeSheet}
+        title={
+          guide
+            ? t(`onboarding.${guide}Guide.title`)
+            : t("onboarding.timeSheet.title", "Rapportera din tid")
+        }
       >
-        <Pressable style={styles.sheetBackdrop} onPress={closeSheet}>
-          <Pressable style={styles.sheet} onPress={() => {}}>
-
-            {guide ? (
-              <>
-                <Text style={styles.sheetTitle}>
-                  {t(`onboarding.${guide}Guide.title`)}
-                </Text>
-
-                {Array.from({ length: GUIDES[guide].steps }, (_, i) => (
-                  <GuideStep
-                    key={i}
-                    styles={styles}
-                    accent={accent}
-                    n={String(i + 1)}
-                    text={t(`onboarding.${guide}Guide.step${i + 1}`)}
-                  />
-                ))}
-
-                <Text style={styles.guideNote}>
-                  {t(`onboarding.${guide}Guide.note`)}
-                </Text>
-
-                <TouchableOpacity
-                  style={[styles.guideCta, { backgroundColor: accent }]}
-                  activeOpacity={0.85}
-                  onPress={runGuideAction}
-                >
-                  <Text style={styles.guideCtaText}>
-                    {t(`onboarding.${guide}Guide.cta`)}
-                  </Text>
-                </TouchableOpacity>
-              </>
-            ) : (
-              <>
-                <Text style={styles.sheetTitle}>
-                  {t("onboarding.timeSheet.title", "Rapportera din tid")}
-                </Text>
-
-                <TimeOption
+        {guide ? (
+          <>
+            <View style={styles.sheetRows}>
+              {Array.from({ length: GUIDES[guide].steps }, (_, i) => (
+                <GuideStep
+                  key={i}
                   styles={styles}
                   accent={accent}
-                  theme={theme}
-                  icon="map-pin"
-                  title={t("onboarding.timeSheet.gps", "Automatiskt (GPS)")}
-                  desc={t(
-                    "onboarding.timeSheet.gpsDesc",
-                    "Stämpla in på plats — tiden räknas av sig själv.",
-                  )}
-                  onPress={() => chooseTime("gps")}
+                  n={String(i + 1)}
+                  text={t(`onboarding.${guide}Guide.step${i + 1}`)}
                 />
-                <TimeOption
-                  styles={styles}
-                  accent={accent}
-                  theme={theme}
-                  icon="edit-3"
-                  title={t("onboarding.timeSheet.manual", "Fyll i timmar")}
-                  desc={t(
-                    "onboarding.timeSheet.manualDesc",
-                    "Ange antal timmar direkt.",
-                  )}
-                  onPress={() => chooseTime("manual")}
-                />
-                <TimeOption
-                  styles={styles}
-                  accent={accent}
-                  theme={theme}
-                  icon="list"
-                  title={t("onboarding.timeSheet.shifts", "I Arbetspass")}
-                  desc={t(
-                    "onboarding.timeSheet.shiftsDesc",
-                    "Skriv in eller justera tid i dina pass.",
-                  )}
-                  onPress={() => chooseTime("shifts")}
-                />
-              </>
-            )}
-          </Pressable>
-        </Pressable>
-      </Modal>
+              ))}
+            </View>
+
+            <Text style={styles.guideNote}>
+              {t(`onboarding.${guide}Guide.note`)}
+            </Text>
+
+            <TouchableOpacity
+              style={[styles.guideCta, { backgroundColor: accent }]}
+              activeOpacity={0.85}
+              onPress={runGuideAction}
+            >
+              <Text style={styles.guideCtaText}>
+                {t(`onboarding.${guide}Guide.cta`)}
+              </Text>
+            </TouchableOpacity>
+          </>
+        ) : (
+          <View style={styles.sheetRows}>
+            <TimeOption
+              styles={styles}
+              accent={accent}
+              theme={theme}
+              icon="map-pin"
+              title={t("onboarding.timeSheet.gps", "Automatiskt (GPS)")}
+              desc={t(
+                "onboarding.timeSheet.gpsDesc",
+                "Stämpla in på plats — tiden räknas av sig själv.",
+              )}
+              onPress={() => chooseTime("gps")}
+            />
+            <TimeOption
+              styles={styles}
+              accent={accent}
+              theme={theme}
+              icon="edit-3"
+              title={t("onboarding.timeSheet.manual", "Fyll i timmar")}
+              desc={t(
+                "onboarding.timeSheet.manualDesc",
+                "Ange antal timmar direkt.",
+              )}
+              onPress={() => chooseTime("manual")}
+            />
+            <TimeOption
+              styles={styles}
+              accent={accent}
+              theme={theme}
+              icon="list"
+              title={t("onboarding.timeSheet.shifts", "I Arbetspass")}
+              desc={t(
+                "onboarding.timeSheet.shiftsDesc",
+                "Skriv in eller justera tid i dina pass.",
+              )}
+              onPress={() => chooseTime("shifts")}
+            />
+          </View>
+        )}
+      </BottomSheet>
     </View>
   );
 }

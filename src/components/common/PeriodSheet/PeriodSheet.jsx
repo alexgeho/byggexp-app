@@ -1,9 +1,6 @@
 import React, { useEffect, useMemo } from "react";
 import {
-  Animated,
-  Modal,
   Platform,
-  Pressable,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -12,12 +9,11 @@ import {
 } from "react-native";
 import { Picker } from "@react-native-picker/picker";
 import { useTranslation } from "react-i18next";
-import useSheetEnter from "../../../hooks/useSheetEnter";
 import { useTheme } from "../../../theme/ThemeContext";
-import { onDark } from "../../../theme/colorUtils";
 import { radius, size } from "../../../theme/tokens";
 import { getDateLocale } from "../../../utils/dateLocale";
 import { getMonthDateRange } from "../../../utils/shifts";
+import { BottomSheet } from "../BottomSheet/BottomSheet";
 
 const MONTHS = Array.from({ length: 12 }, (_, index) =>
   String(index + 1).padStart(2, "0"),
@@ -159,7 +155,6 @@ export function PeriodSheet({ visible, from, to, onChange, onApply, onClose }) {
   const { theme } = useTheme();
   const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
-  const sheetEnter = useSheetEnter(visible);
   const fromDay = DAY_KEY.test(from || "")
     ? from
     : getMonthDateRange(thisMonth()).from;
@@ -173,82 +168,27 @@ export function PeriodSheet({ visible, from, to, onChange, onApply, onClose }) {
   }, [visible]);
 
   return (
-    <Modal
+    <BottomSheet
       visible={visible}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      onRequestClose={onClose}
+      onClose={onClose}
+      title={t("schedule.views.custom")}
     >
-      <Pressable style={styles.backdrop} onPress={onClose} />
-      <Animated.View style={[styles.container, sheetEnter]}>
-        <View style={styles.handle} />
-        <View style={styles.content}>
-          <Text
-            style={[
-              styles.title,
-              { fontFamily: theme.text.fontFamily.semiBold },
-            ]}
-          >
-            {t("schedule.views.custom")}
-          </Text>
+      <PeriodWheels from={fromDay} to={toDay} onChange={emit} />
 
-          <PeriodWheels from={fromDay} to={toDay} onChange={emit} />
-
-          <TouchableOpacity
-            testID="period-apply"
-            style={styles.apply}
-            onPress={onApply}
-            activeOpacity={0.85}
-          >
-            <Text style={styles.applyText}>{t("shifts.applyPeriod")}</Text>
-          </TouchableOpacity>
-        </View>
-      </Animated.View>
-    </Modal>
+      <TouchableOpacity
+        testID="period-apply"
+        style={styles.apply}
+        onPress={onApply}
+        activeOpacity={0.85}
+      >
+        <Text style={styles.applyText}>{t("shifts.applyPeriod")}</Text>
+      </TouchableOpacity>
+    </BottomSheet>
   );
 }
 
 const createStyles = (c) =>
   StyleSheet.create({
-    backdrop: {
-      position: "absolute",
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      backgroundColor: "rgba(0,0,0,0.4)",
-    },
-    container: {
-      position: "absolute",
-      left: 0,
-      right: 0,
-      bottom: 0,
-      backgroundColor: c.surface,
-      borderTopLeftRadius: 24,
-      borderTopRightRadius: 24,
-      paddingTop: 10,
-      paddingBottom: 28,
-      maxHeight: "90%",
-    },
-    handle: {
-      alignSelf: "center",
-      backgroundColor: onDark(c, c.divider, "#CCCCCC"),
-      width: 40,
-      height: 4,
-      borderRadius: 2,
-    },
-    content: {
-      paddingHorizontal: 20,
-      paddingTop: 12,
-      paddingBottom: 20,
-      gap: 12,
-    },
-    title: {
-      color: c.textPrimary,
-      fontSize: 22,
-      textAlign: "center",
-    },
     card: {
       backgroundColor: c.surface,
       borderRadius: 20,

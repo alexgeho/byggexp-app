@@ -9,7 +9,6 @@ import { formatYmd } from "../../utils/dateLocale";
 import {
   ActivityIndicator,
   Alert,
-  Linking,
   RefreshControl,
   ScrollView,
   Text,
@@ -30,6 +29,7 @@ import {
   getDocumentNameFromUrl,
   isImageDocument,
   isPdfDocument,
+  openDocument,
 } from "../../utils/documentPreview";
 import { sortByNewest } from "../../utils/sortByNewest";
 
@@ -381,27 +381,7 @@ export default function DocumentsScreen() {
   );
 
   const handleOpenDocument = useCallback(
-    async (document) => {
-      if (!document?.url) {
-        Alert.alert(
-          t("project.documentUnavailableTitle"),
-          t("project.documentUnavailableMessage"),
-        );
-        return;
-      }
-
-      try {
-        if (document.isImage || isPdfDocument(document)) {
-          navigation.navigate("DocumentPreview", { document });
-          return;
-        }
-
-        await Linking.openURL(document.url);
-      } catch (error) {
-        console.error("Failed to open document:", error);
-        Alert.alert(t("project.openErrorTitle"), t("project.openErrorMessage"));
-      }
-    },
+    (document) => openDocument({ navigation, document, t }),
     [navigation, t],
   );
 

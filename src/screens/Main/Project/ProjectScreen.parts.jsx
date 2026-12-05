@@ -1,14 +1,9 @@
 import React from "react";
-import {
-  ActivityIndicator,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
 import { Image as ExpoImage } from "expo-image";
 import Icon from "react-native-vector-icons/Feather";
 import { formatShiftDayLabel, resolveUploadUrl } from "../../../utils/shifts";
+import { PeriodTabs } from "../../../components/common/PeriodTabs/PeriodTabs";
 import { PersonListItem } from "../../../components/common/PersonListItem/PersonListItem";
 import { getWorkerStatusBadge } from "../../../utils/workerStatusBadge";
 import { useTheme } from "../../../theme/ThemeContext";
@@ -27,47 +22,22 @@ const PROJECT_TABS = [
   { key: "Economy", labelKey: "project.tabs.economy", financeOnly: true },
 ];
 
-export function ProjectTabBar({
-  active,
-  onSelect,
-  canSeeFinance,
-  styles,
-  activeColor,
-  t,
-}) {
+// THE segmented switch of the app (PeriodTabs) in its scroll mode: seven
+// tabs do not fit one row, so the same track scrolls sideways.
+export function ProjectTabBar({ active, onSelect, canSeeFinance, t }) {
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={styles.tabScroll}
-      contentContainerStyle={styles.tabContainer}
-    >
-      {PROJECT_TABS.filter(
+    <PeriodTabs
+      value={active}
+      onChange={onSelect}
+      testIDPrefix="project-tab"
+      onPage
+      scroll
+      options={PROJECT_TABS.filter(
         (tab) =>
           (!tab.financeOnly || canSeeFinance) &&
           (tab.flag !== "material" || materialOrdersEnabled),
-      ).map((tab) => {
-        const isActive = active === tab.key;
-        return (
-          <TouchableOpacity
-            key={tab.key}
-            onPress={() => onSelect(tab.key)}
-            style={[
-              styles.tabButton,
-              isActive && styles.activeTab,
-              isActive && { borderColor: activeColor },
-            ]}
-          >
-            <Text
-              style={[styles.tabText, isActive && { color: activeColor }]}
-              numberOfLines={1}
-            >
-              {t(tab.labelKey)}
-            </Text>
-          </TouchableOpacity>
-        );
-      })}
-    </ScrollView>
+      ).map((tab) => ({ value: tab.key, label: t(tab.labelKey) }))}
+    />
   );
 }
 

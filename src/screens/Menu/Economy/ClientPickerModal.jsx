@@ -1,11 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Modal,
   View,
   Text,
   TextInput,
   TouchableOpacity,
-  Pressable,
   ScrollView,
   ActivityIndicator,
   Alert,
@@ -17,7 +15,10 @@ import { clientDisplayName } from "../../../utils/clientName";
 import { createStyles, PRIMARY, MUTED, mutedInk } from "./billingForm.styles";
 import { useTheme } from "../../../theme/ThemeContext";
 import { onDark } from "../../../theme/colorUtils";
-import { SheetPressable } from "../../../components/common/SheetSlideIn/SheetSlideIn";
+import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
+
+// The sheet's own gap spaces the blocks; drop the search bar's margin.
+const FLUSH = { marginBottom: 0 };
 
 const NEW_CLIENT = {
   clientType: "company",
@@ -154,202 +155,183 @@ export default function ClientPickerModal({ visible, onClose, onSelect }) {
   );
 
   return (
-    <Modal
+    <BottomSheet
       visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
+      onClose={onClose}
+      title={creating ? t("billing.newClient") : t("billing.selectClient")}
     >
-      <Pressable style={styles.modalOverlay} onPress={onClose}>
-        <SheetPressable style={styles.modalSheet} onPress={() => {}}>
-          <View style={styles.grab} />
-          <Text style={styles.modalTitle}>
-            {creating ? t("billing.newClient") : t("billing.selectClient")}
+      {creating ? (
+        <ScrollView keyboardShouldPersistTaps="handled">
+          <Text style={[styles.label, { marginBottom: 6 }]}>
+            {t("billing.clientType")}
           </Text>
-
-          {creating ? (
-            <ScrollView keyboardShouldPersistTaps="handled">
-              <Text style={[styles.label, { marginBottom: 6 }]}>
-                {t("billing.clientType")}
+          <View style={styles.typeToggle}>
+            <TouchableOpacity
+              style={[styles.typeBtn, isCompany && styles.typeBtnOn]}
+              onPress={() => setField("clientType", "company")}
+            >
+              <Text style={[styles.typeText, isCompany && styles.typeTextOn]}>
+                {t("billing.typeCompany")}
               </Text>
-              <View style={styles.typeToggle}>
-                <TouchableOpacity
-                  style={[styles.typeBtn, isCompany && styles.typeBtnOn]}
-                  onPress={() => setField("clientType", "company")}
-                >
-                  <Text
-                    style={[styles.typeText, isCompany && styles.typeTextOn]}
-                  >
-                    {t("billing.typeCompany")}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.typeBtn, !isCompany && styles.typeBtnOn]}
-                  onPress={() => setField("clientType", "private")}
-                >
-                  <Text
-                    style={[styles.typeText, !isCompany && styles.typeTextOn]}
-                  >
-                    {t("billing.typePrivate")}
-                  </Text>
-                </TouchableOpacity>
-              </View>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.typeBtn, !isCompany && styles.typeBtnOn]}
+              onPress={() => setField("clientType", "private")}
+            >
+              <Text style={[styles.typeText, !isCompany && styles.typeTextOn]}>
+                {t("billing.typePrivate")}
+              </Text>
+            </TouchableOpacity>
+          </View>
 
-              {isCompany ? (
-                <>
-                  {field("companyName", `${t("billing.companyNameField")} *`)}
-                  {field("orgNumber", t("billing.orgNumber"))}
-                  {field("vatNumber", t("billing.vatNumber"))}
-                  {field("contactPerson", t("billing.contactPerson"))}
-                </>
-              ) : (
-                <View style={styles.two}>
-                  <View style={styles.half}>
-                    {field("firstName", `${t("billing.firstName")} *`)}
-                  </View>
-                  <View style={styles.half}>
-                    {field("lastName", `${t("billing.lastName")} *`)}
-                  </View>
-                </View>
-              )}
-              {!isCompany &&
-                field("personalNumber", t("billing.personalNumber"))}
-
-              {field("email", t("billing.email"), "email-address")}
-              {field("phone", t("billing.phone"), "phone-pad")}
-              {field("address", t("billing.address"))}
-              <View style={styles.two}>
-                <View style={styles.half}>
-                  {field("postalCode", t("billing.postalCode"))}
-                </View>
-                <View style={styles.half}>
-                  {field("city", t("billing.city"))}
-                </View>
-              </View>
-
-              <View
-                style={[
-                  styles.actions,
-                  {
-                    position: "relative",
-                    backgroundColor: "transparent",
-                    borderTopWidth: 0,
-                    paddingHorizontal: 0,
-                    paddingBottom: 8,
-                  },
-                ]}
-              >
-                <TouchableOpacity
-                  style={[styles.btn, styles.btnGhost]}
-                  onPress={() => setCreating(false)}
-                >
-                  <Text style={[styles.btnText, styles.btnTextGhost]}>
-                    {t("common.cancel")}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.btn,
-                    styles.btnPrimary,
-                    saving && styles.btnDisabled,
-                  ]}
-                  onPress={saveNewClient}
-                  disabled={saving}
-                >
-                  {saving ? (
-                    <ActivityIndicator color="#fff" />
-                  ) : (
-                    <Text style={[styles.btnText, styles.btnTextPrimary]}>
-                      {t("billing.saveClient")}
-                    </Text>
-                  )}
-                </TouchableOpacity>
-              </View>
-            </ScrollView>
-          ) : (
+          {isCompany ? (
             <>
-              <View style={styles.searchBar}>
-                <Icon name="search" size={18} color={mutedInk(theme.content)} />
-                <TextInput
-                  style={styles.searchInput}
-                  value={search}
-                  onChangeText={setSearch}
-                  placeholder={t("billing.searchClient")}
-                  placeholderTextColor={onDark(
-                    theme.content,
-                    theme.content.placeholder,
-                    "#9fb0c4",
-                  )}
-                />
-              </View>
-
-              <TouchableOpacity
-                style={styles.newClientBtn}
-                onPress={() => setCreating(true)}
-              >
-                <Icon name="plus-circle" size={20} color={PRIMARY} />
-                <Text style={styles.newClientText}>
-                  {t("billing.newClient")}
-                </Text>
-              </TouchableOpacity>
-
-              {loading ? (
-                <ActivityIndicator
-                  color={PRIMARY}
-                  style={{ paddingVertical: 30 }}
-                />
-              ) : (
-                <ScrollView keyboardShouldPersistTaps="handled">
-                  {filtered.length === 0 ? (
-                    <Text
-                      style={{
-                        color: MUTED,
-                        textAlign: "center",
-                        paddingVertical: 24,
-                      }}
-                    >
-                      {t("billing.noClients")}
-                    </Text>
-                  ) : (
-                    filtered.map((client, index) => (
-                      <TouchableOpacity
-                        key={client._id || client.id}
-                        // No rule under the last row — the sheet's edge is the
-                        // end of the list.
-                        style={[
-                          styles.clientRow,
-                          index === filtered.length - 1 && styles.clientRowLast,
-                        ]}
-                        onPress={() => onSelect(client)}
-                      >
-                        <Text style={styles.clientName}>
-                          {clientDisplayName(client) || t("economy.noCustomer")}
-                        </Text>
-                        {(client.customerNumber || client.email) && (
-                          <Text style={styles.clientMeta}>
-                            {[client.customerNumber, client.email]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </Text>
-                        )}
-                      </TouchableOpacity>
-                    ))
-                  )}
-                </ScrollView>
-              )}
-
-              <TouchableOpacity
-                style={[styles.newClientBtn, { justifyContent: "center" }]}
-                onPress={onClose}
-              >
-                <Text style={{ color: MUTED, fontWeight: "700" }}>
-                  {t("common.cancel")}
-                </Text>
-              </TouchableOpacity>
+              {field("companyName", `${t("billing.companyNameField")} *`)}
+              {field("orgNumber", t("billing.orgNumber"))}
+              {field("vatNumber", t("billing.vatNumber"))}
+              {field("contactPerson", t("billing.contactPerson"))}
             </>
+          ) : (
+            <View style={styles.two}>
+              <View style={styles.half}>
+                {field("firstName", `${t("billing.firstName")} *`)}
+              </View>
+              <View style={styles.half}>
+                {field("lastName", `${t("billing.lastName")} *`)}
+              </View>
+            </View>
           )}
-        </SheetPressable>
-      </Pressable>
-    </Modal>
+          {!isCompany && field("personalNumber", t("billing.personalNumber"))}
+
+          {field("email", t("billing.email"), "email-address")}
+          {field("phone", t("billing.phone"), "phone-pad")}
+          {field("address", t("billing.address"))}
+          <View style={styles.two}>
+            <View style={styles.half}>
+              {field("postalCode", t("billing.postalCode"))}
+            </View>
+            <View style={styles.half}>{field("city", t("billing.city"))}</View>
+          </View>
+
+          <View
+            style={[
+              styles.actions,
+              {
+                position: "relative",
+                backgroundColor: "transparent",
+                borderTopWidth: 0,
+                paddingHorizontal: 0,
+                paddingBottom: 8,
+              },
+            ]}
+          >
+            <TouchableOpacity
+              style={[styles.btn, styles.btnGhost]}
+              onPress={() => setCreating(false)}
+            >
+              <Text style={[styles.btnText, styles.btnTextGhost]}>
+                {t("common.cancel")}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.btn,
+                styles.btnPrimary,
+                saving && styles.btnDisabled,
+              ]}
+              onPress={saveNewClient}
+              disabled={saving}
+            >
+              {saving ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <Text style={[styles.btnText, styles.btnTextPrimary]}>
+                  {t("billing.saveClient")}
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      ) : (
+        <>
+          <View style={[styles.searchBar, FLUSH]}>
+            <Icon name="search" size={18} color={mutedInk(theme.content)} />
+            <TextInput
+              style={styles.searchInput}
+              value={search}
+              onChangeText={setSearch}
+              placeholder={t("billing.searchClient")}
+              placeholderTextColor={onDark(
+                theme.content,
+                theme.content.placeholder,
+                "#9fb0c4",
+              )}
+            />
+          </View>
+
+          <TouchableOpacity
+            style={styles.newClientBtn}
+            onPress={() => setCreating(true)}
+          >
+            <Icon name="plus-circle" size={20} color={PRIMARY} />
+            <Text style={styles.newClientText}>{t("billing.newClient")}</Text>
+          </TouchableOpacity>
+
+          {loading ? (
+            <ActivityIndicator
+              color={PRIMARY}
+              style={{ paddingVertical: 30 }}
+            />
+          ) : (
+            <ScrollView keyboardShouldPersistTaps="handled">
+              {filtered.length === 0 ? (
+                <Text
+                  style={{
+                    color: MUTED,
+                    textAlign: "center",
+                    paddingVertical: 24,
+                  }}
+                >
+                  {t("billing.noClients")}
+                </Text>
+              ) : (
+                filtered.map((client, index) => (
+                  <TouchableOpacity
+                    key={client._id || client.id}
+                    // No rule under the last row — the sheet's edge is the
+                    // end of the list.
+                    style={[
+                      styles.clientRow,
+                      index === filtered.length - 1 && styles.clientRowLast,
+                    ]}
+                    onPress={() => onSelect(client)}
+                  >
+                    <Text style={styles.clientName}>
+                      {clientDisplayName(client) || t("economy.noCustomer")}
+                    </Text>
+                    {(client.customerNumber || client.email) && (
+                      <Text style={styles.clientMeta}>
+                        {[client.customerNumber, client.email]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </Text>
+                    )}
+                  </TouchableOpacity>
+                ))
+              )}
+            </ScrollView>
+          )}
+
+          <TouchableOpacity
+            style={[styles.newClientBtn, { justifyContent: "center" }]}
+            onPress={onClose}
+          >
+            <Text style={{ color: MUTED, fontWeight: "700" }}>
+              {t("common.cancel")}
+            </Text>
+          </TouchableOpacity>
+        </>
+      )}
+    </BottomSheet>
   );
 }

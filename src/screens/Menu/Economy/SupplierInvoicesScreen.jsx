@@ -6,20 +6,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import Icon from "react-native-vector-icons/Feather";
+import { Alert } from "react-native";
 import {
   useFocusEffect,
   useNavigation,
@@ -39,7 +26,7 @@ import { getDateLocale } from "../../../utils/dateLocale";
 import { sortByNewest } from "../../../utils/sortByNewest";
 import { useCardStyles } from "../../../styles/cards";
 import { useTheme } from "../../../theme/ThemeContext";
-import { SheetPressable } from "../../../components/common/SheetSlideIn/SheetSlideIn";
+import DocumentActionSheet from "./DocumentActionSheet";
 
 // The bills the company has to PAY (leverantörsfakturor) — the other side of
 // the invoices it sends out. This is where the "unpaid invoice" reminder lands:
@@ -67,7 +54,6 @@ export default function SupplierInvoicesScreen() {
   const remindersOn = normalizeNotificationPreferences(
     user?.notificationPreferences,
   ).invoices;
-  const styles = useMemo(() => createStyles(theme), [theme]);
 
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -77,8 +63,6 @@ export default function SupplierInvoicesScreen() {
   // crediting it, not by deleting it.
   const [actionItem, setActionItem] = useState(null);
   const [busyAction, setBusyAction] = useState(false);
-  const [creditAmount, setCreditAmount] = useState("");
-  const [creditingPartly, setCreditingPartly] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -171,8 +155,6 @@ export default function SupplierInvoicesScreen() {
     try {
       await work();
       setActionItem(null);
-      setCreditingPartly(false);
-      setCreditAmount("");
       await load();
     } catch (error) {
       console.error("Supplier invoice action failed:", error);
@@ -296,228 +278,61 @@ export default function SupplierInvoicesScreen() {
         }}
       />
 
-      <Modal
+      <DocumentActionSheet
         visible={Boolean(actionItem)}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setActionItem(null)}
-      >
-        {/* The amount field opens a number pad that has no "done" key, and it
-            covered the Kreditera button — an amount could be typed but never
-            sent. The sheet now rides up above the keyboard. */}
-        <KeyboardAvoidingView
-          style={styles.keyboardWrap}
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-        >
-          <Pressable
-            style={styles.overlay}
-            onPress={() => {
+        onClose={() => setActionItem(null)}
+        busy={busyAction}
+        onCreditPartial={(amount) => creditInvoice(actionItem, amount)}
+        actions={[
+          {
+            key: "edit",
+            icon: "edit-2",
+            label: t("common.edit"),
+            onPress: () => {
+              const invoice = actionItem;
               setActionItem(null);
-              setCreditingPartly(false);
-            }}
-          >
-            <SheetPressable style={styles.sheet} onPress={() => {}}>
-              <View style={styles.grab} />
-
-              {busyAction ? (
-                <ActivityIndicator
-                  color={theme.colors.primary}
-                  style={{ marginVertical: 18 }}
-                />
-              ) : creditingPartly ? (
-                <>
-                  <Text style={styles.sheetTitle}>
-                    {t("supplierInvoices.creditPartly")}
-                  </Text>
-                  <TextInput
-                    style={styles.amountInput}
-                    value={creditAmount}
-                    onChangeText={setCreditAmount}
-                    keyboardType="decimal-pad"
-                    placeholder={t("supplierInvoices.amountExclVat")}
-                    placeholderTextColor={theme.content.placeholder}
-                    autoFocus
-                  />
-                  <TouchableOpacity
-                    style={styles.primaryBtn}
-                    onPress={() =>
-                      creditInvoice(
-                        actionItem,
-                        Number(String(creditAmount).replace(",", ".")) || 0,
-                      )
-                    }
-                    activeOpacity={0.85}
-                  >
-                    <Text style={styles.primaryBtnText}>
-                      {t("economy.creditInvoice")}
-                    </Text>
-                  </TouchableOpacity>
-                </>
-              ) : (
-                <>
-                  <TouchableOpacity
-                    style={styles.row}
-                    onPress={() => {
-                      const invoice = actionItem;
-                      setActionItem(null);
-                      navigation.navigate("CreateSupplierInvoice", { invoice });
-                    }}
-                    activeOpacity={0.8}
-                  >
-                    <Icon
-                      name="edit-2"
-                      size={20}
-                      color={theme.colors.primary}
-                    />
-                    <Text style={styles.rowText}>{t("common.edit")}</Text>
-                  </TouchableOpacity>
-
-                  {String(actionItem?.status || "") !== "paid" ? (
-                    <TouchableOpacity
-                      style={styles.row}
-                      onPress={() => runAction(() => markPaid(actionItem))}
-                      activeOpacity={0.8}
-                    >
-                      <Icon name="check-circle" size={20} color="#04B251" />
-                      <Text style={styles.rowText}>
-                        {t("supplierInvoices.markPaid")}
-                      </Text>
-                    </TouchableOpacity>
-                  ) : null}
-
-                  {!actionItem?.creditOfId ? (
-                    <>
-                      <TouchableOpacity
-                        style={styles.row}
-                        onPress={() => creditInvoice(actionItem, null)}
-                        activeOpacity={0.8}
-                      >
-                        <Icon
-                          name="rotate-ccw"
-                          size={20}
-                          color={theme.colors.primary}
-                        />
-                        <Text style={styles.rowText}>
-                          {t("supplierInvoices.creditFull")}
-                        </Text>
-                      </TouchableOpacity>
-
-                      <TouchableOpacity
-                        style={styles.row}
-                        onPress={() => setCreditingPartly(true)}
-                        activeOpacity={0.8}
-                      >
-                        <Icon
-                          name="divide-circle"
-                          size={20}
-                          color={theme.colors.primary}
-                        />
-                        <Text style={styles.rowText}>
-                          {t("supplierInvoices.creditPartly")}
-                        </Text>
-                      </TouchableOpacity>
-                    </>
-                  ) : null}
-
-                  {remindersOn &&
-                  highlightId &&
-                  String(actionItem?._id || actionItem?.id) ===
-                    String(highlightId) ? (
-                    <TouchableOpacity
-                      style={styles.row}
-                      onPress={() => runAction(muteReminders)}
-                      activeOpacity={0.8}
-                    >
-                      <Icon
-                        name="bell-off"
-                        size={20}
-                        color={theme.content.textMuted}
-                      />
-                      <Text style={styles.rowText}>
-                        {t("supplierInvoices.muteReminders")}
-                      </Text>
-                    </TouchableOpacity>
-                  ) : null}
-
-                  <TouchableOpacity
-                    style={styles.row}
-                    onPress={() => confirmDelete(actionItem)}
-                    activeOpacity={0.8}
-                  >
-                    <Icon name="trash-2" size={20} color="#E5484D" />
-                    <Text style={[styles.rowText, styles.rowDanger]}>
-                      {t("common.delete")}
-                    </Text>
-                  </TouchableOpacity>
-                </>
-              )}
-            </SheetPressable>
-          </Pressable>
-        </KeyboardAvoidingView>
-      </Modal>
+              navigation.navigate("CreateSupplierInvoice", { invoice });
+            },
+          },
+          String(actionItem?.status || "") !== "paid" && {
+            key: "paid",
+            icon: "check-circle",
+            iconColor: "#04B251",
+            label: t("supplierInvoices.markPaid"),
+            onPress: () => runAction(() => markPaid(actionItem)),
+          },
+          // Full or partial straight in the list (no extra step here).
+          !actionItem?.creditOfId && {
+            key: "creditFull",
+            icon: "rotate-ccw",
+            label: t("supplierInvoices.creditFull"),
+            onPress: () => creditInvoice(actionItem, null),
+          },
+          !actionItem?.creditOfId && {
+            key: "creditPartly",
+            icon: "divide-circle",
+            label: t("supplierInvoices.creditPartly"),
+            opens: "partial",
+          },
+          remindersOn &&
+            highlightId &&
+            String(actionItem?._id || actionItem?.id) ===
+              String(highlightId) && {
+              key: "mute",
+              icon: "bell-off",
+              iconColor: theme.content.textMuted,
+              label: t("supplierInvoices.muteReminders"),
+              onPress: () => runAction(muteReminders),
+            },
+          {
+            key: "delete",
+            icon: "trash-2",
+            label: t("common.delete"),
+            danger: true,
+            onPress: () => confirmDelete(actionItem),
+          },
+        ]}
+      />
     </>
   );
-}
-
-function createStyles(theme) {
-  const c = theme.content;
-  return StyleSheet.create({
-    keyboardWrap: { flex: 1 },
-    overlay: {
-      flex: 1,
-      backgroundColor: "rgba(5, 25, 50, 0.45)",
-      justifyContent: "flex-end",
-    },
-    sheet: {
-      backgroundColor: c.surface,
-      borderTopLeftRadius: 24,
-      borderTopRightRadius: 24,
-      paddingHorizontal: 20,
-      paddingTop: 10,
-      paddingBottom: 28,
-      gap: 4,
-    },
-    grab: {
-      width: 42,
-      height: 5,
-      borderRadius: 3,
-      backgroundColor: c.divider,
-      alignSelf: "center",
-      marginBottom: 12,
-    },
-    sheetTitle: {
-      color: c.textPrimary,
-      fontSize: 17,
-      fontFamily: theme.text.fontFamily.semiBold,
-      marginBottom: 12,
-    },
-    row: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 14,
-      paddingVertical: 14,
-    },
-    rowText: { color: c.textPrimary, fontSize: 16 },
-    rowDanger: { color: "#E5484D" },
-    amountInput: {
-      backgroundColor: c.inputSurface,
-      borderRadius: 14,
-      paddingHorizontal: 16,
-      paddingVertical: 14,
-      color: c.textPrimary,
-      fontSize: 17,
-      marginBottom: 12,
-    },
-    primaryBtn: {
-      backgroundColor: theme.colors.primary,
-      borderRadius: 999,
-      paddingVertical: 15,
-      alignItems: "center",
-    },
-    primaryBtnText: {
-      color: "#FFFFFF",
-      fontSize: 16,
-      fontFamily: theme.text.fontFamily.semiBold,
-    },
-  });
 }

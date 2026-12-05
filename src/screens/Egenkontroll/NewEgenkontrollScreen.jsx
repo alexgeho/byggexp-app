@@ -8,8 +8,7 @@ import { useFeedback } from "../../contexts/FeedbackContext";
 import { checklistService, projectService } from "../../services";
 import { Screen } from "../../components/common/Screen/Screen";
 import { FieldCard, FieldRow } from "../../components/common/FieldRow/FieldRow";
-import { ListCard } from "../../components/common/ListCard/ListCard";
-import { ProjectListCard } from "../../components/common/ProjectListCard/ProjectListCard";
+import { ProjectPicker } from "../../components/common/ProjectPicker/ProjectPicker";
 import {
   Button,
   HeaderCheckButton,
@@ -17,6 +16,7 @@ import {
 } from "../../components/common/ui";
 import { layout, space } from "../../theme/spacing";
 import { getEntityId } from "../../utils/entityId";
+import { projectDisplayName } from "../../utils/internalProject";
 import { pickUploadAssets } from "../../utils/uploadPicker";
 import { isEgenkontrollOnly } from "../../utils/companyModules";
 import UploadZone from "./UploadZone";
@@ -39,6 +39,7 @@ export default function NewEgenkontrollScreen() {
   const { showSuccess } = useFeedback();
   const [projects, setProjects] = useState([]);
   const [projectId, setProjectId] = useState(NEW_PROJECT);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [title, setTitle] = useState("");
   // Solo Egenkontroll plan: no projects — just the site address; a project is
   // created behind the scenes.
@@ -71,8 +72,8 @@ export default function NewEgenkontrollScreen() {
     projectService
       .getMyProjects({ sort: "newest" })
       .then((list) => {
-        // Most recent few only — a long project list would bury the form.
-        const arr = (Array.isArray(list) ? list : []).slice(0, 3);
+        // Newest first: the latest order is picked by default.
+        const arr = Array.isArray(list) ? list : [];
         setProjects(arr);
         if (arr.length) setProjectId(getEntityId(arr[0]));
       })
@@ -227,7 +228,6 @@ export default function NewEgenkontrollScreen() {
             value={title}
             onChangeText={setTitle}
             placeholder={t("egenkontroll.project")}
-            isLast={!solo}
           />
           {solo ? (
             <FieldRow
@@ -238,29 +238,25 @@ export default function NewEgenkontrollScreen() {
               placeholder={t("egenkontroll.address")}
               isLast
             />
-          ) : null}
-        </FieldCard>
-
-        {solo ? null : (
-          <View style={{ gap: layout.betweenCards }}>
-            <SectionTitle style={{ marginBottom: 0 }}>
-              {t("egenkontroll.project")}
-            </SectionTitle>
-            <ListCard
-              title={t("egenkontroll.newProject")}
-              selected={projectId === NEW_PROJECT}
-              onPress={() => setProjectId(NEW_PROJECT)}
+          ) : (
+            // The order it belongs to: the shared ProjectPicker sheet.
+            <FieldRow
+              variant="select"
+              icon="briefcase"
+              label={t("createTask.projectLabel")}
+              value={
+                projectId === NEW_PROJECT
+                  ? t("egenkontroll.newProject")
+                  : projectDisplayName(
+                      projects.find((p) => getEntityId(p) === projectId),
+                      t,
+                    )
+              }
+              onPress={() => setPickerOpen(true)}
+              isLast
             />
-            {projects.map((p) => (
-              <ProjectListCard
-                key={getEntityId(p)}
-                project={p}
-                selected={projectId === getEntityId(p)}
-                onPress={() => setProjectId(getEntityId(p))}
-              />
-            ))}
-          </View>
-        )}
+          )}
+        </FieldCard>
 
         {reading ? (
           <>
@@ -304,6 +300,17 @@ export default function NewEgenkontrollScreen() {
           />
         ) : null}
       </ScrollView>
+      <ProjectPicker
+        visible={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        projects={projects}
+        selectedId={projectId === NEW_PROJECT ? null : projectId}
+        noneLabel={t("egenkontroll.newProject")}
+        onSelect={(project) => {
+          setPickerOpen(false);
+          setProjectId(project ? getEntityId(project) : NEW_PROJECT);
+        }}
+      />
     </Screen>
   );
 }

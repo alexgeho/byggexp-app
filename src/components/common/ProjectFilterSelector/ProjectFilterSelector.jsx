@@ -1,31 +1,46 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
-import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Icon from "react-native-vector-icons/Feather";
-import { setLocalProjectSelectionHandler } from "../../../utils/localProjectSelection";
 import { useTheme } from "../../../theme/ThemeContext";
+import { projectDisplayName } from "../../../utils/internalProject";
+import { ProjectPicker } from "../ProjectPicker/ProjectPicker";
 import { createStyles } from "./ProjectFilterSelector.styles";
 
 const getProjectId = (project) => project?._id || project?.id;
 
-// triggerStyle / textStyle let a screen tone the trigger down where the filter
-// is a background setting rather than the thing to look at.
+// The order field of a filter row: shows the chosen order and opens the
+// shared ProjectPicker sheet (it used to leave for the whole Projects screen).
+// `allOption` adds «Alla order» on top (a filter); without it the field is a
+// plain choice with `placeholder`. triggerStyle / textStyle let a screen tone
+// the trigger down where the filter is a background setting.
 export function ProjectFilterSelector({
   projects,
   selectedProjectId,
   onSelect,
   triggerStyle,
   textStyle,
+  allOption = true,
+  placeholder,
+  title,
 }) {
-  const navigation = useNavigation();
   const { t } = useTranslation();
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
+  const [open, setOpen] = useState(false);
 
   const selectedProject = projects.find(
     (project) => getProjectId(project) === selectedProjectId,
   );
+  const emptyLabel = allOption ? t("projects.all") : placeholder;
+  const label = selectedProject
+    ? projectDisplayName(selectedProject, t)
+    : emptyLabel;
+
+  const pick = (project) => {
+    setOpen(false);
+    onSelect(project ? getProjectId(project) : null);
+  };
 
   return (
     <View style={styles.container}>
@@ -33,18 +48,8 @@ export function ProjectFilterSelector({
         style={[styles.trigger, triggerStyle]}
         activeOpacity={0.85}
         accessibilityRole="button"
-        accessibilityLabel={selectedProject?.name || t("projects.all")}
-        onPress={() => {
-          // Keep the callback out of navigation params (non-serializable).
-          setLocalProjectSelectionHandler((project) =>
-            onSelect(project ? getProjectId(project) : null),
-          );
-          navigation.navigate("Projects", {
-            mode: "select-local",
-            allowAll: true,
-            currentProjectId: selectedProjectId,
-          });
-        }}
+        accessibilityLabel={label}
+        onPress={() => setOpen(true)}
       >
         <Text
           style={[
@@ -55,10 +60,20 @@ export function ProjectFilterSelector({
           numberOfLines={1}
           ellipsizeMode="tail"
         >
-          {selectedProject?.name || t("projects.all")}
+          {label}
         </Text>
         <Icon name="chevron-down" size={18} color={theme.content.textMuted} />
       </TouchableOpacity>
+
+      <ProjectPicker
+        visible={open}
+        onClose={() => setOpen(false)}
+        title={title}
+        projects={projects}
+        selectedId={selectedProjectId}
+        onSelect={pick}
+        noneLabel={allOption ? t("projects.all") : undefined}
+      />
     </View>
   );
 }

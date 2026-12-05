@@ -6,12 +6,10 @@ import React, {
   useState,
 } from "react";
 import {
-  Modal,
   View,
   Text,
   TextInput,
   TouchableOpacity,
-  Pressable,
   ScrollView,
   ActivityIndicator,
 } from "react-native";
@@ -26,7 +24,10 @@ import { formatMoney } from "../../../utils/billingTotals";
 import { getDateLocale } from "../../../utils/dateLocale";
 import { createStyles, PRIMARY, mutedInk } from "./billingForm.styles";
 import { useTheme } from "../../../theme/ThemeContext";
-import { SheetPressable } from "../../../components/common/SheetSlideIn/SheetSlideIn";
+import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
+
+// The sheet's own gap spaces the blocks; drop the search bar's margin.
+const FLUSH = { marginBottom: 0 };
 
 // Pick an article from the company catalogue onto an invoice/offer row — the
 // same list the web form offers in its row dropdown. Picking fills the row's
@@ -102,77 +103,66 @@ export default function ArticlePickerModal({
   }, [articles, search, filter]);
 
   return (
-    <Modal
+    <BottomSheet
       visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
+      onClose={onClose}
+      title={t("billing.selectArticle")}
     >
-      <Pressable style={styles.modalOverlay} onPress={onClose}>
-        <SheetPressable style={styles.modalSheet} onPress={() => {}}>
-          <View style={styles.grab} />
-          <Text style={styles.modalTitle}>{t("billing.selectArticle")}</Text>
+      <View style={[styles.searchBar, FLUSH]}>
+        <Icon name="search" size={18} color={mutedInk(theme.content)} />
+        <TextInput
+          style={styles.searchInput}
+          value={search}
+          onChangeText={setSearch}
+          placeholder={t("billing.searchArticle")}
+          placeholderTextColor={mutedInk(theme.content)}
+        />
+      </View>
 
-          <View style={styles.searchBar}>
-            <Icon name="search" size={18} color={mutedInk(theme.content)} />
-            <TextInput
-              style={styles.searchInput}
-              value={search}
-              onChangeText={setSearch}
-              placeholder={t("billing.searchArticle")}
-              placeholderTextColor={mutedInk(theme.content)}
-            />
-          </View>
-
-          {loading ? (
-            <ActivityIndicator color={PRIMARY} style={{ marginTop: 24 }} />
+      {loading ? (
+        <ActivityIndicator color={PRIMARY} style={{ marginTop: 24 }} />
+      ) : (
+        <ScrollView keyboardShouldPersistTaps="handled">
+          {filtered.length === 0 ? (
+            <Text style={[styles.clientMeta, { paddingVertical: 16 }]}>
+              {t("billing.noArticles")}
+            </Text>
           ) : (
-            <ScrollView keyboardShouldPersistTaps="handled">
-              {filtered.length === 0 ? (
-                <Text style={[styles.clientMeta, { paddingVertical: 16 }]}>
-                  {t("billing.noArticles")}
-                </Text>
-              ) : (
-                filtered.map((article, index) => (
-                  <TouchableOpacity
-                    key={article._id || article.id || article.articleNumber}
-                    style={[
-                      styles.clientRow,
-                      index === filtered.length - 1 && styles.clientRowLast,
-                      { flexDirection: "row", alignItems: "center" },
-                    ]}
-                    onPress={() => onSelect(article)}
-                  >
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.clientName} numberOfLines={1}>
-                        {article.name || article.articleNumber || "—"}
-                      </Text>
-                      <Text style={styles.clientMeta} numberOfLines={1}>
-                        {[
-                          article.articleNumber,
-                          showPrice &&
-                            formatMoney(
-                              article[priceKey] || 0,
-                              getDateLocale(),
-                            ),
-                          article.unit,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </Text>
-                    </View>
-                    <Icon
-                      name="chevron-right"
-                      size={20}
-                      color={mutedInk(theme.content)}
-                    />
-                  </TouchableOpacity>
-                ))
-              )}
-            </ScrollView>
+            filtered.map((article, index) => (
+              <TouchableOpacity
+                key={article._id || article.id || article.articleNumber}
+                style={[
+                  styles.clientRow,
+                  index === filtered.length - 1 && styles.clientRowLast,
+                  { flexDirection: "row", alignItems: "center" },
+                ]}
+                onPress={() => onSelect(article)}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.clientName} numberOfLines={1}>
+                    {article.name || article.articleNumber || "—"}
+                  </Text>
+                  <Text style={styles.clientMeta} numberOfLines={1}>
+                    {[
+                      article.articleNumber,
+                      showPrice &&
+                        formatMoney(article[priceKey] || 0, getDateLocale()),
+                      article.unit,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </Text>
+                </View>
+                <Icon
+                  name="chevron-right"
+                  size={20}
+                  color={mutedInk(theme.content)}
+                />
+              </TouchableOpacity>
+            ))
           )}
-        </SheetPressable>
-      </Pressable>
-    </Modal>
+        </ScrollView>
+      )}
+    </BottomSheet>
   );
 }

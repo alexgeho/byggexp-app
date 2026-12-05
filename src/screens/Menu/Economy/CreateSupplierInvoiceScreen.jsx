@@ -10,7 +10,7 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 
 import { useFeedback } from "../../../contexts/FeedbackContext";
 import { useTheme } from "../../../theme/ThemeContext";
-import { projectService, supplierInvoiceService } from "../../../services";
+import { supplierInvoiceService } from "../../../services";
 import {
   FieldCard,
   FieldRow,
@@ -19,7 +19,7 @@ import { Button, FormHeader, FormScreen } from "../../../components/common/ui";
 import { layout } from "../../../theme/spacing";
 import { getApiErrorMessage } from "../../../utils/apiError";
 import { pickUploadAssets } from "../../../utils/uploadPicker";
-import ProjectPickerModal from "./ProjectPickerModal";
+import { ProjectPicker } from "../../../components/common/ProjectPicker/ProjectPicker";
 
 const toIsoDate = (date) => date.toISOString().slice(0, 10);
 const addDays = (days) => {
@@ -44,7 +44,6 @@ export default function CreateSupplierInvoiceScreen() {
   const editingId = editing?._id || editing?.id || null;
 
   const [saving, setSaving] = useState(false);
-  const [projects, setProjects] = useState([]);
   const [projectPickerVisible, setProjectPickerVisible] = useState(false);
   const [attachments, setAttachments] = useState([]);
   const [form, setForm] = useState({
@@ -61,19 +60,6 @@ export default function CreateSupplierInvoiceScreen() {
     projectId: null,
     projectName: "",
   });
-
-  useEffect(() => {
-    let active = true;
-    projectService
-      .getMyProjects()
-      .then((list) => {
-        if (active) setProjects(Array.isArray(list) ? list : []);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
 
   useEffect(
     function prefillFromInvoice() {
@@ -302,11 +288,11 @@ export default function CreateSupplierInvoiceScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <ProjectPickerModal
+      <ProjectPicker
         visible={projectPickerVisible}
-        projects={projects}
-        selectedProjectId={form.projectId}
+        selectedId={form.projectId}
         onClose={() => setProjectPickerVisible(false)}
+        noneLabel={t("billing.noProject")}
         onSelect={(picked) => {
           setProjectPickerVisible(false);
           setForm((previous) => ({

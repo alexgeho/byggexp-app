@@ -53,6 +53,8 @@ import {
 //                "mci:<name>" for a MaterialCommunityIcons glyph
 //   leftAction   { icon, label, color, onPress } revealed by swiping RIGHT —
 //                the Mail-style counterpart to the delete swipe
+//   canDelete    (item) => bool — rows where swipe-delete is off (yourself)
+//   emptySubtitle second, smaller line under emptyText
 // The single gap between anything in a list — from the app's one scale.
 const ROW_GAP = layout.betweenCards;
 
@@ -81,6 +83,8 @@ export function EntityListScreen({
   leftAction,
   hideBack = false,
   addIcon,
+  canDelete,
+  emptySubtitle,
 }) {
   const { t } = useTranslation();
   const navigation = useNavigation();
@@ -136,13 +140,14 @@ export function EntityListScreen({
   const renderRow = useCallback(
     (item) => {
       const card = renderCard(item);
-      if (!onDelete && !leftAction) {
+      const deletable = Boolean(onDelete) && (!canDelete || canDelete(item));
+      if (!deletable && !leftAction) {
         return <View style={styles.rowGap}>{card}</View>;
       }
       return (
         <Swipeable
           renderRightActions={
-            onDelete ? () => renderDeleteAction(item) : undefined
+            deletable ? () => renderDeleteAction(item) : undefined
           }
           renderLeftActions={
             leftAction ? () => renderLeftAction(item) : undefined
@@ -159,6 +164,7 @@ export function EntityListScreen({
     },
     [
       onDelete,
+      canDelete,
       leftAction,
       renderCard,
       renderDeleteAction,
@@ -170,6 +176,9 @@ export function EntityListScreen({
   const emptyComponent = (
     <View style={styles.emptyState}>
       <Text style={styles.emptyTitle}>{emptyText}</Text>
+      {emptySubtitle ? (
+        <Text style={styles.emptySubtitle}>{emptySubtitle}</Text>
+      ) : null}
     </View>
   );
 
@@ -269,7 +278,8 @@ export function EntityListScreen({
                       color="#FFFFFF"
                     />
                   ) : (
-                    <Icon name={addIcon} size={28} color="#FFFFFF" />
+                    // Same size as BottomBar's default "+".
+                    <Icon name={addIcon} size={33} color="#FFFFFF" />
                   )
               : undefined
           }
@@ -393,6 +403,12 @@ const createStyles = (c) =>
     },
     emptyTitle: {
       fontSize: 15,
+      color: c.textMuted,
+      textAlign: "center",
+    },
+    emptySubtitle: {
+      marginTop: space.xs,
+      fontSize: 14,
       color: c.textMuted,
       textAlign: "center",
     },

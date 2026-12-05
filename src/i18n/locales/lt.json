@@ -27,6 +27,7 @@
     "files": "Failai"
   },
   "common": {
+    "shareDocument": "Atsisiųsti / dalintis",
     "goBack": "Atgal",
     "save": "Išsaugoti",
     "cancel": "Atšaukti",
@@ -1271,7 +1272,6 @@
     "filterByCustomer": "Filtruoti pagal klientą",
     "deleteFailed": "Nepavyko ištrinti dokumento.",
     "sendByEmail": "Siųsti el. paštu",
-    "shareDocument": "Atsisiųsti / dalintis",
     "creditInvoice": "Kredituoti",
     "markPaid": "Pažymėti apmokėta",
     "copyDocument": "Kopijuoti",
@@ -1955,7 +1955,6 @@
     "showLess": "rodyti mažiau",
     "pointsLeft_one": "Liko {{count}} punktas",
     "pointsLeft_other": "Liko {{count}} punktų",
-    "sharePdf": "Bendrinti PDF",
     "readingContract": "Skaitoma sutartis…",
     "creatingPoints": "Kuriami kontrolės punktai…",
     "readFailedShort": "Nepavyko nuskaityti failo",

@@ -27,6 +27,7 @@
     "files": "Pliki"
   },
   "common": {
+    "shareDocument": "Pobierz / udostępnij",
     "goBack": "Wstecz",
     "save": "Zapisz",
     "cancel": "Anuluj",
@@ -1271,7 +1272,6 @@
     "filterByCustomer": "Filtruj według klienta",
     "deleteFailed": "Nie udało się usunąć dokumentu.",
     "sendByEmail": "Wyślij e-mailem",
-    "shareDocument": "Pobierz / udostępnij",
     "creditInvoice": "Koryguj",
     "markPaid": "Oznacz jako opłaconą",
     "copyDocument": "Kopiuj",
@@ -1955,7 +1955,6 @@
     "showLess": "pokaż mniej",
     "pointsLeft_one": "Został {{count}} punkt",
     "pointsLeft_other": "Zostało {{count}} punktów",
-    "sharePdf": "Udostępnij PDF",
     "readingContract": "Czytanie umowy…",
     "creatingPoints": "Tworzenie punktów kontrolnych…",
     "readFailedShort": "Nie udało się odczytać pliku",

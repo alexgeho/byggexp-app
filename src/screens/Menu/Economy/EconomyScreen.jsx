@@ -1,17 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  View,
-  Text,
-  TextInput,
-  ScrollView,
-  TouchableOpacity,
-  Pressable,
-  Modal,
-} from "react-native";
+import { Alert, View, Text, ScrollView, TouchableOpacity } from "react-native";
 import Icon from "react-native-vector-icons/Feather";
 import {
   useFocusEffect,
@@ -27,7 +15,7 @@ import { createStyles } from "./EconomyScreen.styles";
 import { downloadAndShareDocument } from "../../../utils/documentPreview";
 import { API_BASE_URL } from "../../../config/env";
 import { useTheme } from "../../../theme/ThemeContext";
-import { SheetPressable } from "../../../components/common/SheetSlideIn/SheetSlideIn";
+import DocumentActionSheet from "./DocumentActionSheet";
 
 const OFFER_STATUS_TONE = {
   draft: "draft",
@@ -81,10 +69,6 @@ export default function EconomyScreen() {
   const [statusFilter, setStatusFilter] = useState(null);
   // The document whose action sheet is open, and whether one is running.
   const [actionItem, setActionItem] = useState(null);
-  // The credit step inside the sheet: null = the normal action list,
-  // "choose" = full or partial, "partial" = the amount field.
-  const [creditMode, setCreditMode] = useState(null);
-  const [creditAmount, setCreditAmount] = useState("");
   const [busyAction, setBusyAction] = useState(false);
   // Kundtyp filter — "all" | "company" | "private".
   const [clientTypeFilter, setClientTypeFilter] = useState("all");
@@ -310,11 +294,7 @@ export default function EconomyScreen() {
   // the invoice form: the whole point is to check it and send it to the same
   // customer. Before, the sheet just closed and the list reloaded — the screen
   // "blinked" and the new credit note sat somewhere in the drafts.
-  const closeSheet = () => {
-    setActionItem(null);
-    setCreditMode(null);
-    setCreditAmount("");
-  };
+  const closeSheet = () => setActionItem(null);
 
   const creditDocument = async (item, amountExclVat) => {
     setBusyAction(true);
@@ -509,193 +489,62 @@ export default function EconomyScreen() {
 
       {/* Tap a document → what can be done with it: send it by mail, hand
           the PDF to the share sheet, or mark an invoice paid. */}
-      <Modal
+      <DocumentActionSheet
         visible={Boolean(actionItem)}
-        transparent
-        animationType="fade"
-        onRequestClose={closeSheet}
-      >
-        <KeyboardAvoidingView
-          style={styles.modalKeyboard}
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-        >
-          <Pressable style={styles.modalOverlay} onPress={closeSheet}>
-            <SheetPressable style={styles.modalSheet} onPress={() => {}}>
-              <View style={styles.grab} />
-
-              {busyAction ? (
-                <ActivityIndicator
-                  color={theme.colors.primary}
-                  style={{ marginVertical: 18 }}
-                />
-              ) : creditMode === "choose" ? (
-                <>
-                  <TouchableOpacity
-                    style={styles.actionRow}
-                    onPress={() => creditDocument(actionItem)}
-                    activeOpacity={0.8}
-                  >
-                    <Icon
-                      name="rotate-ccw"
-                      size={20}
-                      color={theme.colors.primary}
-                    />
-                    <Text style={styles.actionRowText}>
-                      {t("supplierInvoices.creditFull")}
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={styles.actionRow}
-                    onPress={() => setCreditMode("partial")}
-                    activeOpacity={0.8}
-                  >
-                    <Icon
-                      name="divide-circle"
-                      size={20}
-                      color={theme.colors.primary}
-                    />
-                    <Text style={styles.actionRowText}>
-                      {t("supplierInvoices.creditPartly")}
-                    </Text>
-                  </TouchableOpacity>
-                </>
-              ) : creditMode === "partial" ? (
-                <>
-                  <Text style={styles.creditTitle}>
-                    {t("supplierInvoices.creditPartly")}
-                  </Text>
-                  <TextInput
-                    style={styles.creditInput}
-                    value={creditAmount}
-                    onChangeText={setCreditAmount}
-                    keyboardType="decimal-pad"
-                    placeholder={t("supplierInvoices.amountExclVat")}
-                    placeholderTextColor={theme.content.placeholder}
-                    autoFocus
-                  />
-                  <TouchableOpacity
-                    style={styles.creditButton}
-                    onPress={() =>
-                      creditDocument(
-                        actionItem,
-                        Number(String(creditAmount).replace(",", ".")) || 0,
-                      )
-                    }
-                    activeOpacity={0.85}
-                  >
-                    <Text style={styles.creditButtonText}>
-                      {t("economy.creditInvoice")}
-                    </Text>
-                  </TouchableOpacity>
-                </>
-              ) : (
-                <>
-                  <TouchableOpacity
-                    style={styles.actionRow}
-                    onPress={() => sendByEmail(actionItem)}
-                    activeOpacity={0.8}
-                  >
-                    <Icon name="mail" size={20} color={theme.colors.primary} />
-                    <Text style={styles.actionRowText}>
-                      {t("economy.sendByEmail", "Skicka via e-post")}
-                    </Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={styles.actionRow}
-                    onPress={() => shareDocument(actionItem)}
-                    activeOpacity={0.8}
-                  >
-                    <Icon
-                      name="share-2"
-                      size={20}
-                      color={theme.colors.primary}
-                    />
-                    <Text style={styles.actionRowText}>
-                      {t("economy.shareDocument", "Ladda ner / dela")}
-                    </Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={styles.actionRow}
-                    onPress={() => copyDocument(actionItem)}
-                    activeOpacity={0.8}
-                  >
-                    <Icon name="copy" size={20} color={theme.colors.primary} />
-                    <Text style={styles.actionRowText}>
-                      {t("economy.copyDocument", "Kopiera")}
-                    </Text>
-                  </TouchableOpacity>
-
-                  {actionItem?.status === "draft" ? (
-                    <TouchableOpacity
-                      style={styles.actionRow}
-                      onPress={() => editDocument(actionItem)}
-                      activeOpacity={0.8}
-                    >
-                      <Icon
-                        name="edit-2"
-                        size={20}
-                        color={theme.colors.primary}
-                      />
-                      <Text style={styles.actionRowText}>
-                        {t("common.edit", "Redigera")}
-                      </Text>
-                    </TouchableOpacity>
-                  ) : null}
-
-                  {!isOffers &&
-                  actionItem?.status !== "draft" &&
-                  !actionItem?.creditOfNumber ? (
-                    <TouchableOpacity
-                      style={styles.actionRow}
-                      onPress={() => setCreditMode("choose")}
-                      activeOpacity={0.8}
-                    >
-                      <Icon
-                        name="rotate-ccw"
-                        size={20}
-                        color={theme.colors.primary}
-                      />
-                      <Text style={styles.actionRowText}>
-                        {t("economy.creditInvoice", "Kreditera")}
-                      </Text>
-                    </TouchableOpacity>
-                  ) : null}
-
-                  {actionItem?.status === "draft" ? (
-                    <TouchableOpacity
-                      style={styles.actionRow}
-                      onPress={() => confirmDelete(actionItem)}
-                      activeOpacity={0.8}
-                    >
-                      <Icon name="trash-2" size={20} color="#E5484D" />
-                      <Text
-                        style={[styles.actionRowText, styles.actionRowDanger]}
-                      >
-                        {t("common.delete", "Ta bort")}
-                      </Text>
-                    </TouchableOpacity>
-                  ) : null}
-
-                  {!isOffers && actionItem?.status !== "paid" ? (
-                    <TouchableOpacity
-                      style={styles.actionRow}
-                      onPress={() => markPaid(actionItem)}
-                      activeOpacity={0.8}
-                    >
-                      <Icon name="check-circle" size={20} color="#04B251" />
-                      <Text style={styles.actionRowText}>
-                        {t("economy.markPaid", "Markera som betald")}
-                      </Text>
-                    </TouchableOpacity>
-                  ) : null}
-                </>
-              )}
-            </SheetPressable>
-          </Pressable>
-        </KeyboardAvoidingView>
-      </Modal>
+        onClose={closeSheet}
+        busy={busyAction}
+        onCreditFull={() => creditDocument(actionItem)}
+        onCreditPartial={(amount) => creditDocument(actionItem, amount)}
+        actions={[
+          {
+            key: "mail",
+            icon: "mail",
+            label: t("economy.sendByEmail", "Skicka via e-post"),
+            onPress: () => sendByEmail(actionItem),
+          },
+          {
+            key: "share",
+            icon: "share",
+            label: t("common.shareDocument"),
+            onPress: () => shareDocument(actionItem),
+          },
+          {
+            key: "copy",
+            icon: "copy",
+            label: t("economy.copyDocument", "Kopiera"),
+            onPress: () => copyDocument(actionItem),
+          },
+          actionItem?.status === "draft" && {
+            key: "edit",
+            icon: "edit-2",
+            label: t("common.edit", "Redigera"),
+            onPress: () => editDocument(actionItem),
+          },
+          !isOffers &&
+            actionItem?.status !== "draft" &&
+            !actionItem?.creditOfNumber && {
+              key: "credit",
+              icon: "rotate-ccw",
+              label: t("economy.creditInvoice", "Kreditera"),
+              opens: "credit",
+            },
+          actionItem?.status === "draft" && {
+            key: "delete",
+            icon: "trash-2",
+            label: t("common.delete", "Ta bort"),
+            danger: true,
+            onPress: () => confirmDelete(actionItem),
+          },
+          !isOffers &&
+            actionItem?.status !== "paid" && {
+              key: "paid",
+              icon: "check-circle",
+              iconColor: "#04B251",
+              label: t("economy.markPaid", "Markera som betald"),
+              onPress: () => markPaid(actionItem),
+            },
+        ]}
+      />
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
   View,
@@ -6,33 +6,27 @@ import {
   TextInput,
   TouchableOpacity,
   Modal,
-  FlatList,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   ActivityIndicator,
   Keyboard,
 } from "react-native";
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { useTranslation } from "react-i18next";
 import Icon from "react-native-vector-icons/Feather";
 import { AppIcon } from "../../../components/common/AppIcon";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import { BackButton } from "../../../components/common/BackButton/BackButton";
-import { PersonListItem } from "../../../components/common/PersonListItem/PersonListItem";
 import { HeaderCheckButton } from "../../../components/common/ui";
-import { getWorkerStatusBadge } from "../../../utils/workerStatusBadge";
 import { createStyles, floatingLabelAnim } from "./CreateProjectScreen.styles";
 import { LocationMapPicker, getDeviceCoordinate } from "./LocationMapPicker";
 import { RadiusSlider } from "./RadiusSlider";
 import { useTheme } from "../../../theme/ThemeContext";
 import { onDark } from "../../../theme/colorUtils";
 import { getDateLocale } from "../../../utils/dateLocale";
-import { SheetView } from "../../../components/common/SheetSlideIn/SheetSlideIn";
+import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
 
 const useThemedStyles = () => {
   const { theme } = useTheme();
@@ -55,50 +49,38 @@ export const ProjectDatePickerModal = ({
   const styles = useThemedStyles();
   const { t } = useTranslation();
   return (
-    <Modal
+    <BottomSheet
       visible={showStart || showEnd}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
+      onClose={onClose}
+      title={
+        showStart ? t("createProject.startDate") : t("createProject.endDate")
+      }
     >
-      <View style={styles.datePickerOverlay}>
-        <View style={styles.datePickerCard}>
-          <Text style={styles.datePickerTitle}>
-            {showStart
-              ? t("createProject.startDate")
-              : t("createProject.endDate")}
-          </Text>
-          <DateTimePicker
-            value={
-              showStart ? beginningDate || new Date() : endDate || new Date()
-            }
-            mode="date"
-            locale={getDateLocale()}
-            display={DATE_PICKER_DISPLAY}
-            onChange={(event, date) => {
-              if (!date) {
-                return;
-              }
-              if (showStart) {
-                setBeginningDate(date);
-              } else if (showEnd) {
-                setEndDate(date);
-              }
-            }}
-          />
-          <View style={styles.datePickerActions}>
-            <TouchableOpacity
-              style={styles.datePickerSecondaryButton}
-              onPress={onClose}
-            >
-              <Text style={styles.datePickerSecondaryButtonText}>
-                {t("common.done")}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-    </Modal>
+      <DateTimePicker
+        value={showStart ? beginningDate || new Date() : endDate || new Date()}
+        mode="date"
+        locale={getDateLocale()}
+        display={DATE_PICKER_DISPLAY}
+        onChange={(event, date) => {
+          if (!date) {
+            return;
+          }
+          if (showStart) {
+            setBeginningDate(date);
+          } else if (showEnd) {
+            setEndDate(date);
+          }
+        }}
+      />
+      <TouchableOpacity
+        style={styles.datePickerSecondaryButton}
+        onPress={onClose}
+      >
+        <Text style={styles.datePickerSecondaryButtonText}>
+          {t("common.done")}
+        </Text>
+      </TouchableOpacity>
+    </BottomSheet>
   );
 };
 
@@ -115,45 +97,39 @@ export const WorkTimePickerModal = ({
   const styles = useThemedStyles();
   const { t } = useTranslation();
   return (
-    <Modal
+    <BottomSheet
       visible={showStart || showEnd}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
+      onClose={onClose}
+      title={
+        showStart
+          ? t("createProject.workDayStarts")
+          : t("createProject.workDayEnds")
+      }
     >
-      <View style={styles.datePickerOverlay}>
-        <View style={styles.datePickerCard}>
-          <Text style={styles.datePickerTitle}>
-            {showStart
-              ? t("createProject.workDayStarts")
-              : t("createProject.workDayEnds")}
-          </Text>
-          <DateTimePicker
-            value={showStart ? startTime : endTime}
-            mode="time"
-            display={TIME_PICKER_DISPLAY}
-            onChange={(_event, date) => {
-              if (!date) {
-                return;
-              }
-              if (showStart) {
-                setStartTime(date);
-              } else {
-                setEndTime(date);
-              }
-            }}
-          />
-          <TouchableOpacity
-            style={styles.datePickerSecondaryButton}
-            onPress={onClose}
-          >
-            <Text style={styles.datePickerSecondaryButtonText}>
-              {t("common.done")}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </Modal>
+      <DateTimePicker
+        value={showStart ? startTime : endTime}
+        mode="time"
+        display={TIME_PICKER_DISPLAY}
+        onChange={(_event, date) => {
+          if (!date) {
+            return;
+          }
+          if (showStart) {
+            setStartTime(date);
+          } else {
+            setEndTime(date);
+          }
+        }}
+      />
+      <TouchableOpacity
+        style={styles.datePickerSecondaryButton}
+        onPress={onClose}
+      >
+        <Text style={styles.datePickerSecondaryButtonText}>
+          {t("common.done")}
+        </Text>
+      </TouchableOpacity>
+    </BottomSheet>
   );
 };
 
@@ -179,346 +155,6 @@ export const FieldIcon = ({ library = "feather", name, size = 20, color }) => {
 
 // isImageDocument / getDocumentTypeMeta now live in utils/documentPreview
 // (shared, DRY).
-
-export const ToolsListModal = memo(function ToolsListModal({
-  visible,
-  onClose,
-  selectedTools,
-  toggleSelection,
-  onSave,
-  toolSearch,
-  onToolSearchChange,
-  filteredTools,
-  checkboxStyle,
-  checkboxSelectedStyle,
-}) {
-  const { t } = useTranslation();
-  const styles = useThemedStyles();
-  const { theme } = useTheme();
-  return (
-    <Modal
-      animationType="slide"
-      transparent={false}
-      visible={visible}
-      onRequestClose={onClose}
-    >
-      <SafeAreaView style={styles.workersModalContainer}>
-        <View style={styles.workersModalHeader}>
-          <BackButton
-            backgroundColor={theme.content.surfaceMuted}
-            tint={"light"}
-            borderColor="#FFFFFF50"
-            onPress={onClose}
-            iconSource={require("../../../assets/Arrow-left.png")}
-          />
-          <Text style={styles.workersModalTitle}>
-            {t("createProject.attachToolsTitle")}
-          </Text>
-          <HeaderCheckButton onPress={onSave} />
-        </View>
-
-        <View style={styles.workersSearchBar}>
-          <Icon
-            name="search"
-            size={18}
-            color={onDark(
-              theme.content,
-              theme.content.textMuted,
-              "rgba(5, 45, 80, 0.5)",
-            )}
-          />
-          <TextInput
-            value={toolSearch}
-            onChangeText={onToolSearchChange}
-            placeholder={t("createProject.searchInstruments")}
-            placeholderTextColor={onDark(
-              theme.content,
-              theme.content.placeholder,
-              "rgba(5, 45, 80, 0.5)",
-            )}
-            style={styles.workersSearchInput}
-          />
-        </View>
-
-        <FlatList
-          data={filteredTools}
-          keyExtractor={(item) => item._id}
-          contentContainerStyle={styles.workersListContent}
-          keyboardShouldPersistTaps="handled"
-          extraData={selectedTools}
-          renderItem={({ item }) => {
-            const toolId = item._id;
-            const isSelected = selectedTools.includes(toolId);
-
-            return (
-              <TouchableOpacity
-                style={styles.workerCard}
-                onPress={() => toggleSelection(toolId)}
-                activeOpacity={0.85}
-              >
-                <View style={styles.workerCardInfo}>
-                  <Text numberOfLines={1} style={styles.workerCardName}>
-                    {item.name || t("createProject.unnamedInstrument")}
-                  </Text>
-                  {item.notes ? (
-                    <Text numberOfLines={1} style={styles.workerCardProfession}>
-                      {item.notes}
-                    </Text>
-                  ) : null}
-                </View>
-                <View
-                  style={[
-                    styles.workerCheckbox,
-                    checkboxStyle,
-                    isSelected && styles.workerCheckboxSelected,
-                    isSelected && checkboxSelectedStyle,
-                  ]}
-                >
-                  {isSelected ? (
-                    <Icon name="check" size={12} color="#FFFFFF" />
-                  ) : null}
-                </View>
-              </TouchableOpacity>
-            );
-          }}
-          ListEmptyComponent={
-            <View style={styles.workersEmptyState}>
-              <Text style={styles.workersEmptyText}>
-                {t("tools.emptyTitle")}
-              </Text>
-            </View>
-          }
-        />
-      </SafeAreaView>
-    </Modal>
-  );
-});
-
-export const WorkersListModal = memo(function WorkersListModal({
-  visible,
-  onClose,
-  selectedWorkers,
-  toggleSelection,
-  onSave,
-  workerSearch,
-  onWorkerSearchChange,
-  filteredWorkers,
-  checkboxStyle,
-  checkboxSelectedStyle,
-}) {
-  const { t } = useTranslation();
-  const styles = useThemedStyles();
-  const { theme } = useTheme();
-  return (
-    <Modal
-      animationType="slide"
-      transparent={false}
-      visible={visible}
-      onRequestClose={onClose}
-    >
-      <SafeAreaView style={styles.workersModalContainer}>
-        <View style={styles.workersModalHeader}>
-          <BackButton
-            backgroundColor={theme.content.surfaceMuted}
-            tint={"light"}
-            borderColor="#FFFFFF50"
-            onPress={onClose}
-            iconSource={require("../../../assets/Arrow-left.png")}
-          />
-          <Text style={styles.workersModalTitle}>
-            {t("createProject.projectTeamTitle")}
-          </Text>
-          <HeaderCheckButton onPress={onSave} />
-        </View>
-
-        <View style={styles.workersSearchBar}>
-          <Icon
-            name="search"
-            size={18}
-            color={onDark(
-              theme.content,
-              theme.content.textMuted,
-              "rgba(5, 45, 80, 0.5)",
-            )}
-          />
-          <TextInput
-            value={workerSearch}
-            onChangeText={onWorkerSearchChange}
-            placeholder={t("createProject.searchWorkers")}
-            placeholderTextColor={onDark(
-              theme.content,
-              theme.content.placeholder,
-              "rgba(5, 45, 80, 0.5)",
-            )}
-            style={styles.workersSearchInput}
-          />
-        </View>
-
-        <FlatList
-          data={filteredWorkers}
-          keyExtractor={(item) => item._id}
-          contentContainerStyle={styles.workersListContent}
-          keyboardShouldPersistTaps="handled"
-          extraData={selectedWorkers}
-          renderItem={({ item }) => (
-            <PersonListItem
-              person={item}
-              subtitle={item.profession || t("employees.noProfession")}
-              statusBadge={getWorkerStatusBadge(item, null, t, theme.content)}
-              selectable
-              selected={selectedWorkers.includes(item._id)}
-              onPress={() => toggleSelection(item._id)}
-            />
-          )}
-          ListEmptyComponent={
-            <View style={styles.workersEmptyState}>
-              <Text style={styles.workersEmptyText}>
-                {t("workers.notFound")}
-              </Text>
-            </View>
-          }
-        />
-      </SafeAreaView>
-    </Modal>
-  );
-});
-
-export const CompaniesListModal = ({
-  visible,
-  onClose,
-  onSelect,
-  selectedCompanyId,
-  companies,
-}) => {
-  const { t } = useTranslation();
-  const styles = useThemedStyles();
-  return (
-    <Modal
-      animationType="fade"
-      transparent={true}
-      visible={visible}
-      onRequestClose={onClose}
-    >
-      <View style={styles.modalOverlay}>
-        <SheetView style={styles.modalContent}>
-          <Text style={styles.modalTitle}>
-            {t("createProject.selectClientCompany")}
-          </Text>
-          <FlatList
-            data={companies}
-            keyExtractor={(item) => item._id}
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                style={[
-                  styles.userItem,
-                  selectedCompanyId === item._id && styles.selectedUserItem,
-                ]}
-                onPress={() => onSelect(item._id)}
-              >
-                <Text style={styles.userName}>{item.name}</Text>
-              </TouchableOpacity>
-            )}
-            ListEmptyComponent={
-              <Text style={styles.emptyListText}>
-                {t("createProject.noCompanies")}
-              </Text>
-            }
-          />
-          <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-            <Text style={styles.closeButtonText}>
-              {t("createProject.close")}
-            </Text>
-          </TouchableOpacity>
-        </SheetView>
-      </View>
-    </Modal>
-  );
-};
-
-export const SingleUserPickerModal = ({
-  visible,
-  onClose,
-  title,
-  searchValue,
-  onSearchChange,
-  selectedUserId,
-  onSelect,
-  data,
-  checkboxStyle,
-  checkboxSelectedStyle,
-}) => {
-  const { t } = useTranslation();
-  const styles = useThemedStyles();
-  const { theme } = useTheme();
-  return (
-    <Modal
-      animationType="slide"
-      transparent={false}
-      visible={visible}
-      onRequestClose={onClose}
-    >
-      <SafeAreaView style={styles.workersModalContainer}>
-        <View style={styles.workersModalHeader}>
-          <BackButton
-            backgroundColor={theme.content.surfaceMuted}
-            tint={"light"}
-            borderColor="#FFFFFF50"
-            onPress={onClose}
-            iconSource={require("../../../assets/Arrow-left.png")}
-          />
-          <Text style={styles.workersModalTitle}>{title}</Text>
-          <View style={styles.placeholder} />
-        </View>
-
-        <View style={styles.workersSearchBar}>
-          <Icon
-            name="search"
-            size={18}
-            color={onDark(
-              theme.content,
-              theme.content.textMuted,
-              "rgba(5, 45, 80, 0.5)",
-            )}
-          />
-          <TextInput
-            value={searchValue}
-            onChangeText={onSearchChange}
-            placeholder={t("createProject.searchWorkers")}
-            placeholderTextColor={onDark(
-              theme.content,
-              theme.content.placeholder,
-              "rgba(5, 45, 80, 0.5)",
-            )}
-            style={styles.workersSearchInput}
-          />
-        </View>
-
-        <FlatList
-          data={data}
-          keyExtractor={(item) => item._id}
-          contentContainerStyle={styles.workersListContent}
-          renderItem={({ item }) => (
-            <PersonListItem
-              person={item}
-              subtitle={item.profession || t("employees.noProfession")}
-              statusBadge={getWorkerStatusBadge(item, null, t, theme.content)}
-              selectable
-              selected={selectedUserId === item._id}
-              onPress={() => onSelect(item._id)}
-            />
-          )}
-          ListEmptyComponent={
-            <View style={styles.workersEmptyState}>
-              <Text style={styles.workersEmptyText}>
-                {t("workers.notFound")}
-              </Text>
-            </View>
-          }
-        />
-      </SafeAreaView>
-    </Modal>
-  );
-};
 
 // Full-screen address picker: search field + suggestion list + activation-area
 // radius slider. All data (suggestions, loading flags, selection) is owned by

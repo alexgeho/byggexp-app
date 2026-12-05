@@ -157,35 +157,11 @@ export function createStyles(theme) {
       fontWeight: "500",
     },
     // Job-title editor modal
-    titleModalOverlay: {
-      flex: 1,
-      justifyContent: "center",
-      alignItems: "center",
-      paddingHorizontal: 24,
-    },
-    titleModalBackdrop: {
-      ...StyleSheet.absoluteFillObject,
-      backgroundColor: "rgba(0,0,0,0.45)",
-    },
-    titleModalCard: {
-      width: "100%",
-      maxWidth: 420,
-      backgroundColor: c.card,
-      borderRadius: 20,
-      padding: 20,
-    },
-    titleModalTitle: {
-      color: c.textPrimary,
-      fontSize: 18,
-      fontWeight: "700",
-      fontFamily: theme.text.fontFamily.bold,
-    },
     titleModalSubtitle: {
       color: c.textMuted,
       fontSize: 14,
-      marginTop: 6,
-      marginBottom: 16,
       lineHeight: 20,
+      textAlign: "center",
     },
     titleModalInput: {
       backgroundColor: c.inputSurface,
@@ -198,7 +174,6 @@ export function createStyles(theme) {
     titleModalActions: {
       flexDirection: "row",
       justifyContent: "flex-end",
-      marginTop: 20,
       gap: 12,
     },
     titleModalButton: {

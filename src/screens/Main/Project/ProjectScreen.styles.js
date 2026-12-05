@@ -26,30 +26,6 @@ export const createStyles = (c) =>
       marginTop: 12,
       color: c.textMuted,
     },
-    tabScroll: {
-      width: "100%",
-      flexGrow: 0,
-    },
-    tabContainer: {
-      flexDirection: "row",
-      gap: 8,
-      paddingRight: 12,
-    },
-    tabButton: {
-      paddingVertical: 9,
-      paddingHorizontal: 16,
-      backgroundColor: c.surfaceMuted,
-      borderRadius: 999,
-      borderWidth: 1,
-      borderColor: c.surface,
-    },
-    activeTab: {
-      borderColor: c.accent,
-    },
-    tabText: {
-      color: c.textPrimary,
-      textAlign: "center",
-    },
     tabLoading: {
       paddingVertical: 40,
       alignItems: "center",

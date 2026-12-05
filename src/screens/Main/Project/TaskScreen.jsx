@@ -5,7 +5,6 @@ import {
   ActivityIndicator,
   Alert,
   Image,
-  Linking,
   ScrollView,
   Text,
   TextInput,
@@ -21,6 +20,7 @@ import AuthContext from "../../../contexts/AuthContext";
 import { useFeedback } from "../../../contexts/FeedbackContext";
 import { projectService, taskService } from "../../../services";
 import { HeaderCheckButton } from "../../../components/common/ui/HeaderCheckButton";
+import { PeriodTabs } from "../../../components/common/PeriodTabs/PeriodTabs";
 import {
   DateTimeFieldModal,
   ProjectPickerModal,
@@ -30,7 +30,7 @@ import {
   getDocumentName,
   getDocumentTypeMeta,
   isImageDocument,
-  isPdfDocument,
+  openDocument,
 } from "../../../utils/documentPreview";
 import { createStyles } from "./TaskScreen.styles";
 import { resolveUploadUrl } from "../../../utils/shifts";
@@ -327,27 +327,8 @@ export default function TaskScreen() {
     });
   };
 
-  const handleOpenDocument = async (document) => {
-    if (!document?.url) {
-      Alert.alert(
-        t("project.documentUnavailableTitle"),
-        t("project.documentUnavailableMessage"),
-      );
-      return;
-    }
-
-    try {
-      if (document?.isImage || isPdfDocument(document)) {
-        navigation.navigate("DocumentPreview", { document });
-        return;
-      }
-
-      await Linking.openURL(document.url);
-    } catch (error) {
-      console.error("Failed to open document:", error);
-      Alert.alert(t("project.openErrorTitle"), t("project.openErrorMessage"));
-    }
-  };
+  const handleOpenDocument = (document) =>
+    openDocument({ navigation, document, t });
 
   const handleAddDocuments = async () => {
     const taskId = currentTask?._id || currentTask?.id;
@@ -495,25 +476,20 @@ export default function TaskScreen() {
         )}
       </View>
 
+      {/* THE segmented switch of the app; scrolls if a language's labels
+          do not fit one row (pills never wrap or cut). */}
       <View style={styles.tabContainer}>
-        {visibleTabs.map((tabName) => (
-          <TouchableOpacity
-            key={tabName}
-            onPress={() => setTab(tabName)}
-            style={[styles.tabButton, tab === tabName && styles.activeTab]}
-          >
-            {/* One line: "Редактировать" is wider than a third of the row and
-                broke mid-word ("Редактироват / ь"). It shrinks to fit. */}
-            <Text
-              style={styles.tabText}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.75}
-            >
-              {t(`task.tabs.${tabName.toLowerCase()}`, tabName)}
-            </Text>
-          </TouchableOpacity>
-        ))}
+        <PeriodTabs
+          value={tab}
+          onChange={setTab}
+          testIDPrefix="task-tab"
+          onPage
+          scroll
+          options={visibleTabs.map((tabName) => ({
+            value: tabName,
+            label: t(`task.tabs.${tabName.toLowerCase()}`, tabName),
+          }))}
+        />
       </View>
 
       <ScrollView

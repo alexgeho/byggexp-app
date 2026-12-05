@@ -1,5 +1,11 @@
 import React, { useMemo } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "../../../theme/ThemeContext";
 import { onDark } from "../../../theme/colorUtils";
@@ -14,6 +20,8 @@ export const PERIOD_VIEWS = ["week", "month", "custom"];
 // It is also THE segmented switch of the app (owner 04.12: «these pills the
 // same as the main one»): pass `options` [{ value, label }] for any other
 // choice — Planerad · Manuell · GPS, PDF · Excel · Tidsunderlag.
+// `scroll`: when the pills may not fit one row (project tabs, long labels in
+// some languages) the same track scrolls sideways — pills never wrap or cut.
 export function PeriodTabs({
   value,
   onChange,
@@ -21,13 +29,20 @@ export function PeriodTabs({
   views = PERIOD_VIEWS,
   options,
   onPage = false,
+  scroll = false,
 }) {
   const { theme } = useTheme();
   const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
 
-  return (
-    <View style={[styles.toggle, onPage && styles.toggleOnPage]}>
+  const track = (
+    <View
+      style={[
+        styles.toggle,
+        !scroll && styles.toggleFit,
+        onPage && styles.toggleOnPage,
+      ]}
+    >
       {(options || views.map((view) => ({ value: view }))).map((option) => {
         const view = option.value;
         const on = view === value;
@@ -37,6 +52,7 @@ export function PeriodTabs({
             style={[
               styles.button,
               (options || views).length > 3 && styles.buttonTight,
+              scroll && styles.buttonNoShrink,
               on && styles.buttonOn,
             ]}
             onPress={() => onChange(view)}
@@ -58,18 +74,41 @@ export function PeriodTabs({
       })}
     </View>
   );
+
+  if (!scroll) return track;
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={styles.scroll}
+      contentContainerStyle={styles.scrollContent}
+    >
+      {track}
+    </ScrollView>
+  );
 }
 
 const createStyles = (c) =>
   StyleSheet.create({
     toggle: {
       flexDirection: "row",
-      alignSelf: "center",
-      maxWidth: "100%",
       backgroundColor: c.background,
       borderRadius: radius.control,
       padding: 3,
       gap: 3,
+    },
+    toggleFit: {
+      alignSelf: "center",
+      maxWidth: "100%",
+    },
+    // Scroll mode: centred while it fits, scrolls sideways when it does not.
+    scroll: {
+      width: "100%",
+      flexGrow: 0,
+    },
+    scrollContent: {
+      flexGrow: 1,
+      justifyContent: "center",
     },
     // On the page background (not inside a white card) the track is a shade
     // darker so the white selected pill still stands out.
@@ -86,6 +125,9 @@ const createStyles = (c) =>
     },
     buttonTight: {
       paddingHorizontal: 12,
+    },
+    buttonNoShrink: {
+      flexShrink: 0,
     },
     buttonOn: {
       backgroundColor: onDark(c, c.surfaceMuted, "#FFFFFF"),

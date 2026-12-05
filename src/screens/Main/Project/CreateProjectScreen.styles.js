@@ -39,11 +39,6 @@ export const createStyles = (c) =>
       paddingBottom: 140,
       gap: 12,
     },
-    // "Loading…" under the spinner: without a colour it renders RN's default
-    // black, which disappears on the dark page.
-    emptyListText: {
-      color: onDark(c, c.textMuted, "#000000"),
-    },
     loadingText: {
       color: onDark(c, c.textMuted, "#000000"),
     },
@@ -423,33 +418,8 @@ export const createStyles = (c) =>
       color: c.textPrimary,
       fontSize: 14,
     },
-    datePickerOverlay: {
-      flex: 1,
-      backgroundColor: onDark(c, c.divider, "rgba(5, 45, 80, 0.28)"),
-      justifyContent: "center",
-      alignItems: "center",
-      paddingHorizontal: 20,
-    },
-    datePickerCard: {
-      width: "100%",
-      maxWidth: 360,
-      backgroundColor: c.surface,
-      borderRadius: 10,
-      padding: 16,
-      borderWidth: 0,
-    },
-    datePickerTitle: {
-      color: c.textPrimary,
-      fontSize: 18,
-      fontWeight: "600",
-      textAlign: "center",
-      marginBottom: 12,
-    },
-    datePickerActions: {
-      marginTop: 12,
-      alignItems: "center",
-    },
     datePickerSecondaryButton: {
+      alignSelf: "center",
       minWidth: 120,
       height: 44,
       borderRadius: 14,
@@ -476,104 +446,6 @@ export const createStyles = (c) =>
       textAlignVertical: "top",
       color: c.textPrimary,
     },
-    workersModalContainer: {
-      flex: 1,
-      backgroundColor: c.background,
-      paddingHorizontal: 12,
-      paddingTop: 48,
-      paddingBottom: 24,
-    },
-    workersModalHeader: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      marginBottom: 16,
-    },
-    workersModalTitle: {
-      color: c.textPrimary,
-      fontSize: 17,
-      fontFamily: "DMSans-SemiBold",
-    },
-    workersSearchBar: {
-      height: 56,
-      borderRadius: 20,
-      backgroundColor: c.surface,
-      paddingHorizontal: 16,
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 12,
-      marginBottom: 16,
-      borderWidth: 0,
-    },
-    workersSearchInput: {
-      flex: 1,
-      color: c.textPrimary,
-      fontSize: 16,
-    },
-    workersListContent: {
-      paddingBottom: 20,
-    },
-    workerCard: {
-      height: 72,
-      borderRadius: 100,
-      backgroundColor: c.surface,
-      flexDirection: "row",
-      alignItems: "center",
-      paddingHorizontal: 12,
-      gap: 12,
-      marginBottom: 12,
-      borderWidth: 0,
-    },
-    workerAvatarPlaceholder: {
-      width: 48,
-      height: 48,
-      borderRadius: 10,
-      backgroundColor: c.surfaceMuted,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    workerAvatarInitials: {
-      color: c.textPrimary,
-      fontSize: 16,
-      fontWeight: "700",
-    },
-    workerCardInfo: {
-      flex: 1,
-      justifyContent: "center",
-    },
-    workerCardName: {
-      color: c.textPrimary,
-      fontSize: 16,
-      fontWeight: "600",
-      marginBottom: 2,
-    },
-    workerCardProfession: {
-      color: c.textMuted,
-      fontSize: 14,
-    },
-    workerCheckbox: {
-      width: 24,
-      height: 24,
-      borderRadius: 7,
-      borderWidth: 0,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: c.surface,
-    },
-    workerCheckboxSelected: {
-      backgroundColor: c.surface,
-    },
-    workersEmptyState: {
-      paddingTop: 24,
-      alignItems: "center",
-    },
-    workersEmptyText: {
-      color: c.textMuted,
-      fontSize: 16,
-    },
-    workersModalFooter: {
-      paddingTop: 8,
-    },
     createButton: {
       backgroundColor: "#0091FF",
       padding: 16,
@@ -584,53 +456,6 @@ export const createStyles = (c) =>
     createButtonText: {
       color: "#ffffff",
       fontSize: 16,
-      fontWeight: "bold",
-    },
-    modalOverlay: {
-      flex: 1,
-      backgroundColor: "rgba(0,0,0,0.5)",
-      justifyContent: "center",
-      alignItems: "center",
-    },
-    modalContent: {
-      backgroundColor: c.surface,
-      width: "90%",
-      maxHeight: "80%",
-      borderRadius: 16,
-      padding: 16,
-      borderWidth: 0,
-    },
-    modalTitle: {
-      fontSize: 18,
-      fontWeight: "bold",
-      marginBottom: 16,
-      textAlign: "center",
-    },
-    userItem: {
-      padding: 12,
-      borderBottomWidth: 1,
-      borderBottomColor: c.divider,
-    },
-    selectedUserItem: {
-      backgroundColor: c.accentSoft,
-    },
-    userName: {
-      fontSize: 16,
-      fontWeight: "600",
-    },
-    userEmail: {
-      fontSize: 14,
-      color: c.textMuted,
-    },
-    closeButton: {
-      marginTop: 16,
-      padding: 12,
-      backgroundColor: "#0091FF",
-      borderRadius: 8,
-      alignItems: "center",
-    },
-    closeButtonText: {
-      color: "#ffffff",
       fontWeight: "bold",
     },
     modalButtons: {

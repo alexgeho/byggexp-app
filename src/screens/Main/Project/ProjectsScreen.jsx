@@ -42,7 +42,6 @@ import {
   toggleFavouriteProject,
   sortByFavourite,
 } from "../../../utils/favouriteProjects";
-import { resolveLocalProjectSelection } from "../../../utils/localProjectSelection";
 import { createStyles } from "./ProjectsScreen.styles";
 import { canCreateProjects } from "../../../utils/userRoles";
 import {
@@ -91,12 +90,6 @@ export default function ProjectsScreen() {
     setSelectedProject,
   } = useContext(AuthContext);
   const isSelectionMode = route.params?.mode === "select";
-  const isLocalSelectionMode = route.params?.mode === "select-local";
-  // "All projects" is offered only when a single project is currently
-  // filtering the caller — that's when it means something. Arriving from the
-  // "Alla projekt" state, it would just repeat what you tapped.
-  const allowAllProjectsOption =
-    isLocalSelectionMode && Boolean(route.params?.allowAll);
   const cacheKey = `${user?.role || "user"}:${userId || "anonymous"}:${
     isSelectionMode ? "pick" : "list"
   }`;
@@ -142,9 +135,7 @@ export default function ProjectsScreen() {
     [t],
   );
 
-  const selectedProjectId = isLocalSelectionMode
-    ? (route.params?.currentProjectId ?? null)
-    : selectedProject?._id || selectedProject?.id;
+  const selectedProjectId = selectedProject?._id || selectedProject?.id;
 
   const projectsRef = useRef(projects);
   projectsRef.current = projects;
@@ -326,20 +317,8 @@ export default function ProjectsScreen() {
       return;
     }
 
-    if (isLocalSelectionMode) {
-      if (!beginLeaving()) {
-        return;
-      }
-      navigation.goBack();
-      InteractionManager.runAfterInteractions(() => {
-        resolveLocalProjectSelection(project);
-      });
-      return;
-    }
-
     navigateSafely("Project", { id: getProjectId(project) });
   };
-
 
   return (
     <EntityListScreen
@@ -390,10 +369,8 @@ export default function ProjectsScreen() {
           : undefined
       }
       beforeList={
-        /* Search only earns its space once the list is long enough to scan —
-           and not at all when the screen is just "pick one project": there
-           the whole job is one tap on a name. */
-        !isLocalSelectionMode && projects.length > SEARCH_MIN_PROJECTS ? (
+        /* Search only earns its space once the list is long enough to scan. */
+        projects.length > SEARCH_MIN_PROJECTS ? (
           <View style={styles.searchContainer}>
             <View style={styles.searchInputWrapper}>
               <TextInput
@@ -408,38 +385,6 @@ export default function ProjectsScreen() {
               </View>
             </View>
           </View>
-        ) : null
-      }
-      listHeader={
-        allowAllProjectsOption ? (
-          /* Not a card: "All projects" is the heading this list sits under,
-             so it reads as a heading — a slab that size carried more weight
-             than the choice deserves. */
-          <TouchableOpacity
-            style={styles.allProjectsRow}
-            onPress={() => {
-              if (!beginLeaving()) {
-                return;
-              }
-              navigation.goBack();
-              InteractionManager.runAfterInteractions(() => {
-                resolveLocalProjectSelection(null);
-              });
-            }}
-            activeOpacity={0.7}
-          >
-            <Text
-              style={[
-                styles.allProjectsText,
-                !selectedProjectId && styles.allProjectsTextActive,
-              ]}
-            >
-              {t("projects.all")}
-            </Text>
-            {!selectedProjectId ? (
-              <Icon name="check" size={18} color={theme.colors.primary} />
-            ) : null}
-          </TouchableOpacity>
         ) : null
       }
       renderCard={(project) =>

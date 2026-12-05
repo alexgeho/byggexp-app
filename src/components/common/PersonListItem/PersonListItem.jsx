@@ -23,6 +23,7 @@ const PersonListItemComponent = ({
   onPress,
   onLongPress,
   onAvatarPress,
+  style, // optional row override (EntityListScreen owns the gap)
 }) => {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
@@ -33,7 +34,7 @@ const PersonListItemComponent = ({
 
   return (
     <TouchableOpacity
-      style={[styles.row, selected && styles.rowSelected]}
+      style={[styles.row, selected && styles.rowSelected, style]}
       activeOpacity={0.85}
       onPress={onPress}
       onLongPress={onLongPress}

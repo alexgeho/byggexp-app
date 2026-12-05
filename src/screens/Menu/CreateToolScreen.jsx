@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   Alert,
   Image,
-  Modal,
   ScrollView,
   Text,
   TextInput,
@@ -14,10 +13,6 @@ import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Icon from "react-native-vector-icons/Feather";
 import { AppIcon } from "../../components/common/AppIcon";
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
 import AuthContext from "../../contexts/AuthContext";
 import { useFeedback } from "../../contexts/FeedbackContext";
 import { useTheme } from "../../theme/ThemeContext";
@@ -25,8 +20,8 @@ import { onDark } from "../../theme/colorUtils";
 import { projectService, toolService, userService } from "../../services";
 import { BackButton } from "../../components/common/BackButton/BackButton";
 import { BottomBar } from "../../components/common/BottomBar/BottomBar";
-import { ProjectListCard } from "../../components/common/ProjectListCard/ProjectListCard";
-import { PersonListItem } from "../../components/common/PersonListItem/PersonListItem";
+import { PeoplePicker } from "../../components/common/PeoplePicker/PeoplePicker";
+import { ProjectPicker } from "../../components/common/ProjectPicker/ProjectPicker";
 import FloatingActionButton from "../../components/common/FloatingActionButton/FloatingActionButton";
 import { QrScannerModal } from "../../components/common/QrScannerModal/QrScannerModal";
 import { standardScreenHeaderPlaceholder } from "../../styles/screenLayout";
@@ -111,7 +106,6 @@ const SelectRow = ({
 
 export default function CreateToolScreen() {
   const navigation = useNavigation();
-  const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
@@ -533,119 +527,27 @@ export default function CreateToolScreen() {
         }}
       />
 
-      <Modal
+      <PeoplePicker
         visible={showWorkerModal}
-        animationType="slide"
-        onRequestClose={() => setShowWorkerModal(false)}
-      >
-        <SafeAreaView
-          style={[styles.pickerModalContainer, { paddingTop: insets.top + 8 }]}
-          edges={["bottom"]}
-        >
-          <View style={styles.pickerModalHeader}>
-            <BackButton
-              backgroundColor={theme.content.surfaceMuted}
-              tint="light"
-              borderColor="#FFFFFF50"
-              onPress={() => setShowWorkerModal(false)}
-              iconSource={require("../../assets/Arrow-left.png")}
-            />
-            <Text
-              style={[
-                styles.pickerModalTitle,
-                { fontFamily: theme.text.fontFamily.semiBold },
-              ]}
-            >
-              {t("tools.attachWorkers")}
-            </Text>
-            <View style={standardScreenHeaderPlaceholder} />
-          </View>
+        onClose={() => setShowWorkerModal(false)}
+        title={t("tools.attachWorkers")}
+        people={workers}
+        loading={loadingData}
+        multiple
+        selectedIds={selectedWorkerIds}
+        onSelect={(worker) => toggleWorkerSelection(getEntityId(worker))}
+      />
 
-          <ScrollView
-            contentContainerStyle={styles.pickerCardListContent}
-            showsVerticalScrollIndicator={false}
-          >
-            {workers.length === 0 ? (
-              <View style={styles.pickerEmptyState}>
-                <Text style={styles.pickerEmptyStateText}>
-                  {loadingData ? t("workers.loading") : t("workers.notFound")}
-                </Text>
-              </View>
-            ) : (
-              // Same person row as the Employees list / worker pickers.
-              workers.map((worker) => {
-                const workerId = getEntityId(worker);
-                return (
-                  <PersonListItem
-                    key={workerId}
-                    person={worker}
-                    subtitle={worker.profession || t("employees.noProfession")}
-                    selectable
-                    selected={selectedWorkerIds.includes(workerId)}
-                    onPress={() => toggleWorkerSelection(workerId)}
-                  />
-                );
-              })
-            )}
-          </ScrollView>
-        </SafeAreaView>
-      </Modal>
-
-      <Modal
+      <ProjectPicker
         visible={showProjectModal}
-        animationType="slide"
-        onRequestClose={() => setShowProjectModal(false)}
-      >
-        <SafeAreaView
-          style={[styles.pickerModalContainer, { paddingTop: insets.top + 8 }]}
-          edges={["bottom"]}
-        >
-          <View style={styles.pickerModalHeader}>
-            <BackButton
-              backgroundColor={theme.content.surfaceMuted}
-              tint="light"
-              borderColor="#FFFFFF50"
-              onPress={() => setShowProjectModal(false)}
-              iconSource={require("../../assets/Arrow-left.png")}
-            />
-            <Text
-              style={[
-                styles.pickerModalTitle,
-                { fontFamily: theme.text.fontFamily.semiBold },
-              ]}
-            >
-              {t("tools.attachProjects")}
-            </Text>
-            <View style={standardScreenHeaderPlaceholder} />
-          </View>
-
-          <ScrollView
-            contentContainerStyle={styles.pickerCardListContent}
-            showsVerticalScrollIndicator={false}
-          >
-            {projects.length === 0 ? (
-              <View style={styles.pickerEmptyState}>
-                <Text style={styles.pickerEmptyStateText}>
-                  {loadingData ? t("projects.loading") : t("projects.notFound")}
-                </Text>
-              </View>
-            ) : (
-              // Same rich card as the Projects list.
-              projects.map((project) => {
-                const projectId = getEntityId(project);
-                return (
-                  <ProjectListCard
-                    key={projectId}
-                    project={project}
-                    selected={selectedProjectIds.includes(projectId)}
-                    onPress={() => toggleProjectSelection(projectId)}
-                  />
-                );
-              })
-            )}
-          </ScrollView>
-        </SafeAreaView>
-      </Modal>
+        onClose={() => setShowProjectModal(false)}
+        title={t("tools.attachProjects")}
+        projects={projects}
+        loading={loadingData}
+        multiple
+        selectedIds={selectedProjectIds}
+        onSelect={(project) => toggleProjectSelection(getEntityId(project))}
+      />
     </View>
   );
 }

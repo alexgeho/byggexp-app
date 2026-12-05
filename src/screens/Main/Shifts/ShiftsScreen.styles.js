@@ -7,32 +7,6 @@ import {
 } from "../../../styles/screenLayout";
 import { onDark } from "../../../theme/colorUtils";
 
-// Plain-Modal bottom sheet — replaces @gorhom/bottom-sheet, which hangs the JS
-// thread on Android under the New Architecture (reanimated 4 / RN 0.81).
-export const createSheetStyles = (c) =>
-  StyleSheet.create({
-    backdrop: {
-      position: "absolute",
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      backgroundColor: "rgba(0,0,0,0.4)",
-    },
-    container: {
-      position: "absolute",
-      left: 0,
-      right: 0,
-      bottom: 0,
-      backgroundColor: c.surface,
-      borderTopLeftRadius: 24,
-      borderTopRightRadius: 24,
-      paddingTop: 10,
-      paddingBottom: 28,
-      maxHeight: "90%",
-    },
-  });
-
 export const createStyles = (c) =>
   StyleSheet.create({
     container: {
@@ -1045,25 +1019,6 @@ export const createStyles = (c) =>
       borderWidth: 1,
       borderColor: c.border,
     },
-    bottomSheetBackground: {
-      backgroundColor: c.background,
-      borderTopLeftRadius: 28,
-      borderTopRightRadius: 28,
-    },
-    bottomSheetContent: {
-      paddingHorizontal: 20,
-      paddingTop: 12,
-      paddingBottom: 20,
-    },
-    exportSheetBody: {
-      gap: 12,
-      marginBottom: 12,
-    },
-    exportSheetTitle: {
-      color: c.textPrimary,
-      fontSize: 22,
-      textAlign: "center",
-    },
     exportPeriodLabel: {
       color: c.textPrimary,
       fontSize: 16,
@@ -1114,12 +1069,6 @@ export const createStyles = (c) =>
       alignItems: "center",
       justifyContent: "center",
     },
-    datePickerOverlay: {
-      flex: 1,
-      backgroundColor: "rgba(0,0,0,0.35)",
-      justifyContent: "center",
-      padding: 24,
-    },
     datePickerCard: {
       backgroundColor: c.surface,
       borderRadius: 20,
@@ -1127,56 +1076,11 @@ export const createStyles = (c) =>
       borderWidth: 1,
       borderColor: c.border,
     },
-    employeePickerCard: {
-      backgroundColor: c.surface,
-      borderRadius: 20,
-      padding: 16,
-      width: "100%",
-      maxHeight: "70%",
-    },
-    employeeList: {
-      marginTop: 4,
-    },
-    employeeRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      paddingVertical: 14,
-      borderBottomWidth: 1,
-      borderBottomColor: c.divider,
-    },
-    employeeName: {
-      flex: 1,
-      color: c.textPrimary,
-      fontSize: 16,
-    },
-    employeeCheck: {
-      color: "#0089f6",
-      fontSize: 18,
-      fontWeight: "700",
-      marginLeft: 12,
-    },
     shiftWorkerName: {
       color: c.textPrimary,
       fontSize: 15,
       fontWeight: "700",
       marginBottom: 6,
-    },
-    datePickerTitle: {
-      color: c.textPrimary,
-      fontSize: 18,
-      fontWeight: "700",
-      marginBottom: 12,
-    },
-    // Inline (non-modal) date picker shown inside the Period sheet on the
-    // Custom tab, so its wheel gets touches (a stacked Modal would not).
-    datePickerButton: {
-      alignSelf: "flex-end",
-      marginTop: 12,
-      backgroundColor: "#0091FF",
-      borderRadius: 12,
-      paddingHorizontal: 16,
-      paddingVertical: 10,
     },
     datePickerButtonText: {
       color: "#FFFFFF",
@@ -1253,42 +1157,11 @@ export const createStyles = (c) =>
       marginTop: 14,
       paddingVertical: 6,
     },
-    // Manual-hours sheet: slides up from the bottom and lifts with the number
-    // pad, so nothing it owns ends up underneath the keyboard.
-    manualSheetOverlay: {
-      flex: 1,
-      justifyContent: "flex-end",
-    },
-    manualSheetBackdrop: {
-      ...StyleSheet.absoluteFillObject,
-      backgroundColor: onDark(c, c.divider, "rgba(5, 45, 80, 0.28)"),
-    },
-    manualSheet: {
-      backgroundColor: c.surface,
-      borderTopLeftRadius: 24,
-      borderTopRightRadius: 24,
-      paddingHorizontal: 20,
-      paddingTop: 8,
-      paddingBottom: 28,
-    },
-    manualSheetGrab: {
-      alignSelf: "center",
-      width: 40,
-      height: 4,
-      borderRadius: 2,
-      backgroundColor: c.divider,
-      marginBottom: 14,
-    },
-    manualSheetTitle: {
-      color: c.textPrimary,
-      fontSize: 20,
-      fontWeight: "700",
-    },
+    // Manual-hours sheet content (the shell is BottomSheet).
     manualSheetHint: {
       color: c.textMuted,
       fontSize: 15,
-      marginTop: 4,
-      marginBottom: 16,
+      textAlign: "center",
     },
     manualHoursRow: {
       flexDirection: "row",
@@ -1317,13 +1190,11 @@ export const createStyles = (c) =>
       backgroundColor: "#0091FF",
       alignItems: "center",
       justifyContent: "center",
-      marginTop: 16,
     },
     manualSheetFooter: {
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
-      marginTop: 16,
       paddingHorizontal: 4,
     },
     manualHoursClearText: {
@@ -1354,43 +1225,16 @@ export const createStyles = (c) =>
       fontSize: 15,
       fontWeight: "700",
     },
-    manualProjectPicker: {
-      marginBottom: 16,
-    },
     manualProjectLabel: {
       color: onDark(c, c.textMuted, "rgba(122, 148, 168, 1)"),
       fontSize: 13,
       fontWeight: "600",
       marginBottom: 8,
     },
-    manualProjectList: {
-      maxHeight: 150,
-    },
     manualProjectEmpty: {
       color: onDark(c, c.textMuted, "rgba(122, 148, 168, 1)"),
       fontSize: 14,
       paddingVertical: 8,
-    },
-    manualProjectOption: {
-      height: 44,
-      borderRadius: 12,
-      backgroundColor: c.inputSurface,
-      justifyContent: "center",
-      paddingHorizontal: 14,
-      marginBottom: 8,
-    },
-    manualProjectOptionActive: {
-      backgroundColor: "#F59E0B1A",
-      borderWidth: 1,
-      borderColor: "#F59E0B",
-    },
-    manualProjectOptionText: {
-      color: c.textPrimary,
-      fontSize: 15,
-      fontWeight: "600",
-    },
-    manualProjectOptionTextActive: {
-      color: onDark(c, c.warning, "#B8760A"),
     },
     exportMainButtonDisabled: {
       opacity: 0.7,

@@ -1,20 +1,11 @@
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useContext, useMemo, useState } from "react";
 import { getDateLocale } from "../../../utils/dateLocale";
 import {
   ActivityIndicator,
   Alert,
-  Animated,
   Image,
   KeyboardAvoidingView,
   Linking,
-  Modal,
   FlatList,
   Pressable,
   Text,
@@ -35,6 +26,7 @@ import { resolveUploadUrl } from "../../../utils/shifts";
 import { getInitials } from "../../../utils/initials";
 import { pickFromCamera, pickDocuments } from "../../../utils/uploadPicker";
 import { moderationService } from "../../../services/moderation.service";
+import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
 
 const REPORT_REASONS = ["spam", "harassment", "inappropriate", "other"];
 
@@ -459,32 +451,14 @@ export default function ChatConversationScreen({ variant }) {
   };
 
   const [attachSheetVisible, setAttachSheetVisible] = useState(false);
-  const sheetAnim = useRef(new Animated.Value(0)).current;
 
-  useEffect(
-    function animateSheetIn() {
-      if (attachSheetVisible) {
-        Animated.timing(sheetAnim, {
-          toValue: 1,
-          duration: 220,
-          useNativeDriver: true,
-        }).start();
-      }
-    },
-    [attachSheetVisible, sheetAnim],
-  );
-
+  // The picker opens once the sheet's fade-out is over: iOS can't present it
+  // while a Modal is still being dismissed.
   const closeAttachSheet = (after) => {
-    Animated.timing(sheetAnim, {
-      toValue: 0,
-      duration: 170,
-      useNativeDriver: true,
-    }).start(() => {
-      setAttachSheetVisible(false);
-      if (typeof after === "function") {
-        after();
-      }
-    });
+    setAttachSheetVisible(false);
+    if (typeof after === "function") {
+      setTimeout(after, 350);
+    }
   };
 
   const handleAttachPress = () => {
@@ -663,128 +637,90 @@ export default function ChatConversationScreen({ variant }) {
         </View>
       </View>
 
-      <Modal
+      <BottomSheet
         visible={attachSheetVisible}
-        transparent
-        animationType="none"
-        onRequestClose={() => closeAttachSheet()}
+        onClose={() => closeAttachSheet()}
+        title={t("chat.attachTitle")}
       >
-        <Animated.View style={[styles.sheetBackdrop, { opacity: sheetAnim }]}>
-          <Pressable
-            style={styles.sheetBackdropPress}
-            onPress={() => closeAttachSheet()}
-          />
-        </Animated.View>
-        <Animated.View
-          style={[
-            styles.sheet,
-            {
-              transform: [
-                {
-                  translateY: sheetAnim.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [400, 0],
-                  }),
-                },
-              ],
-            },
-          ]}
-        >
-          <Text style={styles.sheetTitle}>{t("chat.attachTitle")}</Text>
-          <View style={styles.sheetCard}>
-            <TouchableOpacity
-              style={styles.sheetOption}
-              activeOpacity={0.6}
-              onPress={() =>
-                closeAttachSheet(() => runAttachmentPicker(pickFromCamera))
-              }
-            >
-              <View style={[styles.sheetIcon, styles.sheetIconCamera]}>
-                <Icon name="camera" size={22} color="#0785F4" />
-              </View>
-              <View style={styles.sheetOptionCopy}>
-                <Text style={styles.sheetOptionText}>
-                  {t("chat.takePhoto")}
-                </Text>
-                <Text style={styles.sheetOptionHint}>
-                  {t("chat.takePhotoHint")}
-                </Text>
-              </View>
-              <Icon name="chevron-right" size={20} color="#C2CCD6" />
-            </TouchableOpacity>
-            <View style={styles.sheetDivider} />
-            <TouchableOpacity
-              style={styles.sheetOption}
-              activeOpacity={0.6}
-              onPress={() =>
-                closeAttachSheet(() => runAttachmentPicker(pickDocuments))
-              }
-            >
-              <View style={[styles.sheetIcon, styles.sheetIconFile]}>
-                <Icon name="paperclip" size={22} color="#9333EA" />
-              </View>
-              <View style={styles.sheetOptionCopy}>
-                <Text style={styles.sheetOptionText}>
-                  {t("chat.attachFile")}
-                </Text>
-                <Text style={styles.sheetOptionHint}>
-                  {t("chat.attachFileHint")}
-                </Text>
-              </View>
-              <Icon name="chevron-right" size={20} color="#C2CCD6" />
-            </TouchableOpacity>
-          </View>
+        <View style={styles.sheetCard}>
           <TouchableOpacity
-            style={styles.sheetCancel}
-            activeOpacity={0.7}
-            onPress={() => closeAttachSheet()}
+            style={styles.sheetOption}
+            activeOpacity={0.6}
+            onPress={() =>
+              closeAttachSheet(() => runAttachmentPicker(pickFromCamera))
+            }
           >
-            <Text style={styles.sheetCancelText}>{t("common.cancel")}</Text>
+            <View style={[styles.sheetIcon, styles.sheetIconCamera]}>
+              <Icon name="camera" size={22} color="#0785F4" />
+            </View>
+            <View style={styles.sheetOptionCopy}>
+              <Text style={styles.sheetOptionText}>{t("chat.takePhoto")}</Text>
+              <Text style={styles.sheetOptionHint}>
+                {t("chat.takePhotoHint")}
+              </Text>
+            </View>
+            <Icon name="chevron-right" size={20} color="#C2CCD6" />
           </TouchableOpacity>
-        </Animated.View>
-      </Modal>
-
-      <Modal
-        visible={!!reportTarget}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setReportTarget(null)}
-      >
-        <Pressable
-          style={styles.sheetBackdrop}
-          onPress={() => setReportTarget(null)}
-        />
-        <View style={styles.sheet}>
-          <Text style={styles.sheetTitle}>
-            {t("moderation.reportReasonTitle")}
-          </Text>
-          <View style={styles.sheetCard}>
-            {REPORT_REASONS.map((reason, index) => (
-              <React.Fragment key={reason}>
-                {index > 0 ? <View style={styles.sheetDivider} /> : null}
-                <TouchableOpacity
-                  style={styles.sheetOption}
-                  activeOpacity={0.6}
-                  onPress={() => submitReport(reason)}
-                >
-                  <Text style={styles.sheetOptionText}>
-                    {t(
-                      `moderation.reason${reason.charAt(0).toUpperCase()}${reason.slice(1)}`,
-                    )}
-                  </Text>
-                </TouchableOpacity>
-              </React.Fragment>
-            ))}
-          </View>
+          <View style={styles.sheetDivider} />
           <TouchableOpacity
-            style={styles.sheetCancel}
-            activeOpacity={0.7}
-            onPress={() => setReportTarget(null)}
+            style={styles.sheetOption}
+            activeOpacity={0.6}
+            onPress={() =>
+              closeAttachSheet(() => runAttachmentPicker(pickDocuments))
+            }
           >
-            <Text style={styles.sheetCancelText}>{t("common.cancel")}</Text>
+            <View style={[styles.sheetIcon, styles.sheetIconFile]}>
+              <Icon name="paperclip" size={22} color="#9333EA" />
+            </View>
+            <View style={styles.sheetOptionCopy}>
+              <Text style={styles.sheetOptionText}>{t("chat.attachFile")}</Text>
+              <Text style={styles.sheetOptionHint}>
+                {t("chat.attachFileHint")}
+              </Text>
+            </View>
+            <Icon name="chevron-right" size={20} color="#C2CCD6" />
           </TouchableOpacity>
         </View>
-      </Modal>
+        <TouchableOpacity
+          style={styles.sheetCancel}
+          activeOpacity={0.7}
+          onPress={() => closeAttachSheet()}
+        >
+          <Text style={styles.sheetCancelText}>{t("common.cancel")}</Text>
+        </TouchableOpacity>
+      </BottomSheet>
+
+      <BottomSheet
+        visible={!!reportTarget}
+        onClose={() => setReportTarget(null)}
+        title={t("moderation.reportReasonTitle")}
+      >
+        <View style={styles.sheetCard}>
+          {REPORT_REASONS.map((reason, index) => (
+            <React.Fragment key={reason}>
+              {index > 0 ? <View style={styles.sheetDivider} /> : null}
+              <TouchableOpacity
+                style={styles.sheetOption}
+                activeOpacity={0.6}
+                onPress={() => submitReport(reason)}
+              >
+                <Text style={styles.sheetOptionText}>
+                  {t(
+                    `moderation.reason${reason.charAt(0).toUpperCase()}${reason.slice(1)}`,
+                  )}
+                </Text>
+              </TouchableOpacity>
+            </React.Fragment>
+          ))}
+        </View>
+        <TouchableOpacity
+          style={styles.sheetCancel}
+          activeOpacity={0.7}
+          onPress={() => setReportTarget(null)}
+        >
+          <Text style={styles.sheetCancelText}>{t("common.cancel")}</Text>
+        </TouchableOpacity>
+      </BottomSheet>
     </KeyboardAvoidingView>
   );
 }

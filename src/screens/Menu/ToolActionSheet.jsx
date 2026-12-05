@@ -2,7 +2,6 @@ import React, { useContext, useMemo, useState } from "react";
 import { formatYmdTime } from "../../utils/dateLocale";
 import {
   ActivityIndicator,
-  Modal,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -13,7 +12,7 @@ import { useTheme } from "../../theme/ThemeContext";
 import { useTranslation } from "react-i18next";
 import AuthContext from "../../contexts/AuthContext";
 import { toolService } from "../../services";
-import { SheetView } from "../../components/common/SheetSlideIn/SheetSlideIn";
+import { BottomSheet } from "../../components/common/BottomSheet/BottomSheet";
 
 const idOf = (v) => (v && typeof v === "object" ? v._id || v.id : v);
 
@@ -69,103 +68,86 @@ export default function ToolActionSheet({ visible, tool, onClose, onUpdated }) {
   };
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-    >
-      <View style={styles.backdrop}>
-        <SheetView style={styles.sheet}>
-          <View style={styles.handle} />
-          <Text style={styles.name}>{tool.name}</Text>
-
-          <View style={styles.metaRow}>
-            <View
-              style={[
-                styles.badge,
-                styles[`badge_${tool.status}`] || styles.badge_available,
-              ]}
-            >
-              <Text style={styles.badgeText}>
-                {t(`tools.status.${tool.status}`, tool.status)}
-              </Text>
-            </View>
-            <Text style={styles.holder}>{holderText}</Text>
+    <BottomSheet visible={visible} onClose={onClose} title={tool.name}>
+      {/* Status, holder, place and code read as one block. */}
+      <View style={styles.info}>
+        <View style={styles.metaRow}>
+          <View
+            style={[
+              styles.badge,
+              styles[`badge_${tool.status}`] || styles.badge_available,
+            ]}
+          >
+            <Text style={styles.badgeText}>
+              {t(`tools.status.${tool.status}`, tool.status)}
+            </Text>
           </View>
+          <Text style={styles.holder}>{holderText}</Text>
+        </View>
 
-          {tool.location ? (
-            <Text style={styles.location}>📍 {tool.location}</Text>
-          ) : null}
-          {tool.qrId ? <Text style={styles.qr}>{tool.qrId}</Text> : null}
-
-          <View style={styles.actions}>
-            {!heldByMe ? (
-              <TouchableOpacity
-                style={styles.primaryBtn}
-                disabled={busy}
-                onPress={() => run({ toUserId: myId })}
-              >
-                {busy ? (
-                  <ActivityIndicator color="#fff" />
-                ) : (
-                  <Text style={styles.primaryText}>
-                    {t("toolScan.takeOver")}
-                  </Text>
-                )}
-              </TouchableOpacity>
-            ) : (
-              <TouchableOpacity
-                style={styles.primaryBtn}
-                disabled={busy}
-                onPress={() => run({ toUserId: "" })}
-              >
-                {busy ? (
-                  <ActivityIndicator color="#fff" />
-                ) : (
-                  <Text style={styles.primaryText}>{t("toolScan.return")}</Text>
-                )}
-              </TouchableOpacity>
-            )}
-            <TouchableOpacity style={styles.secondaryBtn} onPress={loadHistory}>
-              <Text style={styles.secondaryText}>
-                {history ? t("toolScan.hideHistory") : t("toolScan.history")}
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          {loadingHistory ? (
-            <ActivityIndicator style={{ marginTop: 12 }} color="#0785F4" />
-          ) : null}
-          {history ? (
-            <ScrollView style={styles.historyBox}>
-              {history.length === 0 ? (
-                <Text style={styles.historyEmpty}>
-                  {t("toolScan.noHistory")}
-                </Text>
-              ) : (
-                history.map((e, i) => (
-                  <View key={e._id || i} style={styles.historyItem}>
-                    <Text style={styles.historyType}>
-                      {t(`toolScan.events.${e.type}`, e.type)}
-                    </Text>
-                    <Text style={styles.historyDate}>
-                      {e.createdAt
-                        ? new formatYmdTime(Date(e.createdAt))
-                        : ""}
-                      {e.note ? ` · ${e.note}` : ""}
-                    </Text>
-                  </View>
-                ))
-              )}
-            </ScrollView>
-          ) : null}
-
-          <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
-            <Text style={styles.closeText}>{t("createProject.close")}</Text>
-          </TouchableOpacity>
-        </SheetView>
+        {tool.location ? (
+          <Text style={styles.location}>📍 {tool.location}</Text>
+        ) : null}
+        {tool.qrId ? <Text style={styles.qr}>{tool.qrId}</Text> : null}
       </View>
-    </Modal>
+
+      <View style={styles.actions}>
+        {!heldByMe ? (
+          <TouchableOpacity
+            style={styles.primaryBtn}
+            disabled={busy}
+            onPress={() => run({ toUserId: myId })}
+          >
+            {busy ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.primaryText}>{t("toolScan.takeOver")}</Text>
+            )}
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            style={styles.primaryBtn}
+            disabled={busy}
+            onPress={() => run({ toUserId: "" })}
+          >
+            {busy ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.primaryText}>{t("toolScan.return")}</Text>
+            )}
+          </TouchableOpacity>
+        )}
+        <TouchableOpacity style={styles.secondaryBtn} onPress={loadHistory}>
+          <Text style={styles.secondaryText}>
+            {history ? t("toolScan.hideHistory") : t("toolScan.history")}
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      {loadingHistory ? <ActivityIndicator color="#0785F4" /> : null}
+      {history ? (
+        <ScrollView style={styles.historyBox}>
+          {history.length === 0 ? (
+            <Text style={styles.historyEmpty}>{t("toolScan.noHistory")}</Text>
+          ) : (
+            history.map((e, i) => (
+              <View key={e._id || i} style={styles.historyItem}>
+                <Text style={styles.historyType}>
+                  {t(`toolScan.events.${e.type}`, e.type)}
+                </Text>
+                <Text style={styles.historyDate}>
+                  {e.createdAt ? new formatYmdTime(Date(e.createdAt)) : ""}
+                  {e.note ? ` · ${e.note}` : ""}
+                </Text>
+              </View>
+            ))
+          )}
+        </ScrollView>
+      ) : null}
+
+      <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
+        <Text style={styles.closeText}>{t("createProject.close")}</Text>
+      </TouchableOpacity>
+    </BottomSheet>
   );
 }

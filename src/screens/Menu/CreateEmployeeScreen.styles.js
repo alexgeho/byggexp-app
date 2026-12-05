@@ -152,12 +152,6 @@ export const createStyles = (c) =>
       borderWidth: 0,
       overflow: "hidden",
     },
-    // For pickers that render full entity cards (e.g. tools) instead of plain
-    // rows — the cards bring their own spacing, so just pad the bottom.
-    pickerCardListContent: {
-      gap: 12,
-      paddingBottom: 24,
-    },
     pickerOptionRow: {
       minHeight: 56,
       paddingHorizontal: 16,
@@ -170,14 +164,5 @@ export const createStyles = (c) =>
       color: c.textPrimary,
       flex: 1,
       paddingRight: 12,
-    },
-    pickerEmptyState: {
-      minHeight: 56,
-      paddingHorizontal: 16,
-      justifyContent: "center",
-    },
-    pickerEmptyStateText: {
-      fontSize: 16,
-      color: onDark(c, c.textMuted, "rgba(5, 45, 80, 0.55)"),
     },
   });

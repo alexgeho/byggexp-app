@@ -6,7 +6,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -29,7 +28,6 @@ import { formatYmd } from "../../../utils/dateLocale";
 import { formatDecimal } from "../../../utils/parseDecimal";
 import {
   effectiveDurationMs,
-  formatDuration,
   formatMonthLabel,
   getCurrentMonthKey,
   getTodayDateKey,
@@ -40,15 +38,14 @@ import {
   weekDateKeys,
 } from "../../../utils/shiftsCalendar";
 import {
+  DayManualHoursRow,
+  DayNoteRow,
   ExportSheet,
   ManualHoursModal,
   SelectionSummary,
   ShiftWeekPicker,
 } from "../Shifts/ShiftsScreen.parts";
-import {
-  createSheetStyles,
-  createStyles as createShiftStyles,
-} from "../Shifts/ShiftsScreen.styles";
+import { createStyles as createShiftStyles } from "../Shifts/ShiftsScreen.styles";
 
 // Körjournal (owner 04.12): the worker's trips day by day, with the SAME
 // calendar and totals card as Arbetspass — km where the hours are. The trip
@@ -67,10 +64,6 @@ export default function KorjournalScreen({ navigation }) {
   const { user } = useContext(AuthContext);
   const shiftStyles = useMemo(
     () => createShiftStyles(theme.content),
-    [theme.content],
-  );
-  const sheetStyles = useMemo(
-    () => createSheetStyles(theme.content),
     [theme.content],
   );
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -96,7 +89,8 @@ export default function KorjournalScreen({ navigation }) {
   const [hoursEntry, setHoursEntry] = useState(null);
   const [manualHours, setManualHours] = useState("");
   const [savingHours, setSavingHours] = useState(false);
-  const [noteOpen, setNoteOpen] = useState(false);
+  // Bumped on focus so the comment row starts closed again.
+  const [noteKey, setNoteKey] = useState(0);
   const [typing, setTyping] = useState(false);
   const noteRef = React.useRef("");
 
@@ -147,7 +141,7 @@ export default function KorjournalScreen({ navigation }) {
   );
   useFocusEffect(
     useCallback(() => {
-      setNoteOpen(false);
+      setNoteKey((k) => k + 1);
       loadDay();
     }, [loadDay]),
   );
@@ -340,68 +334,34 @@ export default function KorjournalScreen({ navigation }) {
 
         {viewMode === "custom" ? null : (
           <View style={shiftStyles.dayEntryCard}>
-            <TouchableOpacity
-              style={shiftStyles.dayEntryValueRow}
+            <DayManualHoursRow
+              styles={shiftStyles}
+              t={t}
+              valueMs={dayMs || null}
               onPress={() => {
                 setManualHours(dayMs ? String(dayMs / 3600000) : "");
                 setHoursEntry({ date: focusedDate });
               }}
-              activeOpacity={0.7}
               testID="korjournal-hours"
-            >
-              <Text style={shiftStyles.dayEntryLabel}>
-                {t("shifts.manualHours")}
-              </Text>
-              <Text
-                style={
-                  dayMs ? shiftStyles.dayEntryValue : shiftStyles.dayEntryLink
-                }
-              >
-                {dayMs ? formatDuration(dayMs) : `＋ ${t("dayReport.add")}`}
-              </Text>
-            </TouchableOpacity>
-            {noteOpen || dayNote ? (
-              <View style={shiftStyles.dayEntryChoice}>
-                <Text style={shiftStyles.dayEntryLabel}>
-                  {t("shifts.comment")}
-                </Text>
-                <TextInput
-                  key={`${focusedDate}-${dayNote}`}
-                  style={shiftStyles.dayEntryNote}
-                  defaultValue={dayNote}
-                  onChangeText={(text) => {
-                    noteRef.current = text;
-                  }}
-                  onFocus={() => {
-                    noteRef.current = dayNote;
-                    setTyping(true);
-                  }}
-                  onBlur={() => {
-                    setTyping(false);
-                    saveNote();
-                  }}
-                  multiline
-                  autoFocus={noteOpen && !dayNote}
-                  testID="korjournal-note"
-                />
-              </View>
-            ) : (
-              <TouchableOpacity
-                style={shiftStyles.dayEntryValueRow}
-                onPress={() => {
-                  noteRef.current = "";
-                  setNoteOpen(true);
-                }}
-                activeOpacity={0.7}
-              >
-                <Text style={shiftStyles.dayEntryLabel}>
-                  {t("shifts.comment")}
-                </Text>
-                <Text style={shiftStyles.dayEntryLink}>
-                  {`＋ ${t("dayReport.add")}`}
-                </Text>
-              </TouchableOpacity>
-            )}
+            />
+            <DayNoteRow
+              key={`${focusedDate}-${dayNote}-${noteKey}`}
+              styles={shiftStyles}
+              t={t}
+              value={dayNote}
+              onChangeText={(text) => {
+                noteRef.current = text;
+              }}
+              onFocus={() => {
+                noteRef.current = dayNote;
+                setTyping(true);
+              }}
+              onBlur={() => {
+                setTyping(false);
+                saveNote();
+              }}
+              testID="korjournal-note"
+            />
           </View>
         )}
 
@@ -519,8 +479,6 @@ export default function KorjournalScreen({ navigation }) {
         exporting={downloading}
         onExport={download}
         styles={shiftStyles}
-        sheetStyles={sheetStyles}
-        titleFontFamily={theme.text.fontFamily["semiBold"]}
         t={t}
       />
       <PeriodSheet

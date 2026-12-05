@@ -30,6 +30,7 @@ import { useFeedback } from "../../contexts/FeedbackContext";
 import { useTheme } from "../../theme/ThemeContext";
 import { checklistService } from "../../services";
 import { Screen } from "../../components/common/Screen/Screen";
+import { BottomBar } from "../../components/common/BottomBar/BottomBar";
 import { FieldCard, FieldRow } from "../../components/common/FieldRow/FieldRow";
 import { createStyles as createFieldRowStyles } from "../../components/common/FieldRow/FieldRow.styles";
 import { Badge, Button } from "../../components/common/ui";
@@ -483,7 +484,9 @@ export default function EgenkontrollScreen() {
       <ScrollView
         ref={scrollRef}
         style={styles.flex}
-        contentContainerStyle={{ paddingBottom: layout.betweenCards }}
+        contentContainerStyle={{
+          paddingBottom: signed ? layout.listBottom : layout.betweenCards,
+        }}
         showsVerticalScrollIndicator={false}
       >
         <View
@@ -611,11 +614,20 @@ export default function EgenkontrollScreen() {
           </View>
         </View>
       ) : (
-        <Button
-          icon="share"
-          title={t("egenkontroll.sharePdf")}
-          onPress={sharePdf}
-          loading={pending === "pdf"}
+        // Signed: the PDF is shared from the round bar button, as on
+        // Arbetspass/Körjournal; one format, so no sheet.
+        <BottomBar
+          onLeftPress={() => navigation.navigate("Main")}
+          onRightPress={() => navigation.navigate("Menu")}
+          renderAddContent={() =>
+            pending === "pdf" ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <Icon name="share" size={26} color="#FFFFFF" />
+            )
+          }
+          onAddPress={sharePdf}
+          addAccessibilityLabel={t("common.shareDocument")}
         />
       )}
     </Screen>

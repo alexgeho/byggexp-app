@@ -4,7 +4,6 @@ import {
   Alert,
   DeviceEventEmitter,
   Image,
-  Modal,
   ScrollView,
   Switch,
   Text,
@@ -48,15 +47,15 @@ import {
   getProjectId,
   getUserId,
   parseDraftDate,
-  ProjectPickerModal,
-  UserPickerModal,
 } from "./CreateTaskScreen.parts";
+import { PeoplePicker } from "../../../components/common/PeoplePicker/PeoplePicker";
+import { ProjectPicker } from "../../../components/common/ProjectPicker/ProjectPicker";
 import {
   getDocumentTypeMeta,
   isImageDocument,
 } from "../../../utils/documentPreview";
 import { onDark } from "../../../theme/colorUtils";
-import { SheetView } from "../../../components/common/SheetSlideIn/SheetSlideIn";
+import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
 
 // Same values the admin form and the backend enum use.
 const PRIORITY_VALUES = ["low", "normal", "high"];
@@ -438,6 +437,10 @@ export default function CreateTaskScreen() {
     setShowUserPicker(false);
     updateNotificationSettings(createDefaultTaskNotificationSettings());
   };
+
+  // Second line of a person in the pickers: the trade, else the role.
+  const userRoleLine = (person) =>
+    person.profession || person.role || t("roles.user");
 
   const clearSelectedUser = () => {
     if (isWorkerCreator) {
@@ -1141,25 +1144,32 @@ export default function CreateTaskScreen() {
             onChange={setDueDate}
             onClose={() => setShowDueDatePicker(false)}
           />
-          <ProjectPickerModal
+          <ProjectPicker
             visible={showProjectPicker}
+            title={t("createTask.selectProjectTitle")}
             projects={projects}
-            selectedProjectId={selectedProjectId}
+            selectedId={selectedProjectId}
             onSelect={selectProject}
             onClose={() => setShowProjectPicker(false)}
           />
-          <UserPickerModal
+          <PeoplePicker
             visible={showUserPicker}
-            users={users}
-            selectedUserId={selectedAssigneeUserId}
+            title={t("createTask.selectUserTitle")}
+            people={users}
+            subtitleOf={userRoleLine}
+            emptyText={t("createTask.noUsers")}
+            selectedId={selectedAssigneeUserId}
             onSelect={selectUser}
             onClose={() => setShowUserPicker(false)}
           />
-          <UserPickerModal
+          <PeoplePicker
             visible={showAssigneePicker}
-            users={users}
+            title={t("createTask.selectUserTitle")}
+            people={users}
+            subtitleOf={userRoleLine}
+            emptyText={t("createTask.noUsers")}
             multiple
-            selectedUserIds={
+            selectedIds={
               selectedAssigneeUserId &&
               !assigneeIds.includes(selectedAssigneeUserId)
                 ? [...assigneeIds, selectedAssigneeUserId]
@@ -1171,258 +1181,219 @@ export default function CreateTaskScreen() {
         </ScrollView>
       </View>
 
-      <Modal
+      <BottomSheet
         visible={showNotificationsSheet}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={closeNotificationsSheet}
+        onClose={closeNotificationsSheet}
+        title={t("createTask.notificationsLabel")}
       >
-        <View style={styles.sheetOverlay}>
-          <TouchableOpacity
-            style={styles.sheetBackdrop}
-            activeOpacity={1}
-            onPress={closeNotificationsSheet}
-          />
-          <SheetView style={styles.sheetCard}>
-            <View style={styles.sheetHeader}>
-              <Text style={styles.sheetTitle}>
-                {t("createTask.notificationsLabel")}
-              </Text>
-              <TouchableOpacity
-                style={styles.sheetCloseButton}
-                onPress={closeNotificationsSheet}
-              >
-                <Icon
-                  name="x"
-                  size={20}
-                  color={onDark(
-                    theme.content,
-                    theme.content.textMuted,
-                    "#052D50",
-                  )}
-                />
-              </TouchableOpacity>
-            </View>
+        <ScrollView
+          style={styles.sheetScroll}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Text style={styles.sheetSectionTitle}>
+            {t("createTask.whenToNotify")}
+          </Text>
+          <View style={styles.repeatCard}>
+            {REPEAT_OPTIONS.map((option, index) => {
+              const optionState = getRepeatOptionState({
+                repeatKey: option.key,
+                dueDate,
+                settings: notificationSettings,
+              });
+              const isSelected = notificationSettings.repeat === option.key;
 
-            <ScrollView
-              style={styles.sheetScroll}
-              contentContainerStyle={styles.sheetContent}
-              keyboardShouldPersistTaps="handled"
-            >
-              <View style={styles.sheetSection}>
-                <Text style={styles.sheetSectionTitle}>
-                  {t("createTask.whenToNotify")}
-                </Text>
-                <View style={styles.repeatCard}>
-                  {REPEAT_OPTIONS.map((option, index) => {
-                    const optionState = getRepeatOptionState({
-                      repeatKey: option.key,
-                      dueDate,
-                      settings: notificationSettings,
-                    });
-                    const isSelected =
-                      notificationSettings.repeat === option.key;
-
-                    return (
-                      <TouchableOpacity
-                        key={option.key}
-                        style={[
-                          styles.repeatOptionRow,
-                          index === REPEAT_OPTIONS.length - 1 &&
-                            styles.groupRowLast,
-                        ]}
-                        activeOpacity={0.85}
-                        onPress={() => selectRepeatOption(option.key)}
-                      >
-                        <View style={styles.rowTextContainer}>
-                          <Text style={styles.repeatOptionTitle}>
-                            {option.key === "minutes"
-                              ? getRepeatLabel(
-                                  "minutes",
-                                  normalizeRepeatIntervalMinutes(
-                                    notificationRepeatInput,
-                                  ),
-                                )
-                              : getRepeatLabel(option.key)}
-                          </Text>
-                          {optionState.helperText ? (
-                            <Text style={styles.repeatOptionHint}>
-                              {optionState.helperText}
-                            </Text>
-                          ) : null}
-                        </View>
-                        <View
-                          style={[
-                            styles.radioOuter,
-                            isSelected && styles.radioOuterSelected,
-                          ]}
-                        >
-                          {isSelected ? (
-                            <View style={styles.radioInner} />
-                          ) : null}
-                        </View>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-
-                <View
+              return (
+                <TouchableOpacity
+                  key={option.key}
                   style={[
-                    styles.messageBox,
-                    {
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                    },
+                    styles.repeatOptionRow,
+                    index === REPEAT_OPTIONS.length - 1 && styles.groupRowLast,
                   ]}
+                  activeOpacity={0.85}
+                  onPress={() => selectRepeatOption(option.key)}
                 >
-                  <View style={{ flex: 1, paddingRight: 12 }}>
-                    <Text style={styles.inputLabel}>
-                      {t("createTask.remindUntilDoneLabel")}
+                  <View style={styles.rowTextContainer}>
+                    <Text style={styles.repeatOptionTitle}>
+                      {option.key === "minutes"
+                        ? getRepeatLabel(
+                            "minutes",
+                            normalizeRepeatIntervalMinutes(
+                              notificationRepeatInput,
+                            ),
+                          )
+                        : getRepeatLabel(option.key)}
                     </Text>
-                    <Text style={styles.hintText}>
-                      {t("createTask.remindUntilDoneHint")}
-                    </Text>
+                    {optionState.helperText ? (
+                      <Text style={styles.repeatOptionHint}>
+                        {optionState.helperText}
+                      </Text>
+                    ) : null}
                   </View>
-                  <Switch
-                    value={Boolean(notificationSettings.remindUntilDone)}
-                    onValueChange={(value) =>
-                      updateNotificationSettings({ remindUntilDone: value })
-                    }
-                    trackColor={{
-                      false: "#D9E3EC",
-                      true: "#34C759",
-                    }}
-                    thumbColor="#FFFFFF"
-                  />
-                </View>
-
-                {notificationSettings.repeat === "minutes" ||
-                notificationSettings.remindUntilDone ? (
-                  <View style={styles.intervalBox}>
-                    <Text style={styles.inputLabel}>
-                      {t("createTask.intervalLabel")}
-                    </Text>
-                    <TextInput
-                      style={styles.intervalInput}
-                      value={notificationRepeatInput}
-                      onChangeText={setNotificationRepeatInput}
-                      onBlur={() => {
-                        const normalized = normalizeRepeatIntervalMinutes(
-                          notificationRepeatInput,
-                        );
-                        setNotificationRepeatInput(String(normalized));
-                        updateNotificationSettings({
-                          repeatIntervalMinutes: normalized,
-                        });
-                      }}
-                      keyboardType="number-pad"
-                      placeholder={String(defaultRepeatIntervalMinutes)}
-                      placeholderTextColor={onDark(
-                        theme.content,
-                        theme.content.placeholder,
-                        "rgba(5, 45, 80, 0.45)",
-                      )}
-                    />
-                  </View>
-                ) : null}
-
-                {notificationSettings.remindUntilDone ? (
-                  <View style={styles.intervalBox}>
-                    <Text style={styles.inputLabel}>
-                      {t("createTask.maxRemindersLabel")}
-                    </Text>
-                    <TextInput
-                      style={styles.intervalInput}
-                      value={String(notificationSettings.maxReminders ?? 0)}
-                      onChangeText={(v) => {
-                        const n = parseInt(v.replace(/[^0-9]/g, ""), 10);
-                        updateNotificationSettings({
-                          maxReminders: Number.isFinite(n)
-                            ? Math.min(100, n)
-                            : 0,
-                        });
-                      }}
-                      keyboardType="number-pad"
-                      placeholder="3"
-                      placeholderTextColor={onDark(
-                        theme.content,
-                        theme.content.placeholder,
-                        "rgba(5, 45, 80, 0.45)",
-                      )}
-                    />
-                  </View>
-                ) : null}
-
-                {notificationSettings.remindUntilDone ? (
                   <View
                     style={[
-                      styles.messageBox,
-                      {
-                        flexDirection: "row",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                      },
+                      styles.radioOuter,
+                      isSelected && styles.radioOuterSelected,
                     ]}
                   >
-                    <View style={{ flex: 1, paddingRight: 12 }}>
-                      <Text style={styles.inputLabel}>
-                        {t("createTask.escalateToBossLabel")}
-                      </Text>
-                      <Text style={styles.hintText}>
-                        {t("createTask.escalateToBossHint")}
-                      </Text>
-                    </View>
-                    <Switch
-                      value={Boolean(notificationSettings.escalateToBoss)}
-                      onValueChange={(value) =>
-                        updateNotificationSettings({ escalateToBoss: value })
-                      }
-                      trackColor={{
-                        false: "#D9E3EC",
-                        true: "#34C759",
-                      }}
-                      thumbColor="#FFFFFF"
-                    />
+                    {isSelected ? <View style={styles.radioInner} /> : null}
                   </View>
-                ) : null}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
 
-                <View style={styles.messageBox}>
-                  <Text style={styles.inputLabel}>
-                    {t("createTask.customReminderLabel")}
-                  </Text>
-                  <TextInput
-                    style={[styles.input, styles.notificationMessageInput]}
-                    value={notificationSettings.customMessage}
-                    onChangeText={(value) =>
-                      updateNotificationSettings({
-                        customMessage: value,
-                        autoReminder: !value.trim(),
-                        customReminder: Boolean(value.trim()),
-                      })
-                    }
-                    placeholder={t("createTask.customReminderPlaceholder")}
-                    placeholderTextColor={onDark(
-                      theme.content,
-                      theme.content.placeholder,
-                      "rgba(5, 45, 80, 0.45)",
-                    )}
-                  />
-                </View>
-              </View>
-            </ScrollView>
+          <View
+            style={[
+              styles.messageBox,
+              {
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+              },
+            ]}
+          >
+            <View style={{ flex: 1, paddingRight: 12 }}>
+              <Text style={styles.inputLabel}>
+                {t("createTask.remindUntilDoneLabel")}
+              </Text>
+              <Text style={styles.hintText}>
+                {t("createTask.remindUntilDoneHint")}
+              </Text>
+            </View>
+            <Switch
+              value={Boolean(notificationSettings.remindUntilDone)}
+              onValueChange={(value) =>
+                updateNotificationSettings({ remindUntilDone: value })
+              }
+              trackColor={{
+                false: "#D9E3EC",
+                true: "#34C759",
+              }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
 
-            <TouchableOpacity
-              style={styles.sheetDoneButton}
-              activeOpacity={0.85}
-              onPress={closeNotificationsSheet}
+          {notificationSettings.repeat === "minutes" ||
+          notificationSettings.remindUntilDone ? (
+            <View style={styles.intervalBox}>
+              <Text style={styles.inputLabel}>
+                {t("createTask.intervalLabel")}
+              </Text>
+              <TextInput
+                style={styles.intervalInput}
+                value={notificationRepeatInput}
+                onChangeText={setNotificationRepeatInput}
+                onBlur={() => {
+                  const normalized = normalizeRepeatIntervalMinutes(
+                    notificationRepeatInput,
+                  );
+                  setNotificationRepeatInput(String(normalized));
+                  updateNotificationSettings({
+                    repeatIntervalMinutes: normalized,
+                  });
+                }}
+                keyboardType="number-pad"
+                placeholder={String(defaultRepeatIntervalMinutes)}
+                placeholderTextColor={onDark(
+                  theme.content,
+                  theme.content.placeholder,
+                  "rgba(5, 45, 80, 0.45)",
+                )}
+              />
+            </View>
+          ) : null}
+
+          {notificationSettings.remindUntilDone ? (
+            <View style={styles.intervalBox}>
+              <Text style={styles.inputLabel}>
+                {t("createTask.maxRemindersLabel")}
+              </Text>
+              <TextInput
+                style={styles.intervalInput}
+                value={String(notificationSettings.maxReminders ?? 0)}
+                onChangeText={(v) => {
+                  const n = parseInt(v.replace(/[^0-9]/g, ""), 10);
+                  updateNotificationSettings({
+                    maxReminders: Number.isFinite(n) ? Math.min(100, n) : 0,
+                  });
+                }}
+                keyboardType="number-pad"
+                placeholder="3"
+                placeholderTextColor={onDark(
+                  theme.content,
+                  theme.content.placeholder,
+                  "rgba(5, 45, 80, 0.45)",
+                )}
+              />
+            </View>
+          ) : null}
+
+          {notificationSettings.remindUntilDone ? (
+            <View
+              style={[
+                styles.messageBox,
+                {
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                },
+              ]}
             >
-              <Icon name="check" size={18} color="#FFFFFF" />
-              <Text style={styles.sheetDoneButtonText}>{t("common.done")}</Text>
-            </TouchableOpacity>
-          </SheetView>
-        </View>
-      </Modal>
+              <View style={{ flex: 1, paddingRight: 12 }}>
+                <Text style={styles.inputLabel}>
+                  {t("createTask.escalateToBossLabel")}
+                </Text>
+                <Text style={styles.hintText}>
+                  {t("createTask.escalateToBossHint")}
+                </Text>
+              </View>
+              <Switch
+                value={Boolean(notificationSettings.escalateToBoss)}
+                onValueChange={(value) =>
+                  updateNotificationSettings({ escalateToBoss: value })
+                }
+                trackColor={{
+                  false: "#D9E3EC",
+                  true: "#34C759",
+                }}
+                thumbColor="#FFFFFF"
+              />
+            </View>
+          ) : null}
+
+          <View style={styles.messageBox}>
+            <Text style={styles.inputLabel}>
+              {t("createTask.customReminderLabel")}
+            </Text>
+            <TextInput
+              style={[styles.input, styles.notificationMessageInput]}
+              value={notificationSettings.customMessage}
+              onChangeText={(value) =>
+                updateNotificationSettings({
+                  customMessage: value,
+                  autoReminder: !value.trim(),
+                  customReminder: Boolean(value.trim()),
+                })
+              }
+              placeholder={t("createTask.customReminderPlaceholder")}
+              placeholderTextColor={onDark(
+                theme.content,
+                theme.content.placeholder,
+                "rgba(5, 45, 80, 0.45)",
+              )}
+            />
+          </View>
+        </ScrollView>
+
+        <TouchableOpacity
+          style={styles.sheetDoneButton}
+          activeOpacity={0.85}
+          onPress={closeNotificationsSheet}
+        >
+          <Icon name="check" size={18} color="#FFFFFF" />
+          <Text style={styles.sheetDoneButtonText}>{t("common.done")}</Text>
+        </TouchableOpacity>
+      </BottomSheet>
 
       <BottomBar
         onLeftPress={() => navigation.navigate("Main")}

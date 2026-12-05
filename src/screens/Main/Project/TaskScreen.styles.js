@@ -33,29 +33,8 @@ export const createStyles = (c) =>
     },
     tabContainer: {
       width: "100%",
-      flexDirection: "row",
-      justifyContent: "space-between",
-      gap: 12,
       // Equal air above and below — both sides come from the one scale.
       marginBottom: layout.betweenCards,
-    },
-    tabButton: {
-      padding: 4,
-      flex: 1,
-      paddingLeft: 8,
-      paddingRight: 8,
-      backgroundColor: c.surfaceMuted,
-      borderRadius: 999,
-      borderWidth: 1,
-      borderColor: c.surface,
-    },
-    activeTab: {
-      borderColor: "#0785F4",
-    },
-    tabText: {
-      color: c.textPrimary,
-      width: "100%",
-      textAlign: "center",
     },
     scrollContainer: {
       flex: 1,

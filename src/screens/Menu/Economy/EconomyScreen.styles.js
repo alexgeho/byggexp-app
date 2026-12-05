@@ -227,39 +227,6 @@ export const createStyles = (c) => {
     pillOn_ok: { backgroundColor: "#04B251" },
     pillOn_bad: { backgroundColor: "#E5484D" },
 
-    /* Rows in the document's action sheet */
-    actionRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 12,
-      paddingVertical: 15,
-    },
-    actionRowText: { fontSize: 16, fontFamily: F_MED, color: INK },
-    modalKeyboard: { flex: 1 },
-    creditTitle: {
-      fontSize: 17,
-      fontFamily: F_SEMI,
-      color: INK,
-      marginBottom: 12,
-    },
-    creditInput: {
-      backgroundColor: c.inputSurface,
-      borderRadius: 14,
-      paddingHorizontal: 16,
-      paddingVertical: 14,
-      fontSize: 17,
-      color: INK,
-      marginBottom: 12,
-    },
-    creditButton: {
-      backgroundColor: PRIMARY,
-      borderRadius: 999,
-      paddingVertical: 15,
-      alignItems: "center",
-    },
-    creditButtonText: { color: "#FFFFFF", fontSize: 16, fontFamily: F_SEMI },
-    actionRowDanger: { color: "#E5484D" },
-
     /* Customer filter — first pill in the status-filter row */
     customerPill: {
       flexDirection: "row",
@@ -270,28 +237,6 @@ export const createStyles = (c) => {
       flexShrink: 1,
     },
 
-    modalOverlay: {
-      flex: 1,
-      backgroundColor: "rgba(5,25,50,0.45)",
-      justifyContent: "flex-end",
-    },
-    modalSheet: {
-      backgroundColor: CARD,
-      borderTopLeftRadius: 24,
-      borderTopRightRadius: 24,
-      paddingHorizontal: 18,
-      paddingTop: 14,
-      paddingBottom: 30,
-      maxHeight: "70%",
-    },
-    grab: {
-      width: 42,
-      height: 5,
-      borderRadius: 3,
-      backgroundColor: onDark(c, c.divider, "#d5dee7"),
-      alignSelf: "center",
-      marginBottom: 12,
-    },
     modalTitle: {
       fontSize: 17,
       fontFamily: F_SEMI,

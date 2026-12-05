@@ -235,27 +235,9 @@ export function createStyles(theme, onDark = false) {
       fontFamily: theme.text.fontFamily.medium,
       marginTop: 2,
     },
-    // Report-time chooser sheet
-    sheetBackdrop: {
-      flex: 1,
-      backgroundColor: "rgba(0,0,0,0.4)",
-      justifyContent: "flex-end",
-    },
-    sheet: {
-      backgroundColor: c.surface,
-      borderTopLeftRadius: 24,
-      borderTopRightRadius: 24,
-      paddingHorizontal: 16,
-      paddingTop: 10,
-      paddingBottom: 34,
+    // Report-time chooser sheet (the shell is BottomSheet)
+    sheetRows: {
       gap: 6,
-    },
-    sheetTitle: {
-      color: c.textPrimary,
-      fontSize: 17,
-      fontFamily: theme.text.fontFamily.semiBold,
-      marginBottom: 6,
-      marginLeft: 4,
     },
     sheetRow: {
       flexDirection: "row",
@@ -296,8 +278,6 @@ export function createStyles(theme, onDark = false) {
       fontSize: 13.5,
       lineHeight: 19,
       fontFamily: theme.text.fontFamily.medium,
-      marginTop: 4,
-      marginBottom: 10,
       marginLeft: 4,
     },
     guideCta: {

@@ -27,6 +27,7 @@
     "files": "Datoteke"
   },
   "common": {
+    "shareDocument": "Preuzmi / podijeli",
     "goBack": "Nazad",
     "save": "Sačuvaj",
     "cancel": "Otkaži",
@@ -1270,7 +1271,6 @@
     "filterByCustomer": "Filtriraj po kupcu",
     "deleteFailed": "Nije moguće obrisati dokument.",
     "sendByEmail": "Pošalji e-poštom",
-    "shareDocument": "Preuzmi / podijeli",
     "creditInvoice": "Storniraj",
     "markPaid": "Označi kao plaćeno",
     "copyDocument": "Kopiraj",
@@ -1954,7 +1954,6 @@
     "showLess": "prikaži manje",
     "pointsLeft_one": "Ostala je {{count}} tačka",
     "pointsLeft_other": "Ostalo je {{count}} tačaka",
-    "sharePdf": "Podijeli PDF",
     "readingContract": "Čitam ugovor…",
     "creatingPoints": "Kreiram kontrolne tačke…",
     "readFailedShort": "Nije moguće pročitati datoteku",

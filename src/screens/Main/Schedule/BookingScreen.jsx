@@ -50,12 +50,16 @@ import {
 } from "../../../components/common/ui";
 import ArticlePickerModal from "../../Menu/Economy/ArticlePickerModal";
 import ClientPickerModal from "../../Menu/Economy/ClientPickerModal";
-import ProjectPickerModal from "../../Menu/Economy/ProjectPickerModal";
-import { WorkersListModal } from "../Project/CreateProjectScreen.parts";
+import { PeoplePicker } from "../../../components/common/PeoplePicker/PeoplePicker";
+import { ProjectPicker } from "../../../components/common/ProjectPicker/ProjectPicker";
 import { layout } from "../../../theme/spacing";
 import { getApiErrorMessage } from "../../../utils/apiError";
 import { clientDisplayName } from "../../../utils/clientName";
-import { getDateLocale, formatYmd, formatYmdTime } from "../../../utils/dateLocale";
+import {
+  getDateLocale,
+  formatYmd,
+  formatYmdTime,
+} from "../../../utils/dateLocale";
 import { pickUploadAssets } from "../../../utils/uploadPicker";
 import { addDays, daysBetween, normalizeId } from "../../../utils/schedule";
 import {
@@ -151,7 +155,6 @@ export default function BookingScreen() {
     copy?.workerIds || (params.workerId ? [String(params.workerId)] : []),
   );
   const [pendingWorkers, setPendingWorkers] = useState([]);
-  const [workerSearch, setWorkerSearch] = useState("");
   const [newEmployee, setNewEmployee] = useState(EMPTY_EMPLOYEE);
   const [note, setNote] = useState(copy?.note || "");
 
@@ -355,17 +358,6 @@ export default function BookingScreen() {
       ),
     [people, workerIds],
   );
-  const filteredStaff = useMemo(() => {
-    const query = workerSearch.trim().toLowerCase();
-    if (!query) return staff;
-    return staff.filter((person) =>
-      [person.name, person.email, person.profession]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase()
-        .includes(query),
-    );
-  }, [staff, workerSearch]);
   const staffLabel = workerIds
     .map(
       (id) => people.find((person) => String(normalizeId(person)) === id)?.name,
@@ -374,7 +366,6 @@ export default function BookingScreen() {
     .join(", ");
   const openWorkers = () => {
     setPendingWorkers(workerIds);
-    setWorkerSearch("");
     setPicker("workers");
   };
   const togglePending = useCallback(
@@ -589,8 +580,7 @@ export default function BookingScreen() {
       input(label, newClient[key], setC(key), extra)
     );
 
-  const dateText = (day) =>
-    formatYmd(day);
+  const dateText = (day) => formatYmd(day);
   const timeRow = (field, label, day, time) => (
     <View style={styles.timeRow}>
       <Text style={styles.timeLabel}>{label}</Text>
@@ -972,28 +962,31 @@ export default function BookingScreen() {
         onClose={() => setPicker(null)}
         onSelect={pickArticle}
       />
-      <ProjectPickerModal
+      <ProjectPicker
         visible={picker === "order"}
         onClose={() => setPicker(null)}
+        selectedId={existingOrder?._id || existingOrder?.id}
         onSelect={pickOrder}
+        noneLabel={t("billing.noProject")}
       />
       <ClientPickerModal
         visible={picker === "client"}
         onClose={() => setPicker(null)}
         onSelect={pickClient}
       />
-      <WorkersListModal
+      <PeoplePicker
         visible={picker === "workers"}
+        title={t("createProject.projectTeamTitle")}
+        people={staff}
+        showStatus
+        multiple
+        selectedIds={pendingWorkers}
+        onSelect={(person) => togglePending(person._id)}
         onClose={() => setPicker(null)}
-        onSave={() => {
+        onDone={() => {
           setWorkerIds(pendingWorkers);
           setPicker(null);
         }}
-        selectedWorkers={pendingWorkers}
-        toggleSelection={togglePending}
-        workerSearch={workerSearch}
-        onWorkerSearchChange={setWorkerSearch}
-        filteredWorkers={filteredStaff}
       />
     </FormScreen>
   );

@@ -27,6 +27,7 @@
     "files": "Filer"
   },
   "common": {
+    "shareDocument": "Last ned / del",
     "goBack": "Tilbake",
     "save": "Lagre",
     "cancel": "Avbryt",
@@ -1265,7 +1266,6 @@
     "filterByCustomer": "Filtrer på kunde",
     "deleteFailed": "Kunne ikke slette dokumentet.",
     "sendByEmail": "Send på e-post",
-    "shareDocument": "Last ned / del",
     "creditInvoice": "Krediter",
     "markPaid": "Merk som betalt",
     "copyDocument": "Kopier",
@@ -1949,7 +1949,6 @@
     "showLess": "vis mindre",
     "pointsLeft_one": "{{count}} punkt igjen",
     "pointsLeft_other": "{{count}} punkter igjen",
-    "sharePdf": "Del PDF",
     "readingContract": "Leser avtalen…",
     "creatingPoints": "Lager kontrollpunkter…",
     "readFailedShort": "Kunne ikke lese filen",

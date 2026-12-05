@@ -24,7 +24,7 @@ import { API_BASE_URL } from "../../../config/env";
 import { useTheme } from "../../../theme/ThemeContext";
 import LineItemsEditor from "./LineItemsEditor";
 import ClientPickerModal from "./ClientPickerModal";
-import ProjectPickerModal from "./ProjectPickerModal";
+import { ProjectPicker } from "../../../components/common/ProjectPicker/ProjectPicker";
 import {
   FieldCard,
   FieldRow,
@@ -628,10 +628,12 @@ export default function CreateInvoiceScreen() {
         onSelect={onSelectClient}
       />
 
-      <ProjectPickerModal
+      <ProjectPicker
         visible={projectPickerVisible}
         onClose={() => setProjectPickerVisible(false)}
+        selectedId={project?._id || project?.id}
         onSelect={onSelectProject}
+        noneLabel={t("billing.noProject")}
       />
 
       {showDatePicker && (

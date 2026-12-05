@@ -4,9 +4,6 @@ import {
   ActivityIndicator,
   Image,
   Keyboard,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
   ScrollView,
   Text,
   TextInput,
@@ -18,7 +15,7 @@ import AuthContext from "../../../contexts/AuthContext";
 import { expenseService, projectService } from "../../../services";
 import { createStyles } from "./ExpenseReviewSheet.styles";
 import { useTheme } from "../../../theme/ThemeContext";
-import { SheetView } from "../../../components/common/SheetSlideIn/SheetSlideIn";
+import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
 
 const toNumber = (v) => {
   const n = parseFloat(String(v ?? "").replace(",", "."));
@@ -136,168 +133,158 @@ export default function ExpenseReviewSheet({
   };
 
   return (
-    <Modal
+    // The keyboard covered half the sheet and the field being typed in
+    // (Maria, worker account). The sheet rides above it, and the list scrolls
+    // the focused field into view.
+    <BottomSheet
+      closeOnBackdrop={false}
       visible={visible}
-      animationType="fade"
-      transparent
-      onRequestClose={onClose}
+      onClose={onClose}
+      title={t("camera.expense.title")}
     >
-      {/* The keyboard covered half the sheet and the field being typed in
-          (Maria, worker account). The sheet rides up above it, and the list
-          scrolls the focused field into view. */}
-      <KeyboardAvoidingView
-        style={styles.backdrop}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
       >
-        <SheetView style={styles.sheet}>
-          <View style={styles.handle} />
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            automaticallyAdjustKeyboardInsets
-          >
-            <Text style={styles.title}>{t("camera.expense.title")}</Text>
-
-            {asset?.uri && asset.mimeType === "application/pdf" ? (
-              <View style={styles.pdfPreview}>
-                <Icon name="file-text" size={22} color={styles.pdfName.color} />
-                <Text style={styles.pdfName} numberOfLines={1}>
-                  {asset.name}
-                </Text>
-              </View>
-            ) : asset?.uri ? (
-              // The whole receipt, not a cropped strip of it.
-              <Image
-                source={{ uri: asset.uri }}
-                style={styles.preview}
-                resizeMode="contain"
-              />
-            ) : null}
-
-            <Text style={styles.label}>{t("camera.expense.supplier")}</Text>
-            <TextInput
-              style={styles.input}
-              value={supplier}
-              onChangeText={setSupplier}
-              placeholder={t("camera.expense.supplierPlaceholder")}
-            />
-
-            <View style={styles.row}>
-              <View style={styles.col}>
-                <View style={styles.labelRow}>
-                  <Text style={styles.label}>
-                    {t("camera.expense.total").replace("SEK", currency)}
-                  </Text>
-                  <TouchableOpacity
-                    style={styles.currencyChip}
-                    onPress={() =>
-                      setCurrency(
-                        (c) =>
-                          CURRENCIES[
-                            (CURRENCIES.indexOf(c) + 1) % CURRENCIES.length
-                          ],
-                      )
-                    }
-                  >
-                    <Text style={styles.currencyChipText}>{currency}</Text>
-                  </TouchableOpacity>
-                </View>
-                <TextInput
-                  style={styles.input}
-                  value={total}
-                  onChangeText={setTotal}
-                  keyboardType="decimal-pad"
-                  placeholder="0"
-                />
-              </View>
-              <View style={styles.col}>
-                <Text style={styles.label}>
-                  {t("camera.expense.vat").replace("SEK", currency)}
-                </Text>
-                <TextInput
-                  style={styles.input}
-                  value={vat}
-                  onChangeText={setVat}
-                  keyboardType="decimal-pad"
-                  placeholder="0"
-                />
-              </View>
-            </View>
-
-            <Text style={styles.label}>{t("camera.expense.category")}</Text>
-            <TextInput
-              style={styles.input}
-              value={category}
-              onChangeText={setCategory}
-              placeholder={t("camera.expense.categoryPlaceholder")}
-            />
-
-            <Text style={styles.label}>{t("createTask.projectLabel")}</Text>
-            {hasShift && shift?.projectName ? (
-              <View style={styles.projectFixed}>
-                <Text style={styles.projectFixedText}>{projectLabel}</Text>
-              </View>
-            ) : (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.projectList}
-              >
-                {projects.length === 0 ? (
-                  <Text style={styles.hint}>{t("projects.notFound")}</Text>
-                ) : (
-                  projects.map((p) => {
-                    const id = p._id || p.id;
-                    const active = id === projectId;
-                    return (
-                      <TouchableOpacity
-                        key={id}
-                        style={[
-                          styles.projectChip,
-                          active && styles.projectChipActive,
-                        ]}
-                        onPress={() => setProjectId(id)}
-                      >
-                        <Text
-                          style={[
-                            styles.projectChipText,
-                            active && styles.projectChipTextActive,
-                          ]}
-                        >
-                          {p.name}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })
-                )}
-              </ScrollView>
-            )}
-
-            {error ? <Text style={styles.error}>{error}</Text> : null}
-          </ScrollView>
-
-          <View style={styles.actions}>
-            <TouchableOpacity
-              style={styles.cancelBtn}
-              onPress={onClose}
-              disabled={saving}
-            >
-              <Text style={styles.cancelText}>{t("common.cancel")}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.saveBtn}
-              onPress={save}
-              disabled={saving}
-            >
-              {saving ? (
-                <ActivityIndicator color="#fff" />
-              ) : (
-                <Text style={styles.saveText}>{t("camera.expense.save")}</Text>
-              )}
-            </TouchableOpacity>
+        {asset?.uri && asset.mimeType === "application/pdf" ? (
+          <View style={styles.pdfPreview}>
+            <Icon name="file-text" size={22} color={styles.pdfName.color} />
+            <Text style={styles.pdfName} numberOfLines={1}>
+              {asset.name}
+            </Text>
           </View>
-        </SheetView>
-      </KeyboardAvoidingView>
-    </Modal>
+        ) : asset?.uri ? (
+          // The whole receipt, not a cropped strip of it.
+          <Image
+            source={{ uri: asset.uri }}
+            style={styles.preview}
+            resizeMode="contain"
+          />
+        ) : null}
+
+        <Text style={styles.label}>{t("camera.expense.supplier")}</Text>
+        <TextInput
+          style={styles.input}
+          value={supplier}
+          onChangeText={setSupplier}
+          placeholder={t("camera.expense.supplierPlaceholder")}
+        />
+
+        <View style={styles.row}>
+          <View style={styles.col}>
+            <View style={styles.labelRow}>
+              <Text style={styles.label}>
+                {t("camera.expense.total").replace("SEK", currency)}
+              </Text>
+              <TouchableOpacity
+                style={styles.currencyChip}
+                onPress={() =>
+                  setCurrency(
+                    (c) =>
+                      CURRENCIES[
+                        (CURRENCIES.indexOf(c) + 1) % CURRENCIES.length
+                      ],
+                  )
+                }
+              >
+                <Text style={styles.currencyChipText}>{currency}</Text>
+              </TouchableOpacity>
+            </View>
+            <TextInput
+              style={styles.input}
+              value={total}
+              onChangeText={setTotal}
+              keyboardType="decimal-pad"
+              placeholder="0"
+            />
+          </View>
+          <View style={styles.col}>
+            <Text style={styles.label}>
+              {t("camera.expense.vat").replace("SEK", currency)}
+            </Text>
+            <TextInput
+              style={styles.input}
+              value={vat}
+              onChangeText={setVat}
+              keyboardType="decimal-pad"
+              placeholder="0"
+            />
+          </View>
+        </View>
+
+        <Text style={styles.label}>{t("camera.expense.category")}</Text>
+        <TextInput
+          style={styles.input}
+          value={category}
+          onChangeText={setCategory}
+          placeholder={t("camera.expense.categoryPlaceholder")}
+        />
+
+        <Text style={styles.label}>{t("createTask.projectLabel")}</Text>
+        {hasShift && shift?.projectName ? (
+          <View style={styles.projectFixed}>
+            <Text style={styles.projectFixedText}>{projectLabel}</Text>
+          </View>
+        ) : (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.projectList}
+          >
+            {projects.length === 0 ? (
+              <Text style={styles.hint}>{t("projects.notFound")}</Text>
+            ) : (
+              projects.map((p) => {
+                const id = p._id || p.id;
+                const active = id === projectId;
+                return (
+                  <TouchableOpacity
+                    key={id}
+                    style={[
+                      styles.projectChip,
+                      active && styles.projectChipActive,
+                    ]}
+                    onPress={() => setProjectId(id)}
+                  >
+                    <Text
+                      style={[
+                        styles.projectChipText,
+                        active && styles.projectChipTextActive,
+                      ]}
+                    >
+                      {p.name}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })
+            )}
+          </ScrollView>
+        )}
+
+        {error ? <Text style={styles.error}>{error}</Text> : null}
+      </ScrollView>
+
+      <View style={styles.actions}>
+        <TouchableOpacity
+          style={styles.cancelBtn}
+          onPress={onClose}
+          disabled={saving}
+        >
+          <Text style={styles.cancelText}>{t("common.cancel")}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.saveBtn}
+          onPress={save}
+          disabled={saving}
+        >
+          {saving ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.saveText}>{t("camera.expense.save")}</Text>
+          )}
+        </TouchableOpacity>
+      </View>
+    </BottomSheet>
   );
 }

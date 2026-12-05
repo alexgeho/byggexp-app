@@ -62,41 +62,13 @@ export const createStyles = (c) =>
       padding: 0,
     },
 
-    // Segmented tabs: Shift photos / Receipts (expense)
+    // Spacing around the shared segmented switch (PeriodTabs).
     tabs: {
-      flexDirection: "row",
       marginTop: 12,
-      padding: 4,
-      // Figma: segmented control uses a soft 10px radius, not a full pill.
-      borderRadius: 10,
-      backgroundColor: onDark(c, c.inputSurface, "#052D500D"),
     },
     attachButton: {
       marginTop: 12,
     },
-    tab: {
-      flex: 1,
-      height: 44,
-      alignItems: "center",
-      justifyContent: "center",
-      borderRadius: 10,
-    },
-    tabActive: {
-      backgroundColor: c.surface,
-      shadowColor: "#052D50",
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.08,
-      shadowRadius: 6,
-      elevation: 2,
-    },
-    tabText: {
-      fontSize: 15,
-      color: c.textMuted,
-    },
-    tabTextActive: {
-      color: c.textPrimary,
-    },
-
     contentScroll: {
       flex: 1,
       width: "100%",

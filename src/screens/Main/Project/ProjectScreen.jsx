@@ -1,4 +1,8 @@
-import { getDateLocale, formatYmd, formatYmdTime } from "../../../utils/dateLocale";
+import {
+  getDateLocale,
+  formatYmd,
+  formatYmdTime,
+} from "../../../utils/dateLocale";
 import {
   useFocusEffect,
   useNavigation,
@@ -15,7 +19,6 @@ import {
   ActivityIndicator,
   Alert,
   Image,
-  Linking,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -42,6 +45,7 @@ import {
   Button,
 } from "../../../components/common/ui";
 import AuthContext from "../../../contexts/AuthContext";
+import { AddToolsSheet, AddWorkersSheet } from "./ProjectAddSheets";
 import { useFeedback } from "../../../contexts/FeedbackContext";
 import { useTheme } from "../../../theme/ThemeContext";
 import { onDark } from "../../../theme/colorUtils";
@@ -57,7 +61,7 @@ import {
   getDocumentName,
   getDocumentTypeMeta,
   isImageDocument,
-  isPdfDocument,
+  openDocument,
 } from "../../../utils/documentPreview";
 import { sortByNewest } from "../../../utils/sortByNewest";
 import { normalizeRefId } from "../../../utils/entityId";
@@ -105,9 +109,7 @@ const formatDate = (value, withTime = false, t = null) => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return noDate;
 
-  return withTime
-    ? formatYmdTime(date)
-    : formatYmd(date);
+  return withTime ? formatYmdTime(date) : formatYmd(date);
 };
 
 // Draft = waiting for an admin to send it; sent = on its way.
@@ -166,6 +168,7 @@ export const ProjectScreen = () => {
   const { t } = useTranslation();
   const { user, hasPermission } = useContext(AuthContext);
   const { showSuccess } = useFeedback();
+  const [addSheet, setAddSheet] = useState(null);
   const { theme } = useTheme();
   const cardStyles = useCardStyles();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
@@ -478,27 +481,8 @@ export const ProjectScreen = () => {
   // Documents, photos and tools: workers on the project may add them too.
   const canAddContent = canAddProjectContent(user?.role);
 
-  const handleOpenDocument = async (document) => {
-    if (!document?.url) {
-      Alert.alert(
-        t("project.documentUnavailableTitle"),
-        t("project.documentUnavailableMessage"),
-      );
-      return;
-    }
-
-    try {
-      if (document?.isImage || isPdfDocument(document)) {
-        navigation.navigate("DocumentPreview", { document });
-        return;
-      }
-
-      await Linking.openURL(document.url);
-    } catch (linkError) {
-      console.error("Failed to open document:", linkError);
-      Alert.alert(t("project.openErrorTitle"), t("project.openErrorMessage"));
-    }
-  };
+  const handleOpenDocument = (document) =>
+    openDocument({ navigation, document, t });
 
   // Photos go in as project files as well — no running shift needed — and the
   // Photos tab shows every image file of the project next to shift photos.
@@ -583,8 +567,6 @@ export const ProjectScreen = () => {
         active={modal}
         onSelect={setModal}
         canSeeFinance={canSeeFinance}
-        styles={styles}
-        activeColor={theme.colors.primary}
         t={t}
       />
 
@@ -964,16 +946,12 @@ export const ProjectScreen = () => {
           }
 
           if (modal === "Workers") {
-            navigation.navigate("SelectWorkers", {
-              projectId: id,
-            });
+            setAddSheet("Workers");
             return;
           }
 
           if (modal === "Tools") {
-            navigation.navigate("SelectTools", {
-              projectId: id,
-            });
+            setAddSheet("Tools");
             return;
           }
 
@@ -998,6 +976,19 @@ export const ProjectScreen = () => {
             <Icon name="plus" size={33} color="#FFFFFF" />
           )
         }
+      />
+
+      <AddWorkersSheet
+        visible={addSheet === "Workers"}
+        projectId={id}
+        onClose={() => setAddSheet(null)}
+        onSaved={fetchProject}
+      />
+      <AddToolsSheet
+        visible={addSheet === "Tools"}
+        projectId={id}
+        onClose={() => setAddSheet(null)}
+        onSaved={loadProjectTools}
       />
 
       <ImagePreviewModal

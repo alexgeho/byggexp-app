@@ -9,7 +9,6 @@ import {
   ActivityIndicator,
   Alert,
   Image,
-  Linking,
   ScrollView,
   Text,
   TextInput,
@@ -25,8 +24,7 @@ import FloatingActionButton from "../../components/common/FloatingActionButton/F
 import { createStyles } from "./MyAccount.styles";
 import {
   getDocumentNameFromUrl,
-  isImageDocument as isPreviewImageDocument,
-  isPdfDocument,
+  openDocument,
 } from "../../utils/documentPreview";
 import { pickUploadAssets } from "../../utils/uploadPicker";
 import { shiftService, userService } from "../../services";
@@ -469,33 +467,11 @@ export const MyAccount = () => {
       t("documentPreview.fallbackName"),
     );
 
-    if (!resolvedUrl) {
-      Alert.alert(
-        t("project.documentUnavailableTitle"),
-        t("project.documentUnavailableMessage"),
-      );
-      return;
-    }
-
-    try {
-      if (
-        isPreviewImageDocument({ url: resolvedUrl, name: documentName }) ||
-        isPdfDocument({ url: resolvedUrl, name: documentName })
-      ) {
-        navigation.navigate("DocumentPreview", {
-          document: {
-            url: resolvedUrl,
-            name: documentName,
-          },
-        });
-        return;
-      }
-
-      await Linking.openURL(resolvedUrl);
-    } catch (error) {
-      console.error("Failed to open document:", error);
-      Alert.alert(t("project.openErrorTitle"), t("project.openErrorMessage"));
-    }
+    await openDocument({
+      navigation,
+      document: resolvedUrl ? { url: resolvedUrl, name: documentName } : null,
+      t,
+    });
   };
 
   const documents = Array.isArray(profile?.additionalDocuments)

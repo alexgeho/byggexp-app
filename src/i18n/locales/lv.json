@@ -27,6 +27,7 @@
     "files": "Faili"
   },
   "common": {
+    "shareDocument": "Lejupielādēt / kopīgot",
     "goBack": "Atpakaļ",
     "save": "Saglabāt",
     "cancel": "Atcelt",
@@ -1267,7 +1268,6 @@
     "filterByCustomer": "Filtrēt pēc klienta",
     "deleteFailed": "Neizdevās dzēst dokumentu.",
     "sendByEmail": "Nosūtīt pa e-pastu",
-    "shareDocument": "Lejupielādēt / kopīgot",
     "creditInvoice": "Kreditēt",
     "markPaid": "Atzīmēt kā apmaksātu",
     "copyDocument": "Kopēt",
@@ -1951,7 +1951,6 @@
     "showLess": "rādīt mazāk",
     "pointsLeft_one": "Atlicis {{count}} punkts",
     "pointsLeft_other": "Atlikuši {{count}} punkti",
-    "sharePdf": "Kopīgot PDF",
     "readingContract": "Lasa līgumu…",
     "creatingPoints": "Izveido kontroles punktus…",
     "readFailedShort": "Neizdevās nolasīt failu",

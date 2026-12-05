@@ -1,26 +1,13 @@
 import React, { useCallback, useContext, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { Swipeable } from "react-native-gesture-handler";
-import Icon from "react-native-vector-icons/Feather";
+import { Alert, StyleSheet } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import AuthContext from "../../contexts/AuthContext";
 import { useTheme } from "../../theme/ThemeContext";
 import { projectService, shiftService, userService } from "../../services";
-import { BackButton } from "../../components/common/BackButton/BackButton";
-import { BottomBar } from "../../components/common/BottomBar/BottomBar";
+import { EntityListScreen } from "../../components/common/EntityListScreen/EntityListScreen";
 import { PersonListItem } from "../../components/common/PersonListItem/PersonListItem";
 import { ProjectFilterSelector } from "../../components/common/ProjectFilterSelector/ProjectFilterSelector";
-import { standardScreenHeaderPlaceholder } from "../../styles/screenLayout";
-import { createStyles } from "./EmployeesScreen.styles";
 import {
   canManageEmployees,
   getPersonWorkStatus,
@@ -56,7 +43,6 @@ export default function EmployeesScreen() {
   const navigation = useNavigation();
   const { t } = useTranslation();
   const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme.content), [theme.content]);
   const { user, selectedProject } = useContext(AuthContext);
 
   const [employees, setEmployees] = useState([]);
@@ -113,7 +99,7 @@ export default function EmployeesScreen() {
     } finally {
       setLoading(false);
     }
-  }, [selectedProjectId, user?.role]);
+  }, [selectedProjectId, user?.role, t]);
 
   const filteredEmployees = useMemo(() => {
     const getSortPriority = (employee) =>
@@ -142,7 +128,6 @@ export default function EmployeesScreen() {
   // carries history (shifts, hours, notes), so unlike a tool or an article the
   // swipe asks once before it deletes.
   const currentUserId = getUserId(user);
-  const canDeleteEmployees = canManageEmployees(user?.role);
 
   const confirmDeleteEmployee = useCallback(
     (employee) => {
@@ -179,13 +164,16 @@ export default function EmployeesScreen() {
     [t],
   );
 
-  // Stable keyExtractor/renderItem so FlatList doesn't re-run every cell when
-  // the screen re-renders without the row data changing (pairs with the
-  // memoized PersonListItem).
+  // Nobody deletes themselves from a list row.
+  const canDeleteEmployee = useCallback(
+    (employee) => String(getUserId(employee)) !== String(currentUserId),
+    [currentUserId],
+  );
+
   const keyExtractor = useCallback((employee) => getUserId(employee), []);
 
   const renderEmployee = useCallback(
-    ({ item: employee }) => {
+    (employee) => {
       const employeeId = getUserId(employee);
       const projectLabel = getPersonProjectLabel(
         employee,
@@ -198,41 +186,15 @@ export default function EmployeesScreen() {
         workedTodayIds,
       );
 
-      const row = (
+      return (
         <PersonListItem
           person={employee}
           subtitle={employee.profession || t("employees.noProfession")}
           meta={projectLabel || t("employees.noProjectAssigned")}
           statusBadge={statusBadgeFor(statusKind, t, theme.content)}
           onPress={() => navigation.navigate("Employee", { employeeId })}
+          style={styles.rowInList}
         />
-      );
-
-      // Nobody deletes themselves from a list row.
-      if (!canDeleteEmployees || String(employeeId) === String(currentUserId)) {
-        return row;
-      }
-
-      return (
-        <Swipeable
-          renderRightActions={() => (
-            <TouchableOpacity
-              style={swipeStyles.deleteAction}
-              activeOpacity={0.85}
-              onPress={() => confirmDeleteEmployee(employee)}
-              accessibilityRole="button"
-              accessibilityLabel={t("common.delete")}
-            >
-              <Icon name="trash-2" size={22} color="#FFFFFF" />
-              <Text style={swipeStyles.deleteText}>{t("common.delete")}</Text>
-            </TouchableOpacity>
-          )}
-          overshootRight={false}
-          friction={2}
-          rightThreshold={40}
-        >
-          {row}
-        </Swipeable>
       );
     },
     [
@@ -243,127 +205,53 @@ export default function EmployeesScreen() {
       t,
       theme.content,
       navigation,
-      canDeleteEmployees,
-      currentUserId,
-      confirmDeleteEmployee,
     ],
   );
 
   if (!canManageEmployees(user?.role)) {
     return (
-      <View style={styles.container}>
-        <View style={styles.header}>
-          <BackButton
-            backgroundColor={theme.content.surfaceMuted}
-            tint="light"
-            borderColor="#FFFFFF50"
-            onPress={() => navigation.goBack()}
-            iconSource={require("../../assets/Arrow-left.png")}
-          />
-          <Text
-            style={[
-              styles.headerTitle,
-              { fontFamily: theme.text.fontFamily.medium },
-            ]}
-          >
-            {t("employees.title")}
-          </Text>
-          <View style={standardScreenHeaderPlaceholder} />
-        </View>
-        <View style={styles.accessDeniedContainer}>
-          <Text style={styles.accessDeniedText}>{t("access.denied")}</Text>
-          <Text style={styles.accessDeniedSubtext}>
-            {t("employees.accessDenied")}
-          </Text>
-        </View>
-      </View>
+      <EntityListScreen
+        title={t("employees.title")}
+        data={[]}
+        keyExtractor={keyExtractor}
+        renderCard={renderEmployee}
+        emptyText={t("access.denied")}
+        emptySubtitle={t("employees.accessDenied")}
+      />
     );
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <BackButton
-          backgroundColor={theme.content.surfaceMuted}
-          tint="light"
-          borderColor="#FFFFFF50"
-          onPress={() => navigation.goBack()}
-          iconSource={require("../../assets/Arrow-left.png")}
-        />
-        <Text
-          style={[
-            styles.headerTitle,
-            { fontFamily: theme.text.fontFamily.medium },
-          ]}
-        >
-          {t("employees.title")}
-        </Text>
-        <View style={standardScreenHeaderPlaceholder} />
-      </View>
-
-      <View style={styles.searchContainer}>
+    <EntityListScreen
+      title={t("employees.title")}
+      data={filteredEmployees}
+      loading={loading}
+      keyExtractor={keyExtractor}
+      renderCard={renderEmployee}
+      onDelete={confirmDeleteEmployee}
+      canDelete={canDeleteEmployee}
+      emptyText={t("employees.emptyTitle")}
+      emptySubtitle={
+        selectedProjectId
+          ? t("employees.emptyProjectFiltered")
+          : t("employees.emptyCanCreate")
+      }
+      beforeList={
         <ProjectFilterSelector
           projects={projects}
           selectedProjectId={selectedProjectId}
           onSelect={setSelectedProjectId}
         />
-      </View>
-
-      {loading ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={theme.colors.primary} />
-        </View>
-      ) : (
-        <FlatList
-          data={filteredEmployees}
-          keyExtractor={keyExtractor}
-          style={styles.scrollContainer}
-          contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={false}
-          ListEmptyComponent={
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyTitle}>{t("employees.emptyTitle")}</Text>
-              <Text style={styles.emptySubtitle}>
-                {selectedProjectId
-                  ? t("employees.emptyProjectFiltered")
-                  : t("employees.emptyCanCreate")}
-              </Text>
-            </View>
-          }
-          renderItem={renderEmployee}
-        />
-      )}
-
-      <BottomBar
-        onLeftPress={() => navigation.navigate("Main")}
-        onRightPress={() => navigation.navigate("Menu")}
-        showAddButton
-        onAddPress={() => navigation.navigate("CreateEmployee")}
-        renderAddContent={() => (
-          <Icon name="user-plus" size={30} color="#FFFFFF" />
-        )}
-      />
-    </View>
+      }
+      addScreen="CreateEmployee"
+      addIcon="user-plus"
+    />
   );
 }
 
-// The same red slab the shared entity list reveals behind a swiped card. The
-// bottom margin matches PersonListItem's own, so the slab lines up with the
-// row it belongs to.
-const swipeStyles = StyleSheet.create({
-  deleteAction: {
-    backgroundColor: "#FF3B30",
-    width: 92,
-    borderRadius: 16,
-    alignItems: "center",
-    justifyContent: "center",
-    marginLeft: 8,
-    marginBottom: 10,
-  },
-  deleteText: {
-    color: "#FFFFFF",
-    fontSize: 12,
-    fontWeight: "600",
-    marginTop: 4,
+// EntityListScreen owns the gap between rows, so the row drops its own.
+const styles = StyleSheet.create({
+  rowInList: {
+    marginBottom: 0,
   },
 });

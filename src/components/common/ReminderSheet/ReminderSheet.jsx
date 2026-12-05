@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import {
-  Modal,
   Platform,
   ScrollView,
   StyleSheet,
@@ -10,10 +9,10 @@ import {
 } from "react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { useTranslation } from "react-i18next";
-import Icon from "react-native-vector-icons/Feather";
 
 import { useTheme } from "../../../theme/ThemeContext";
 import { formatYmdTime } from "../../../utils/dateLocale";
+import { BottomSheet } from "../BottomSheet/BottomSheet";
 
 // Repeat cadences, same set the admin panel's task-reminder popover offers.
 // 0 = a single ping at the chosen time; the rest re-nag every N minutes until
@@ -62,137 +61,100 @@ export function ReminderSheet({
         : t("reminder.everyHour");
 
   return (
-    <Modal
+    <BottomSheet
       visible={visible}
-      transparent={true}
-      animationType="fade"
-      onRequestClose={onClose}
+      onClose={onClose}
+      title={t("reminder.title")}
     >
-      <View style={styles.overlay}>
-        <View style={styles.card}>
-          <View style={styles.header}>
-            <Text style={styles.title}>{t("reminder.title")}</Text>
-            <TouchableOpacity onPress={onClose} activeOpacity={0.8}>
-              <Icon name="x" size={20} color={theme.content.textPrimary} />
-            </TouchableOpacity>
-          </View>
-
-          {Platform.OS === "ios" ? (
+      {Platform.OS === "ios" ? (
+        <DateTimePicker
+          value={when}
+          mode="datetime"
+          display="inline"
+          // The native picker follows the phone's appearance, not the
+          // app's, so on a light phone it drew black digits on our dark
+          // sheet.
+          themeVariant={theme.content.scheme}
+          onChange={(_event, date) => date && setWhen(date)}
+          minimumDate={new Date()}
+        />
+      ) : (
+        <>
+          <TouchableOpacity
+            style={styles.androidField}
+            onPress={() => setPicking("date")}
+            activeOpacity={0.85}
+          >
+            <Text style={styles.androidValue}>{formatYmdTime(when)}</Text>
+          </TouchableOpacity>
+          {picking ? (
             <DateTimePicker
               value={when}
-              mode="datetime"
-              display="inline"
-              // The native picker follows the phone's appearance, not the
-              // app's, so on a light phone it drew black digits on our dark
-              // sheet.
-              themeVariant={theme.content.scheme}
-              onChange={(_event, date) => date && setWhen(date)}
-              minimumDate={new Date()}
+              mode={picking}
+              display="default"
+              minimumDate={picking === "date" ? new Date() : undefined}
+              onChange={(event, date) => {
+                if (event.type === "dismissed") {
+                  setPicking(null);
+                  return;
+                }
+                if (date) setWhen(date);
+                // Date first, then time — the two-step Android flow.
+                setPicking(picking === "date" ? "time" : null);
+              }}
             />
-          ) : (
-            <>
+          ) : null}
+        </>
+      )}
+
+      {showRepeat ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.intervals}
+        >
+          {REMINDER_INTERVALS.map((minutes) => {
+            const selected = minutes === interval;
+            return (
               <TouchableOpacity
-                style={styles.androidField}
-                onPress={() => setPicking("date")}
+                key={minutes}
+                style={[styles.pill, selected && styles.pillSelected]}
+                onPress={() => setInterval(minutes)}
                 activeOpacity={0.85}
               >
-                <Text style={styles.androidValue}>{formatYmdTime(when)}</Text>
+                <Text
+                  style={[styles.pillText, selected && styles.pillTextSelected]}
+                >
+                  {intervalLabel(minutes)}
+                </Text>
               </TouchableOpacity>
-              {picking ? (
-                <DateTimePicker
-                  value={when}
-                  mode={picking}
-                  display="default"
-                  minimumDate={picking === "date" ? new Date() : undefined}
-                  onChange={(event, date) => {
-                    if (event.type === "dismissed") {
-                      setPicking(null);
-                      return;
-                    }
-                    if (date) setWhen(date);
-                    // Date first, then time — the two-step Android flow.
-                    setPicking(picking === "date" ? "time" : null);
-                  }}
-                />
-              ) : null}
-            </>
-          )}
+            );
+          })}
+        </ScrollView>
+      ) : null}
 
-          {showRepeat ? (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.intervals}
-            >
-              {REMINDER_INTERVALS.map((minutes) => {
-                const selected = minutes === interval;
-                return (
-                  <TouchableOpacity
-                    key={minutes}
-                    style={[styles.pill, selected && styles.pillSelected]}
-                    onPress={() => setInterval(minutes)}
-                    activeOpacity={0.85}
-                  >
-                    <Text
-                      style={[
-                        styles.pillText,
-                        selected && styles.pillTextSelected,
-                      ]}
-                    >
-                      {intervalLabel(minutes)}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-          ) : null}
-
-          <View style={styles.actions}>
-            {onClear ? (
-              <TouchableOpacity onPress={onClear} activeOpacity={0.8}>
-                <Text style={styles.clearText}>{t("reminder.clear")}</Text>
-              </TouchableOpacity>
-            ) : (
-              <View />
-            )}
-            <TouchableOpacity
-              style={styles.saveButton}
-              onPress={() => onSave({ when, intervalMinutes: interval })}
-              activeOpacity={0.85}
-            >
-              <Text style={styles.saveText}>{t("common.save")}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+      <View style={styles.actions}>
+        {onClear ? (
+          <TouchableOpacity onPress={onClear} activeOpacity={0.8}>
+            <Text style={styles.clearText}>{t("reminder.clear")}</Text>
+          </TouchableOpacity>
+        ) : (
+          <View />
+        )}
+        <TouchableOpacity
+          style={styles.saveButton}
+          onPress={() => onSave({ when, intervalMinutes: interval })}
+          activeOpacity={0.85}
+        >
+          <Text style={styles.saveText}>{t("common.save")}</Text>
+        </TouchableOpacity>
       </View>
-    </Modal>
+    </BottomSheet>
   );
 }
 
 const createStyles = (c) =>
   StyleSheet.create({
-    overlay: {
-      flex: 1,
-      backgroundColor: "rgba(5, 45, 80, 0.28)",
-      justifyContent: "center",
-      paddingHorizontal: 20,
-    },
-    card: {
-      backgroundColor: c.surface,
-      borderRadius: 24,
-      padding: 16,
-      gap: 12,
-    },
-    header: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-    },
-    title: {
-      color: c.textPrimary,
-      fontSize: 18,
-      fontWeight: "600",
-    },
     androidField: {
       minHeight: 48,
       borderRadius: 14,
@@ -230,7 +192,6 @@ const createStyles = (c) =>
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
-      marginTop: 4,
     },
     clearText: {
       color: "#FF3B30",

@@ -27,6 +27,7 @@
     "files": "Файлы"
   },
   "common": {
+    "shareDocument": "Скачать / поделиться",
     "goBack": "Назад",
     "save": "Сохранить",
     "cancel": "Отмена",
@@ -1271,7 +1272,6 @@
     "filterByCustomer": "Фильтр по клиенту",
     "deleteFailed": "Не удалось удалить документ.",
     "sendByEmail": "Отправить по почте",
-    "shareDocument": "Скачать / поделиться",
     "creditInvoice": "Кредитовать",
     "markPaid": "Отметить оплаченным",
     "copyDocument": "Копировать",
@@ -1961,7 +1961,6 @@
     "pointsLeft_few": "Осталось {{count}} пункта",
     "pointsLeft_many": "Осталось {{count}} пунктов",
     "pointsLeft_other": "Осталось {{count}} пунктов",
-    "sharePdf": "Поделиться PDF",
     "readingContract": "Читаю договор…",
     "creatingPoints": "Создаю пункты проверки…",
     "readFailedShort": "Не удалось прочитать файл",

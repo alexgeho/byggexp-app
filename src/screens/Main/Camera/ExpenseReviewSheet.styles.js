@@ -8,34 +8,6 @@ import { onDark } from "../../../theme/colorUtils";
 // the dark camera screen.
 export const createStyles = (c) =>
   StyleSheet.create({
-    backdrop: {
-      flex: 1,
-      backgroundColor: "rgba(5,45,80,0.35)",
-      justifyContent: "flex-end",
-    },
-    sheet: {
-      backgroundColor: onDark(c, c.surface, "#fff"),
-      borderTopLeftRadius: 24,
-      borderTopRightRadius: 24,
-      paddingHorizontal: 20,
-      paddingTop: 10,
-      paddingBottom: 24,
-      maxHeight: "90%",
-    },
-    handle: {
-      alignSelf: "center",
-      width: 40,
-      height: 4,
-      borderRadius: 2,
-      backgroundColor: onDark(c, c.divider, "#CBD5E1"),
-      marginBottom: 12,
-    },
-    title: {
-      fontSize: 20,
-      fontWeight: "700",
-      color: onDark(c, c.textPrimary, "#052D50"),
-      marginBottom: 12,
-    },
     preview: {
       width: "100%",
       height: 220,
@@ -120,7 +92,7 @@ export const createStyles = (c) =>
     projectChipTextActive: { color: "#fff", fontWeight: "600" },
     hint: { color: onDark(c, c.textMuted, "#94A3B8"), fontSize: 13 },
     error: { color: onDark(c, c.danger, "#DC2626"), marginTop: 12 },
-    actions: { flexDirection: "row", gap: 12, marginTop: 16 },
+    actions: { flexDirection: "row", gap: 12 },
     cancelBtn: {
       flex: 1,
       height: size.control,

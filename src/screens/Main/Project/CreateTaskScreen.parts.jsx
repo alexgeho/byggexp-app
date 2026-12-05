@@ -4,16 +4,15 @@ import {
   View,
   Text,
   TouchableOpacity,
-  Modal,
   ScrollView,
   Platform,
-  Pressable,
-  StyleSheet,
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import Icon from "react-native-vector-icons/Feather";
 import { AppIcon } from "../../../components/common/AppIcon";
+import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
+import { ProjectPicker } from "../../../components/common/ProjectPicker/ProjectPicker";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import { createStyles } from "./CreateTaskScreen.styles";
 import { useTheme } from "../../../theme/ThemeContext";
@@ -64,8 +63,7 @@ export const GroupRow = ({ children, isLast = false }) => {
   );
 };
 
-const formatScheduleDate = (date) =>
-  formatYmd(date);
+const formatScheduleDate = (date) => formatYmd(date);
 
 const formatScheduleTime = (date) =>
   date.toLocaleTimeString(getDateLocale(), {
@@ -131,51 +129,43 @@ export const DateTimeFieldModal = ({
   };
 
   return (
-    <Modal
-      visible={visible}
-      transparent={true}
-      animationType="fade"
-      onRequestClose={onClose}
-    >
-      <View style={styles.datePickerOverlay}>
-        <View style={styles.datePickerCard}>
-          <Text style={styles.datePickerTitle}>{title}</Text>
-          {Platform.OS === "android" ? (
-            <>
-              <DateTimePicker
-                value={draftDate}
-                mode="date"
-                display="calendar"
-                onChange={handleDateChange}
-              />
-              <DateTimePicker
-                value={draftDate}
-                mode="time"
-                display="clock"
-                onChange={handleTimeChange}
-              />
-            </>
-          ) : (
-            <DateTimePicker
-              value={draftDate}
-              mode="datetime"
-              display={DATETIME_PICKER_DISPLAY}
-              onChange={(_event, date) => {
-                if (date) {
-                  setDraftDate(date);
-                }
-              }}
-            />
-          )}
-          <TouchableOpacity
-            style={styles.datePickerButton}
-            onPress={handleDone}
-          >
-            <Text style={styles.datePickerButtonText}>{t("common.done")}</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </Modal>
+    <BottomSheet visible={visible} onClose={onClose} title={title}>
+      {Platform.OS === "android" ? (
+        <>
+          <DateTimePicker
+            value={draftDate}
+            mode="date"
+            display="calendar"
+            onChange={handleDateChange}
+          />
+          <DateTimePicker
+            value={draftDate}
+            mode="time"
+            display="clock"
+            onChange={handleTimeChange}
+          />
+        </>
+      ) : (
+        <DateTimePicker
+          value={draftDate}
+          mode="datetime"
+          display={DATETIME_PICKER_DISPLAY}
+          onChange={(_event, date) => {
+            if (date) {
+              setDraftDate(date);
+            }
+          }}
+        />
+      )}
+      <TouchableOpacity
+        style={styles.sheetDoneButton}
+        activeOpacity={0.85}
+        onPress={handleDone}
+      >
+        <Icon name="check" size={18} color="#FFFFFF" />
+        <Text style={styles.sheetDoneButtonText}>{t("common.done")}</Text>
+      </TouchableOpacity>
+    </BottomSheet>
   );
 };
 
@@ -226,6 +216,7 @@ export const parseDraftDate = (date) => {
   return Number.isNaN(parsedDate.getTime()) ? null : parsedDate;
 };
 
+// Kept for TaskScreen until it imports ProjectPicker itself.
 export const ProjectPickerModal = ({
   visible,
   projects,
@@ -234,181 +225,20 @@ export const ProjectPickerModal = ({
   onClose,
 }) => {
   const { t } = useTranslation();
-  const styles = useThemedStyles();
-  const { theme } = useTheme();
   return (
-    <Modal
+    <ProjectPicker
       visible={visible}
-      transparent={true}
-      animationType="fade"
-      onRequestClose={onClose}
-    >
-      <View style={styles.projectPickerOverlay}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
-        <View style={styles.projectPickerCard}>
-          <View style={styles.projectPickerHeader}>
-            <Text style={styles.projectPickerTitle}>
-              {t("createTask.selectProjectTitle")}
-            </Text>
-            <TouchableOpacity
-              onPress={onClose}
-              style={styles.projectPickerClose}
-            >
-              <Icon
-                name="x"
-                size={20}
-                color={onDark(
-                  theme.content,
-                  theme.content.textMuted,
-                  "#8A97A6",
-                )}
-              />
-            </TouchableOpacity>
-          </View>
-
-          <ScrollView
-            style={styles.projectPickerList}
-            contentContainerStyle={styles.projectPickerListContent}
-          >
-            {projects.length === 0 ? (
-              <Text style={styles.projectPickerEmpty}>
-                {t("projects.notFound")}
-              </Text>
-            ) : (
-              projects.map((project) => {
-                const id = getProjectId(project);
-                const isSelected = id === selectedProjectId;
-
-                return (
-                  <TouchableOpacity
-                    key={id}
-                    style={[
-                      styles.projectPickerItem,
-                      isSelected && styles.projectPickerItemSelected,
-                    ]}
-                    onPress={() => onSelect(project)}
-                    activeOpacity={0.85}
-                  >
-                    <View style={styles.projectPickerItemText}>
-                      <Text style={styles.projectPickerItemTitle}>
-                        {project.name || t("createTask.untitledProject")}
-                      </Text>
-                      {!!project.location && (
-                        <Text style={styles.projectPickerItemSubtitle}>
-                          {project.location}
-                        </Text>
-                      )}
-                    </View>
-
-                    {isSelected ? (
-                      <Icon name="check" size={18} color="#0091FF" />
-                    ) : null}
-                  </TouchableOpacity>
-                );
-              })
-            )}
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+      title={t("createTask.selectProjectTitle")}
+      projects={projects}
+      selectedId={selectedProjectId}
+      onSelect={onSelect}
+      onClose={onClose}
+    />
   );
 };
 
-export const UserPickerModal = ({
-  visible,
-  users,
-  selectedUserId,
-  onSelect,
-  onClose,
-  multiple = false,
-  selectedUserIds = [],
-}) => {
-  const { t } = useTranslation();
-  const styles = useThemedStyles();
-  const { theme } = useTheme();
-  return (
-    <Modal
-      visible={visible}
-      transparent={true}
-      animationType="fade"
-      onRequestClose={onClose}
-    >
-      <View style={styles.projectPickerOverlay}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
-        <View style={styles.projectPickerCard}>
-          <View style={styles.projectPickerHeader}>
-            <Text style={styles.projectPickerTitle}>
-              {t("createTask.selectUserTitle")}
-            </Text>
-            <TouchableOpacity
-              onPress={onClose}
-              style={[
-                styles.projectPickerClose,
-                multiple && styles.projectPickerDone,
-              ]}
-            >
-              <Icon
-                name={multiple ? "check" : "x"}
-                size={20}
-                color={
-                  multiple
-                    ? "#FFFFFF"
-                    : onDark(theme.content, theme.content.textMuted, "#8A97A6")
-                }
-              />
-            </TouchableOpacity>
-          </View>
-
-          <ScrollView
-            style={styles.projectPickerList}
-            contentContainerStyle={styles.projectPickerListContent}
-          >
-            {users.length === 0 ? (
-              <Text style={styles.projectPickerEmpty}>
-                {t("createTask.noUsers")}
-              </Text>
-            ) : (
-              users.map((item) => {
-                const id = getUserId(item);
-                const isSelected = multiple
-                  ? selectedUserIds.includes(id)
-                  : id === selectedUserId;
-
-                return (
-                  <TouchableOpacity
-                    key={id}
-                    style={[
-                      styles.projectPickerItem,
-                      isSelected && styles.projectPickerItemSelected,
-                    ]}
-                    onPress={() => onSelect(item)}
-                    activeOpacity={0.85}
-                  >
-                    <View style={styles.projectPickerItemText}>
-                      <Text style={styles.projectPickerItemTitle}>
-                        {item.name || item.email || t("createTask.unnamedUser")}
-                      </Text>
-                      <Text style={styles.projectPickerItemSubtitle}>
-                        {item.profession || item.role || t("roles.user")}
-                      </Text>
-                    </View>
-
-                    {isSelected ? (
-                      <Icon name="check" size={18} color="#0091FF" />
-                    ) : null}
-                  </TouchableOpacity>
-                );
-              })
-            )}
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
-  );
-};
-
-// Single-choice sheet used by the Prioritet / Upprepa rows — same card as the
-// project picker, with the notification sheet's radio on the right.
+// Single-choice sheet used by the Prioritet / Upprepa rows — the same
+// BottomSheet as Notifications, with its radio on the right.
 export const OptionPickerModal = ({
   visible,
   title,
@@ -418,68 +248,37 @@ export const OptionPickerModal = ({
   onClose,
 }) => {
   const styles = useThemedStyles();
-  const { theme } = useTheme();
   return (
-    <Modal
-      visible={visible}
-      transparent={true}
-      animationType="fade"
-      onRequestClose={onClose}
-    >
-      <View style={styles.projectPickerOverlay}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
-        <View style={styles.projectPickerCard}>
-          <View style={styles.projectPickerHeader}>
-            <Text style={styles.projectPickerTitle}>{title}</Text>
+    <BottomSheet visible={visible} onClose={onClose} title={title}>
+      <ScrollView
+        style={styles.projectPickerList}
+        contentContainerStyle={styles.projectPickerListContent}
+      >
+        {options.map((option) => {
+          const isSelected = option.value === selectedValue;
+          return (
             <TouchableOpacity
-              style={styles.projectPickerClose}
-              onPress={onClose}
+              key={option.value}
+              style={[
+                styles.projectPickerItem,
+                isSelected && styles.projectPickerItemSelected,
+              ]}
               activeOpacity={0.85}
+              onPress={() => onSelect(option.value)}
             >
-              <Icon
-                name="x"
-                size={18}
-                color={onDark(
-                  theme.content,
-                  theme.content.textMuted,
-                  "#052D50",
-                )}
-              />
+              <Text style={styles.projectPickerItemTitle}>{option.label}</Text>
+              <View
+                style={[
+                  styles.radioOuter,
+                  isSelected && styles.radioOuterSelected,
+                ]}
+              >
+                {isSelected ? <View style={styles.radioInner} /> : null}
+              </View>
             </TouchableOpacity>
-          </View>
-          <ScrollView
-            style={styles.projectPickerList}
-            contentContainerStyle={styles.projectPickerListContent}
-          >
-            {options.map((option) => {
-              const isSelected = option.value === selectedValue;
-              return (
-                <TouchableOpacity
-                  key={option.value}
-                  style={[
-                    styles.projectPickerItem,
-                    isSelected && styles.projectPickerItemSelected,
-                  ]}
-                  activeOpacity={0.85}
-                  onPress={() => onSelect(option.value)}
-                >
-                  <Text style={styles.projectPickerItemTitle}>
-                    {option.label}
-                  </Text>
-                  <View
-                    style={[
-                      styles.radioOuter,
-                      isSelected && styles.radioOuterSelected,
-                    ]}
-                  >
-                    {isSelected ? <View style={styles.radioInner} /> : null}
-                  </View>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+          );
+        })}
+      </ScrollView>
+    </BottomSheet>
   );
 };

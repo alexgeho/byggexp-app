@@ -8,37 +8,11 @@ import { onDark } from "../../theme/colorUtils";
 // the theme now.
 export const createStyles = (c) =>
   StyleSheet.create({
-    backdrop: {
-      flex: 1,
-      backgroundColor: "rgba(5,45,80,0.35)",
-      justifyContent: "flex-end",
-    },
-    sheet: {
-      backgroundColor: onDark(c, c.surface, "#fff"),
-      borderTopLeftRadius: 24,
-      borderTopRightRadius: 24,
-      padding: 20,
-      paddingBottom: 28,
-      maxHeight: "85%",
-    },
-    handle: {
-      alignSelf: "center",
-      width: 40,
-      height: 4,
-      borderRadius: 2,
-      backgroundColor: onDark(c, c.divider, "#CBD5E1"),
-      marginBottom: 14,
-    },
-    name: {
-      fontSize: 20,
-      fontWeight: "700",
-      color: onDark(c, c.textPrimary, "#052D50"),
-    },
+    info: { gap: 8 },
     metaRow: {
       flexDirection: "row",
       alignItems: "center",
       gap: 10,
-      marginTop: 10,
     },
     badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
     badge_available: { backgroundColor: "rgba(22,163,94,0.14)" },
@@ -58,15 +32,13 @@ export const createStyles = (c) =>
     location: {
       color: onDark(c, c.textSecondary, "#5F7588"),
       fontSize: 14,
-      marginTop: 8,
     },
     qr: {
       color: onDark(c, c.textMuted, "#94A3B8"),
       fontSize: 13,
       fontFamily: "Courier",
-      marginTop: 4,
     },
-    actions: { flexDirection: "row", gap: 12, marginTop: 18 },
+    actions: { flexDirection: "row", gap: 12 },
     primaryBtn: {
       flex: 2,
       height: size.control,
@@ -86,7 +58,7 @@ export const createStyles = (c) =>
       justifyContent: "center",
     },
     secondaryText: { color: "#0785F4", fontSize: 15, fontWeight: "600" },
-    historyBox: { marginTop: 14, maxHeight: 200 },
+    historyBox: { maxHeight: 200 },
     historyEmpty: { color: onDark(c, c.textMuted, "#94A3B8"), fontSize: 14 },
     historyItem: {
       paddingVertical: 8,
@@ -104,7 +76,6 @@ export const createStyles = (c) =>
       marginTop: 2,
     },
     closeBtn: {
-      marginTop: 18,
       height: 48,
       borderRadius: 14,
       alignItems: "center",

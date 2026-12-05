@@ -1,4 +1,5 @@
-import { Platform, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
+import { layout } from "../../theme/spacing";
 
 // Extracted from DocumentPreviewScreen.jsx.
 export const styles = StyleSheet.create({
@@ -14,23 +15,11 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingBottom: 12,
   },
-  actionsSpacer: {
-    flex: 1,
-  },
-  actionButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#FFFFFF",
-    backgroundColor: "#FFFFFF",
-  },
   content: {
     flex: 1,
     paddingHorizontal: 12,
-    paddingBottom: Platform.OS === "ios" ? 24 : 16,
+    // Clearance for the floating home · share · menu bar.
+    paddingBottom: layout.listBottom,
   },
   fileName: {
     color: "#FFFFFF",

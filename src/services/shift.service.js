@@ -1,6 +1,5 @@
-import * as FileSystem from "expo-file-system/legacy";
-import * as Sharing from "expo-sharing";
-import { getToken, getUser } from "../utils/storage";
+import { getUser } from "../utils/storage";
+import { downloadAndShareFile } from "../utils/documentPreview";
 import api, { API_BASE_URL } from "./api";
 import { rememberTripsGpsSupport } from "../utils/tripsGpsSupport";
 
@@ -116,17 +115,6 @@ export const shiftService = {
     projectName,
     ...params
   } = {}) => {
-    const token = await getToken();
-    if (!token) {
-      throw new Error("Authentication token is missing.");
-    }
-
-    const baseDirectory =
-      FileSystem.cacheDirectory || FileSystem.documentDirectory;
-    if (!baseDirectory) {
-      throw new Error("Local file storage is unavailable on this device.");
-    }
-
     const fileName = buildExportFileName({
       format,
       workerName,
@@ -134,36 +122,13 @@ export const shiftService = {
       ...params,
     });
     const queryString = buildQueryString({ format, ...params });
-    const url = `${API_BASE_URL}/shifts/export${queryString ? `?${queryString}` : ""}`;
-    const downloadResult = await FileSystem.downloadAsync(
-      url,
-      `${baseDirectory}${fileName}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      },
-    );
-
-    if (downloadResult.status < 200 || downloadResult.status >= 300) {
-      throw new Error("Failed to generate shift export.");
-    }
-
-    if (await Sharing.isAvailableAsync()) {
-      await Sharing.shareAsync(downloadResult.uri, {
-        mimeType:
-          format === "excel"
-            ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            : "application/pdf",
-        dialogTitle: "Share shift report",
-        UTI:
-          format === "excel"
-            ? "org.openxmlformats.spreadsheetml.sheet"
-            : "com.adobe.pdf",
-      });
-    }
-
-    return downloadResult;
+    return downloadAndShareFile({
+      url: `${API_BASE_URL}/shifts/export${queryString ? `?${queryString}` : ""}`,
+      fileName,
+      dialogTitle: "Share shift report",
+      requireAuth: true,
+      errorMessage: "Failed to generate shift export.",
+    });
   },
 
   // Körjournal rows (the worker's own trips) for a period: rows, totalKm, gpsKm.
@@ -179,51 +144,19 @@ export const shiftService = {
   // Körjournal — the worker's own car trips for a period as a PDF,
   // downloaded and handed to the share sheet, the same way as exportReport.
   downloadKorjournal: async ({ from, to, workerId, format = "pdf" } = {}) => {
-    const isXlsx = format === "excel";
-    const token = await getToken();
-    if (!token) {
-      throw new Error("Authentication token is missing.");
-    }
-
-    const baseDirectory =
-      FileSystem.cacheDirectory || FileSystem.documentDirectory;
-    if (!baseDirectory) {
-      throw new Error("Local file storage is unavailable on this device.");
-    }
-
-    const fileName = `korjournal-${sanitizeFilePart(from)}_${sanitizeFilePart(to)}.${isXlsx ? "xlsx" : "pdf"}`;
+    const extension = format === "excel" ? "xlsx" : "pdf";
     const queryString = buildQueryString({
       from,
       to,
       workerId: workerId || (await ownUserId()),
     });
-    const downloadResult = await FileSystem.downloadAsync(
-      `${API_BASE_URL}/shifts/korjournal/${isXlsx ? "xlsx" : "pdf"}?${queryString}`,
-      `${baseDirectory}${fileName}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      },
-    );
-
-    if (downloadResult.status < 200 || downloadResult.status >= 300) {
-      throw new Error("Failed to download the körjournal.");
-    }
-
-    if (await Sharing.isAvailableAsync()) {
-      await Sharing.shareAsync(downloadResult.uri, {
-        mimeType: isXlsx
-          ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-          : "application/pdf",
-        dialogTitle: "Körjournal",
-        UTI: isXlsx
-          ? "org.openxmlformats.spreadsheetml.sheet"
-          : "com.adobe.pdf",
-      });
-    }
-
-    return downloadResult;
+    return downloadAndShareFile({
+      url: `${API_BASE_URL}/shifts/korjournal/${extension}?${queryString}`,
+      fileName: `korjournal-${sanitizeFilePart(from)}_${sanitizeFilePart(to)}.${extension}`,
+      dialogTitle: "Körjournal",
+      requireAuth: true,
+      errorMessage: "Failed to download the körjournal.",
+    });
   },
 
   // ÄTA options for the shift's project — number and title only.

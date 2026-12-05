@@ -12,11 +12,8 @@ import {
   Image,
   ScrollView,
   TouchableOpacity,
-  Modal,
   TextInput,
   ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
 } from "react-native";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -29,6 +26,7 @@ import { BackButton } from "../../components/common/BackButton/BackButton";
 import { createStyles } from "./MenuScreen.styles";
 import useHiddenReportFields from "../../hooks/useHiddenReportFields";
 import { resolveUploadUrl } from "../../utils/shifts";
+import { BottomSheet } from "../../components/common/BottomSheet/BottomSheet";
 import {
   isEgenkontrollOnly,
   isModuleEnabled,
@@ -751,64 +749,46 @@ export default function MenuScreen() {
       />
 
       {/* Inline job-title (yrkestitel) editor */}
-      <Modal
+      <BottomSheet
         visible={titleModalOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setTitleModalOpen(false)}
+        onClose={() => setTitleModalOpen(false)}
+        title={t("menu.editTitle")}
       >
-        <KeyboardAvoidingView
-          style={styles.titleModalOverlay}
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-        >
+        <Text style={styles.titleModalSubtitle}>{t("menu.editTitleHint")}</Text>
+        <TextInput
+          style={styles.titleModalInput}
+          value={titleDraft}
+          onChangeText={setTitleDraft}
+          placeholder={t("menu.titlePlaceholder")}
+          placeholderTextColor={theme.content.placeholder}
+          maxLength={60}
+          autoFocus
+          returnKeyType="done"
+          onSubmitEditing={saveTitle}
+        />
+        <View style={styles.titleModalActions}>
           <TouchableOpacity
-            style={styles.titleModalBackdrop}
-            activeOpacity={1}
+            style={[styles.titleModalButton, styles.titleModalCancel]}
             onPress={() => setTitleModalOpen(false)}
-          />
-          <View style={styles.titleModalCard}>
-            <Text style={styles.titleModalTitle}>{t("menu.editTitle")}</Text>
-            <Text style={styles.titleModalSubtitle}>
-              {t("menu.editTitleHint")}
+            disabled={savingTitle}
+          >
+            <Text style={styles.titleModalCancelText}>
+              {t("common.cancel")}
             </Text>
-            <TextInput
-              style={styles.titleModalInput}
-              value={titleDraft}
-              onChangeText={setTitleDraft}
-              placeholder={t("menu.titlePlaceholder")}
-              placeholderTextColor={theme.content.placeholder}
-              maxLength={60}
-              autoFocus
-              returnKeyType="done"
-              onSubmitEditing={saveTitle}
-            />
-            <View style={styles.titleModalActions}>
-              <TouchableOpacity
-                style={[styles.titleModalButton, styles.titleModalCancel]}
-                onPress={() => setTitleModalOpen(false)}
-                disabled={savingTitle}
-              >
-                <Text style={styles.titleModalCancelText}>
-                  {t("common.cancel")}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.titleModalButton, styles.titleModalSave]}
-                onPress={saveTitle}
-                disabled={savingTitle}
-              >
-                {savingTitle ? (
-                  <ActivityIndicator size="small" color="#ffffff" />
-                ) : (
-                  <Text style={styles.titleModalSaveText}>
-                    {t("common.save")}
-                  </Text>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.titleModalButton, styles.titleModalSave]}
+            onPress={saveTitle}
+            disabled={savingTitle}
+          >
+            {savingTitle ? (
+              <ActivityIndicator size="small" color="#ffffff" />
+            ) : (
+              <Text style={styles.titleModalSaveText}>{t("common.save")}</Text>
+            )}
+          </TouchableOpacity>
+        </View>
+      </BottomSheet>
     </View>
   );
 }

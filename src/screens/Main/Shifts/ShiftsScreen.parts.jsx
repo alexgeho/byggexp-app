@@ -1,11 +1,6 @@
 import React from "react";
 import {
   ActivityIndicator,
-  Animated,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
   ScrollView,
   Text,
   TextInput,
@@ -13,9 +8,11 @@ import {
   View,
 } from "react-native";
 import Icon from "react-native-vector-icons/Feather";
+import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
 import { PeriodTabs } from "../../../components/common/PeriodTabs/PeriodTabs";
-import useSheetEnter from "../../../hooks/useSheetEnter";
-import { projectDisplayName } from "../../../utils/internalProject";
+import { PeoplePicker } from "../../../components/common/PeoplePicker/PeoplePicker";
+import { ProjectFilterSelector } from "../../../components/common/ProjectFilterSelector/ProjectFilterSelector";
+import { ProjectPicker } from "../../../components/common/ProjectPicker/ProjectPicker";
 
 import {
   formatDurationCompact,
@@ -36,70 +33,36 @@ import {
 // `t` from the parent, so it does no data-fetching or theming of its own.
 
 // Admin filter: pick which employees the calendar/export is scoped to.
+// The shared PeoplePicker; «Alla anställda» clears the choice.
 export function EmployeePickerModal({
   visible,
   employees,
   filterWorkerIds,
   setFilterWorkerIds,
   onClose,
-  styles,
   t,
 }) {
+  const toggle = (person) => {
+    if (!person) {
+      setFilterWorkerIds([]);
+      return;
+    }
+    const id = String(person._id || person.id);
+    setFilterWorkerIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  };
   return (
-    <Modal
+    <PeoplePicker
       visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-    >
-      <View style={styles.datePickerOverlay}>
-        <View style={styles.employeePickerCard}>
-          <Text style={styles.datePickerTitle}>
-            {t("shifts.selectEmployees")}
-          </Text>
-          <ScrollView style={styles.employeeList}>
-            <TouchableOpacity
-              style={styles.employeeRow}
-              onPress={() => setFilterWorkerIds([])}
-            >
-              <Text style={styles.employeeName}>
-                {t("shifts.allEmployees")}
-              </Text>
-              {filterWorkerIds.length === 0 ? (
-                <Text style={styles.employeeCheck}>✓</Text>
-              ) : null}
-            </TouchableOpacity>
-            {employees.map((emp) => {
-              const id = String(emp._id || emp.id);
-              const selected = filterWorkerIds.includes(id);
-              return (
-                <TouchableOpacity
-                  key={id}
-                  style={styles.employeeRow}
-                  onPress={() =>
-                    setFilterWorkerIds((prev) =>
-                      prev.includes(id)
-                        ? prev.filter((x) => x !== id)
-                        : [...prev, id],
-                    )
-                  }
-                >
-                  <Text style={styles.employeeName} numberOfLines={1}>
-                    {emp.name || emp.email}
-                  </Text>
-                  {selected ? (
-                    <Text style={styles.employeeCheck}>✓</Text>
-                  ) : null}
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-          <TouchableOpacity style={styles.datePickerButton} onPress={onClose}>
-            <Text style={styles.datePickerButtonText}>{t("common.done")}</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </Modal>
+      onClose={onClose}
+      title={t("shifts.selectEmployees")}
+      people={employees}
+      multiple
+      selectedIds={filterWorkerIds}
+      noneLabel={t("shifts.allEmployees")}
+      onSelect={toggle}
+    />
   );
 }
 
@@ -121,203 +84,100 @@ export function ManualHoursModal({
   styles,
   t,
 }) {
-  // A bottom sheet, not a centred dialog: the number pad covers the lower half
-  // of the screen, and a centred card ends up with its own buttons underneath
-  // it. Sliding up from the bottom and lifting with the keyboard keeps every
-  // action reachable (Fitts's), and one decimal field replaces the h + min
-  // pair, because hours are what gets reported and paid.
-  const sheetEnter = useSheetEnter(
-    Boolean(manualHoursShift) || Boolean(manualDateEntry),
-  );
+  // A bottom sheet, not a centred dialog: it lifts with the number pad, so
+  // every action stays reachable. One decimal field replaces the h + min pair,
+  // because hours are what gets reported and paid.
   return (
-    <Modal
+    <BottomSheet
       visible={Boolean(manualHoursShift) || Boolean(manualDateEntry)}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
+      onClose={onClose}
+      title={t("shifts.manualHoursTitle")}
     >
-      <KeyboardAvoidingView
-        style={styles.manualSheetOverlay}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <Pressable style={styles.manualSheetBackdrop} onPress={onClose} />
+      <Text style={styles.manualSheetHint}>
+        {manualDateEntry ? manualDateEntry.date : t("shifts.manualHoursHint")}
+      </Text>
 
-        <Animated.View style={[styles.manualSheet, sheetEnter]}>
-          <View style={styles.manualSheetGrab} />
-
-          <Text style={styles.manualSheetTitle}>
-            {t("shifts.manualHoursTitle")}
+      {manualDateEntry ? (
+        <View>
+          <Text style={styles.manualProjectLabel}>
+            {t("createTask.projectLabel")}
           </Text>
-          <Text style={styles.manualSheetHint}>
-            {manualDateEntry
-              ? manualDateEntry.date
-              : t("shifts.manualHoursHint")}
-          </Text>
-
-          {manualDateEntry ? (
-            <View style={styles.manualProjectPicker}>
-              <Text style={styles.manualProjectLabel}>
-                {t("createTask.projectLabel")}
-              </Text>
-              <ScrollView
-                style={styles.manualProjectList}
-                nestedScrollEnabled
-                keyboardShouldPersistTaps="handled"
-              >
-                {projects.length === 0 ? (
-                  <Text style={styles.manualProjectEmpty}>
-                    {t("shifts.manualHoursNoProject")}
-                  </Text>
-                ) : (
-                  projects.map((project) => {
-                    const projectId = project._id || project.id;
-                    const active = projectId === manualProjectId;
-                    return (
-                      <TouchableOpacity
-                        key={projectId}
-                        style={[
-                          styles.manualProjectOption,
-                          active && styles.manualProjectOptionActive,
-                        ]}
-                        activeOpacity={0.8}
-                        onPress={() => setManualProjectId(projectId)}
-                      >
-                        <Text
-                          numberOfLines={1}
-                          style={[
-                            styles.manualProjectOptionText,
-                            active && styles.manualProjectOptionTextActive,
-                          ]}
-                        >
-                          {projectDisplayName(project, t) ||
-                            project.projectName ||
-                            projectId}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })
-                )}
-              </ScrollView>
-            </View>
-          ) : null}
-
-          <View style={styles.manualHoursRow}>
-            <TextInput
-              style={styles.manualHoursBigInput}
-              value={manualHours}
-              onChangeText={(text) =>
-                // A comma and a dot mean the same thing to a person.
-                setManualHours(text.replace(/[^0-9.,]/g, "").slice(0, 5))
-              }
-              keyboardType="decimal-pad"
-              placeholder="0"
-              placeholderTextColor="#9BB0C1"
-              autoFocus
-            />
-            <Text style={styles.manualHoursBigUnit}>
-              {t("shifts.unitHour")}
+          {projects.length === 0 ? (
+            <Text style={styles.manualProjectEmpty}>
+              {t("shifts.manualHoursNoProject")}
             </Text>
-          </View>
+          ) : (
+            // The shared order field + picker sheet.
+            <ProjectFilterSelector
+              projects={projects}
+              selectedProjectId={manualProjectId}
+              onSelect={setManualProjectId}
+              allOption={false}
+              placeholder={t("createTask.selectProject")}
+            />
+          )}
+        </View>
+      ) : null}
 
-          <TouchableOpacity
-            style={[
-              styles.manualSheetSave,
-              savingManualHours && styles.exportMainButtonDisabled,
-            ]}
-            onPress={onSave}
-            disabled={savingManualHours}
-          >
-            {savingManualHours ? (
-              <ActivityIndicator color="#FFFFFF" />
-            ) : (
-              <Text style={styles.datePickerButtonText}>
-                {t("common.save")}
-              </Text>
-            )}
+      <View style={styles.manualHoursRow}>
+        <TextInput
+          style={styles.manualHoursBigInput}
+          value={manualHours}
+          onChangeText={(text) =>
+            // A comma and a dot mean the same thing to a person.
+            setManualHours(text.replace(/[^0-9.,]/g, "").slice(0, 5))
+          }
+          keyboardType="decimal-pad"
+          placeholder="0"
+          placeholderTextColor="#9BB0C1"
+          autoFocus
+        />
+        <Text style={styles.manualHoursBigUnit}>{t("shifts.unitHour")}</Text>
+      </View>
+
+      <TouchableOpacity
+        style={[
+          styles.manualSheetSave,
+          savingManualHours && styles.exportMainButtonDisabled,
+        ]}
+        onPress={onSave}
+        disabled={savingManualHours}
+      >
+        {savingManualHours ? (
+          <ActivityIndicator color="#FFFFFF" />
+        ) : (
+          <Text style={styles.datePickerButtonText}>{t("common.save")}</Text>
+        )}
+      </TouchableOpacity>
+
+      <View style={styles.manualSheetFooter}>
+        <TouchableOpacity onPress={onClose} disabled={savingManualHours}>
+          <Text style={styles.manualHoursCancelText}>{t("common.cancel")}</Text>
+        </TouchableOpacity>
+
+        {manualHoursShift?.manualDurationMs ? (
+          <TouchableOpacity onPress={onClear} disabled={savingManualHours}>
+            <Text style={styles.manualHoursClearText}>
+              {t("shifts.manualHoursClear")}
+            </Text>
           </TouchableOpacity>
-
-          <View style={styles.manualSheetFooter}>
-            <TouchableOpacity onPress={onClose} disabled={savingManualHours}>
-              <Text style={styles.manualHoursCancelText}>
-                {t("common.cancel")}
-              </Text>
-            </TouchableOpacity>
-
-            {manualHoursShift?.manualDurationMs ? (
-              <TouchableOpacity onPress={onClear} disabled={savingManualHours}>
-                <Text style={styles.manualHoursClearText}>
-                  {t("shifts.manualHoursClear")}
-                </Text>
-              </TouchableOpacity>
-            ) : null}
-          </View>
-        </Animated.View>
-      </KeyboardAvoidingView>
-    </Modal>
+        ) : null}
+      </View>
+    </BottomSheet>
   );
 }
 
 // "Which project are these hours for?" — shown when the worker saves typed
 // days but has several projects and none chosen. A tap saves straight away.
-export function ProjectPickModal({
-  visible,
-  projects,
-  onPick,
-  onClose,
-  styles,
-  t,
-}) {
-  const sheetEnter = useSheetEnter(visible);
+export function ProjectPickModal({ visible, projects, onPick, onClose, t }) {
   return (
-    <Modal
+    <ProjectPicker
       visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-    >
-      <View style={styles.manualSheetOverlay}>
-        <Pressable style={styles.manualSheetBackdrop} onPress={onClose} />
-        <Animated.View style={[styles.manualSheet, sheetEnter]}>
-          <View style={styles.manualSheetGrab} />
-          <Text style={styles.manualSheetTitle}>
-            {t("shifts.manualPickProjectTitle")}
-          </Text>
-          <ScrollView
-            style={styles.manualProjectList}
-            nestedScrollEnabled
-            keyboardShouldPersistTaps="handled"
-          >
-            {projects.map((project) => {
-              const projectId = project._id || project.id;
-              return (
-                <TouchableOpacity
-                  key={projectId}
-                  style={styles.manualProjectOption}
-                  activeOpacity={0.8}
-                  onPress={() => onPick(project)}
-                >
-                  <Text
-                    numberOfLines={1}
-                    style={styles.manualProjectOptionText}
-                  >
-                    {projectDisplayName(project, t) ||
-                      project.projectName ||
-                      projectId}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-          <View style={styles.manualSheetFooter}>
-            <TouchableOpacity onPress={onClose}>
-              <Text style={styles.manualHoursCancelText}>
-                {t("common.cancel")}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </Animated.View>
-      </View>
-    </Modal>
+      onClose={onClose}
+      title={t("shifts.manualPickProjectTitle")}
+      projects={projects}
+      onSelect={onPick}
+    />
   );
 }
 
@@ -330,64 +190,46 @@ export function ExportSheet({
   exporting,
   onExport,
   styles,
-  sheetStyles,
-  titleFontFamily,
   t,
   // One export sheet for Arbetspass and Körjournal (owner 05.12): only the
   // title differs.
   title,
 }) {
-  const sheetEnter = useSheetEnter(visible);
   return (
-    <Modal
+    <BottomSheet
       visible={visible}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      onRequestClose={onClose}
+      onClose={onClose}
+      title={title || t("shifts.exportTitle")}
     >
-      <Pressable style={sheetStyles.backdrop} onPress={onClose} />
-      <Animated.View style={[sheetStyles.container, sheetEnter]}>
-        <View style={styles.bottomSheetContent}>
-          <View style={styles.exportSheetBody}>
-            <Text
-              style={[styles.exportSheetTitle, { fontFamily: titleFontFamily }]}
-            >
-              {title || t("shifts.exportTitle")}
-            </Text>
+      <PeriodTabs
+        value={selectedExportType}
+        onChange={setSelectedExportType}
+        testIDPrefix="shifts-export"
+        options={[
+          { value: "pdf", label: "PDF" },
+          { value: "excel", label: "Excel" },
+        ]}
+      />
 
-            <PeriodTabs
-              value={selectedExportType}
-              onChange={setSelectedExportType}
-              testIDPrefix="shifts-export"
-              options={[
-                { value: "pdf", label: "PDF" },
-                { value: "excel", label: "Excel" },
-              ]}
-            />
-          </View>
-
-          <TouchableOpacity
-            style={[
-              styles.exportMainButton,
-              exporting && styles.exportMainButtonDisabled,
-            ]}
-            onPress={onExport}
-            disabled={exporting}
-          >
-            {exporting ? (
-              <ActivityIndicator color="#FFFFFF" />
-            ) : (
-              <Text style={styles.exportMainButtonText}>
-                {/* Just «Exportera»: the period is the one on the page
-                    (owner 05.12: no duplicates). */}
-                {t("shifts.exportRun")}
-              </Text>
-            )}
-          </TouchableOpacity>
-        </View>
-      </Animated.View>
-    </Modal>
+      <TouchableOpacity
+        style={[
+          styles.exportMainButton,
+          exporting && styles.exportMainButtonDisabled,
+        ]}
+        onPress={onExport}
+        disabled={exporting}
+      >
+        {exporting ? (
+          <ActivityIndicator color="#FFFFFF" />
+        ) : (
+          <Text style={styles.exportMainButtonText}>
+            {/* Just «Exportera»: the period is the one on the page
+                (owner 05.12: no duplicates). */}
+            {t("shifts.exportRun")}
+          </Text>
+        )}
+      </TouchableOpacity>
+    </BottomSheet>
   );
 }
 
@@ -1308,6 +1150,64 @@ function DayAbsenceRow({ styles, t, absence, onReport, saving }) {
   );
 }
 
+// «Manuella timmar» row of the day card: the day's hours, or «＋ Lägg till»
+// when there are none (valueMs null). Shared by Arbetspass and Körjournal.
+export function DayManualHoursRow({ styles, t, valueMs, onPress, testID }) {
+  const empty = valueMs == null;
+  return (
+    <View style={styles.dayEntryValueRow}>
+      <Text style={styles.dayEntryLabel}>{t("shifts.manualHours")}</Text>
+      <TouchableOpacity onPress={onPress} activeOpacity={0.6} testID={testID}>
+        <Text style={empty ? styles.dayEntryLink : styles.dayEntryValue}>
+          {empty ? `＋ ${t("dayReport.add")}` : formatDurationCompact(valueMs)}
+        </Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+// «Kommentar» row of the day card: «＋ Lägg till» until tapped or a note
+// exists, then the note field. The caller saves (onChangeText / onBlur) and
+// shows its header check while typing (onFocus / onBlur).
+export function DayNoteRow({
+  styles,
+  t,
+  value,
+  onChangeText,
+  onFocus,
+  onBlur,
+  testID,
+}) {
+  const [open, setOpen] = React.useState(false);
+  if (!open && !value) {
+    return (
+      <TouchableOpacity
+        style={styles.dayEntryValueRow}
+        onPress={() => setOpen(true)}
+        activeOpacity={0.7}
+      >
+        <Text style={styles.dayEntryLabel}>{t("shifts.comment")}</Text>
+        <Text style={styles.dayEntryLink}>{`＋ ${t("dayReport.add")}`}</Text>
+      </TouchableOpacity>
+    );
+  }
+  return (
+    <View style={styles.dayEntryChoice}>
+      <Text style={styles.dayEntryLabel}>{t("shifts.comment")}</Text>
+      <TextInput
+        style={styles.dayEntryNote}
+        defaultValue={value}
+        onChangeText={onChangeText}
+        onFocus={onFocus}
+        onBlur={onBlur}
+        multiline
+        autoFocus={open && !value}
+        testID={testID}
+      />
+    </View>
+  );
+}
+
 // Manual hours for the chosen day, typed in a card under the week controls.
 // The value lands in the pending map like before and is saved with the header
 // check or the Save button here. What goes over the day's plan is proposed as
@@ -1343,7 +1243,6 @@ export function DayHoursEntry({
   extrasVersion = 0,
   kmFromTrips = false,
 }) {
-  const [noteOpen, setNoteOpen] = React.useState(false);
   const hoursInputRef = React.useRef(null);
   // Rows the employer switched off are not offered; saved values stay.
   const shows = (field) => !hiddenFields.includes(field);
@@ -1619,29 +1518,12 @@ export function DayHoursEntry({
               ))
           : null}
         {extras && onChangeExtra ? (
-          noteOpen || extras.note ? (
-            <View style={styles.dayEntryChoice}>
-              <Text style={styles.dayEntryLabel}>{t("shifts.comment")}</Text>
-              <TextInput
-                style={styles.dayEntryNote}
-                defaultValue={extras.note}
-                onChangeText={(text) => onChangeExtra("note", text)}
-                multiline
-                autoFocus={noteOpen && !extras.note}
-              />
-            </View>
-          ) : (
-            <TouchableOpacity
-              style={styles.dayEntryValueRow}
-              onPress={() => setNoteOpen(true)}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.dayEntryLabel}>{t("shifts.comment")}</Text>
-              <Text style={styles.dayEntryLink}>
-                {`＋ ${t("dayReport.add")}`}
-              </Text>
-            </TouchableOpacity>
-          )
+          <DayNoteRow
+            styles={styles}
+            t={t}
+            value={extras.note}
+            onChangeText={(text) => onChangeExtra("note", text)}
+          />
         ) : null}
       </View>
     );
@@ -1652,14 +1534,12 @@ export function DayHoursEntry({
     const overtimeMs = Math.round((pendingOvertime || 0) * 3600000);
     return (
       <View style={styles.dayEntryCard} onLayout={onLayout}>
-        <View style={styles.dayEntryValueRow}>
-          <Text style={styles.dayEntryLabel}>{t("shifts.manualHours")}</Text>
-          <TouchableOpacity onPress={onEdit} activeOpacity={0.6}>
-            <Text style={styles.dayEntryValue}>
-              {formatDurationCompact(totalMs)}
-            </Text>
-          </TouchableOpacity>
-        </View>
+        <DayManualHoursRow
+          styles={styles}
+          t={t}
+          valueMs={totalMs}
+          onPress={onEdit}
+        />
         {overtimeMs > 0 ? (
           <>
             <HoursBar

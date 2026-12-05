@@ -30,6 +30,7 @@ import { useFeedback } from "../../../contexts/FeedbackContext";
 import { expenseService, shiftService } from "../../../services";
 import ExpenseReviewSheet from "./ExpenseReviewSheet";
 import { Button } from "../../../components/common/ui";
+import { PeriodTabs } from "../../../components/common/PeriodTabs/PeriodTabs";
 import { useTheme } from "../../../theme/ThemeContext";
 import { formatShiftDayLabel, resolveUploadUrl } from "../../../utils/shifts";
 import { getDateLocale } from "../../../utils/dateLocale";
@@ -40,6 +41,10 @@ import {
   isPdfName,
   pickUploadAssets,
 } from "../../../utils/uploadPicker";
+import {
+  getDocumentNameFromUrl,
+  openDocument,
+} from "../../../utils/documentPreview";
 import { createStyles } from "./CameraScreen.styles";
 
 const CAMERA_TABS = [
@@ -538,37 +543,20 @@ export default function CameraScreen() {
     </View>
   );
 
+  // THE segmented switch of the app (PeriodTabs), not a hand-made one.
   const renderTabs = () => (
     <View style={styles.tabs}>
-      {CAMERA_TABS.map((tab) => {
-        const active = mode === tab.key;
-        return (
-          <TouchableOpacity
-            key={tab.key}
-            style={[styles.tab, active && styles.tabActive]}
-            onPress={() => setMode(tab.key)}
-            activeOpacity={0.9}
-          >
-            <Text
-              style={[
-                styles.tabText,
-                {
-                  fontFamily:
-                    theme.text.fontFamily[active ? "semiBold" : "medium"],
-                },
-                active && styles.tabTextActive,
-              ]}
-              // Same rule as every segmented bar: one line, shrink to fit,
-              // never a word broken across two lines.
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.75}
-            >
-              {t(tab.labelKey)}
-            </Text>
-          </TouchableOpacity>
-        );
-      })}
+      <PeriodTabs
+        value={mode}
+        onChange={setMode}
+        testIDPrefix="camera-mode"
+        onPage
+        scroll
+        options={CAMERA_TABS.map((tab) => ({
+          value: tab.key,
+          label: t(tab.labelKey),
+        }))}
+      />
     </View>
   );
 
@@ -729,7 +717,15 @@ export default function CameraScreen() {
                           activeOpacity={0.85}
                           onPress={() =>
                             receiptIsPdf
-                              ? Linking.openURL(receiptUri)
+                              ? openDocument({
+                                  navigation,
+                                  document: {
+                                    url: receiptUri,
+                                    name: getDocumentNameFromUrl(receiptUri),
+                                    mimeType: "application/pdf",
+                                  },
+                                  t,
+                                })
                               : receiptUri
                                 ? setPreviewReceipt(receipt)
                                 : confirmDeleteReceipt(receipt)

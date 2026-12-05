@@ -16,8 +16,8 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import { FieldCard, FieldRow } from "../../components/common/FieldRow/FieldRow";
-import { ToolListCard } from "../../components/common/ToolListCard/ToolListCard";
-import { ProjectListCard } from "../../components/common/ProjectListCard/ProjectListCard";
+import { ToolPicker } from "../../components/common/ToolPicker/ToolPicker";
+import { ProjectPicker } from "../../components/common/ProjectPicker/ProjectPicker";
 import AuthContext from "../../contexts/AuthContext";
 import { useFeedback } from "../../contexts/FeedbackContext";
 import { useTheme } from "../../theme/ThemeContext";
@@ -758,123 +758,26 @@ export default function CreateEmployeeScreen() {
         </SafeAreaView>
       </Modal>
 
-      <Modal
+      <ProjectPicker
         visible={showProjectModal}
-        animationType="slide"
-        onRequestClose={() => setShowProjectModal(false)}
-      >
-        <SafeAreaView
-          style={[styles.pickerModalContainer, { paddingTop: insets.top + 8 }]}
-          edges={["bottom"]}
-        >
-          <View style={styles.pickerModalHeader}>
-            <BackButton
-              backgroundColor={theme.content.surfaceMuted}
-              tint="light"
-              borderColor="#FFFFFF50"
-              onPress={() => setShowProjectModal(false)}
-              iconSource={require("../../assets/Arrow-left.png")}
-            />
-            <Text
-              style={[
-                styles.pickerModalTitle,
-                { fontFamily: theme.text.fontFamily.semiBold },
-              ]}
-            >
-              {t("createEmployee.addProject")}
-            </Text>
-            <View style={standardScreenHeaderPlaceholder} />
-          </View>
+        onClose={() => setShowProjectModal(false)}
+        title={t("createEmployee.addProject")}
+        projects={projects}
+        loading={loadingProjects}
+        multiple
+        selectedIds={selectedProjectIds}
+        onSelect={(project) => toggleProjectSelection(getEntityId(project))}
+      />
 
-          <ScrollView
-            contentContainerStyle={styles.pickerCardListContent}
-            showsVerticalScrollIndicator={false}
-          >
-            {projects.length === 0 ? (
-              <View style={styles.pickerEmptyState}>
-                <Text style={styles.pickerEmptyStateText}>
-                  {loadingProjects
-                    ? t("projects.loading")
-                    : t("projects.notFound")}
-                </Text>
-              </View>
-            ) : (
-              // Same rich card as the Projects list (name + status + date +
-              // location), selected projects highlighted.
-              projects.map((project) => {
-                const projectId = getEntityId(project);
-                return (
-                  <ProjectListCard
-                    key={projectId}
-                    project={project}
-                    selected={selectedProjectIds.includes(projectId)}
-                    onPress={() => toggleProjectSelection(projectId)}
-                  />
-                );
-              })
-            )}
-          </ScrollView>
-        </SafeAreaView>
-      </Modal>
-
-      <Modal
+      <ToolPicker
         visible={showToolModal}
-        animationType="slide"
-        onRequestClose={() => setShowToolModal(false)}
-      >
-        <SafeAreaView
-          style={[styles.pickerModalContainer, { paddingTop: insets.top + 8 }]}
-          edges={["bottom"]}
-        >
-          <View style={styles.pickerModalHeader}>
-            <BackButton
-              backgroundColor={theme.content.surfaceMuted}
-              tint="light"
-              borderColor="#FFFFFF50"
-              onPress={() => setShowToolModal(false)}
-              iconSource={require("../../assets/Arrow-left.png")}
-            />
-            <Text
-              style={[
-                styles.pickerModalTitle,
-                { fontFamily: theme.text.fontFamily.semiBold },
-              ]}
-            >
-              {t("createProject.attachInstruments")}
-            </Text>
-            <View style={standardScreenHeaderPlaceholder} />
-          </View>
-
-          <ScrollView
-            contentContainerStyle={styles.pickerCardListContent}
-            showsVerticalScrollIndicator={false}
-          >
-            {tools.length === 0 ? (
-              <View style={styles.pickerEmptyState}>
-                <Text style={styles.pickerEmptyStateText}>
-                  {loadingTools
-                    ? t("createEmployee.loadingInstruments")
-                    : t("tools.emptyTitle")}
-                </Text>
-              </View>
-            ) : (
-              // Same rich card as the "Verktyg" list (photo + status), with the
-              // selected tools highlighted — so the picker matches that screen.
-              tools.map((tool) => {
-                const toolId = getEntityId(tool);
-                return (
-                  <ToolListCard
-                    key={toolId}
-                    tool={tool}
-                    selected={selectedToolIds.includes(toolId)}
-                    onPress={() => toggleToolSelection(toolId)}
-                  />
-                );
-              })
-            )}
-          </ScrollView>
-        </SafeAreaView>
-      </Modal>
+        onClose={() => setShowToolModal(false)}
+        title={t("createProject.attachInstruments")}
+        tools={tools}
+        loading={loadingTools}
+        selectedIds={selectedToolIds}
+        onSelect={(tool) => toggleToolSelection(getEntityId(tool))}
+      />
     </View>
   );
 }

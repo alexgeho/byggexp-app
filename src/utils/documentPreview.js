@@ -1,6 +1,6 @@
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
-import { Platform } from "react-native";
+import { Alert, Linking, Platform } from "react-native";
 import { getToken } from "./storage";
 
 export const getDocumentNameFromUrl = (url, fallback = "Document") => {
@@ -95,9 +95,41 @@ const sanitizeFileName = (value) =>
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "") || "document";
 
-export const downloadAndShareDocument = async ({ url, fileName }) => {
+const XLSX_MIME =
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+// mimeType + iOS UTI for the share sheet, by file extension.
+const getShareType = (fileName) => {
+  const extension = getFileExtension(fileName);
+  if (extension === "xlsx") {
+    return {
+      mimeType: XLSX_MIME,
+      UTI: "org.openxmlformats.spreadsheetml.sheet",
+    };
+  }
+  if (extension === "pdf") {
+    return { mimeType: "application/pdf", UTI: "com.adobe.pdf" };
+  }
+  return {};
+};
+
+// The one download-and-share path for every export (shift report, körjournal,
+// invoices, offers, egenkontroll, any document): downloads with the auth token
+// and opens the share sheet with the right type for pdf/xlsx.
+export const downloadAndShareFile = async ({
+  url,
+  fileName,
+  dialogTitle = "Download document",
+  requireAuth = false,
+  errorMessage = "Failed to download document.",
+}) => {
   if (!url) {
     throw new Error("Document url is missing.");
+  }
+
+  const token = await getToken();
+  if (requireAuth && !token) {
+    throw new Error("Authentication token is missing.");
   }
 
   const baseDirectory =
@@ -106,25 +138,56 @@ export const downloadAndShareDocument = async ({ url, fileName }) => {
     throw new Error("Local file storage is unavailable on this device.");
   }
 
-  const token = await getToken();
-  const targetPath = `${baseDirectory}${sanitizeFileName(fileName || getDocumentNameFromUrl(url))}`;
-  const downloadResult = await FileSystem.downloadAsync(url, targetPath, {
-    headers: token
-      ? {
-          Authorization: `Bearer ${token}`,
-        }
-      : undefined,
-  });
+  const safeName = sanitizeFileName(fileName || getDocumentNameFromUrl(url));
+  const downloadResult = await FileSystem.downloadAsync(
+    url,
+    `${baseDirectory}${safeName}`,
+    {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    },
+  );
 
   if (downloadResult.status < 200 || downloadResult.status >= 300) {
-    throw new Error("Failed to download document.");
+    throw new Error(errorMessage);
   }
 
   if (await Sharing.isAvailableAsync()) {
     await Sharing.shareAsync(downloadResult.uri, {
-      dialogTitle: "Download document",
+      ...getShareType(safeName),
+      dialogTitle,
     });
   }
 
   return downloadResult;
+};
+
+export const downloadAndShareDocument = ({ url, fileName }) =>
+  downloadAndShareFile({ url, fileName });
+
+// Opens a document the same way everywhere: images and PDFs in the in-app
+// preview, anything else in the system handler.
+export const openDocument = async ({ navigation, document, t }) => {
+  if (!document?.url) {
+    Alert.alert(
+      t("project.documentUnavailableTitle"),
+      t("project.documentUnavailableMessage"),
+    );
+    return;
+  }
+
+  try {
+    if (
+      document.isImage ||
+      isImageDocument(document) ||
+      isPdfDocument(document)
+    ) {
+      navigation.navigate("DocumentPreview", { document });
+      return;
+    }
+
+    await Linking.openURL(document.url);
+  } catch (error) {
+    console.error("Failed to open document:", error);
+    Alert.alert(t("project.openErrorTitle"), t("project.openErrorMessage"));
+  }
 };

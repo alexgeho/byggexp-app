@@ -51,7 +51,6 @@ export default function AppNavigator() {
   const canCreateTasks = checkCanCreateTasks(user?.role);
   const canManageTools = checkCanManageTools(user?.role);
   const canManageWorkers = checkCanManageWorkers(user?.role);
-  const isCompanyAdmin = user?.role === "companyAdmin";
   const canManageEmployees = checkCanManageEmployees(user?.role);
   const navigationTheme = {
     ...DefaultTheme,
@@ -197,26 +196,6 @@ export default function AppNavigator() {
                 require("../screens/Main/Project/CreateTaskScreen").default
               }
               options={{ gestureEnabled: canCreateTasks }}
-            />
-            <Stack.Screen
-              name="SelectWorkers"
-              getComponent={() =>
-                require("../screens/Main/Project/SelectWorkers").SelectWorkers
-              }
-              options={{ gestureEnabled: canManageWorkers }}
-            />
-            <Stack.Screen
-              name="SelectTools"
-              getComponent={() =>
-                require("../screens/Main/Project/SelectTools").SelectTools
-              }
-            />
-            <Stack.Screen
-              name="SelectAdmin"
-              getComponent={() =>
-                require("../screens/Main/Project/SelectAdmin").SelectAdmin
-              }
-              options={{ gestureEnabled: isCompanyAdmin }}
             />
             <Stack.Screen
               name="Shifts"

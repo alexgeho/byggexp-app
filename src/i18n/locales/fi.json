@@ -27,6 +27,7 @@
     "files": "Tiedostot"
   },
   "common": {
+    "shareDocument": "Lataa / jaa",
     "goBack": "Takaisin",
     "save": "Tallenna",
     "cancel": "Peruuta",
@@ -1265,7 +1266,6 @@
     "filterByCustomer": "Suodata asiakkaan mukaan",
     "deleteFailed": "Asiakirjan poistaminen epäonnistui.",
     "sendByEmail": "Lähetä sähköpostilla",
-    "shareDocument": "Lataa / jaa",
     "creditInvoice": "Hyvitä",
     "markPaid": "Merkitse maksetuksi",
     "copyDocument": "Kopioi",
@@ -1949,7 +1949,6 @@
     "showLess": "näytä vähemmän",
     "pointsLeft_one": "{{count}} kohta jäljellä",
     "pointsLeft_other": "{{count}} kohtaa jäljellä",
-    "sharePdf": "Jaa PDF",
     "readingContract": "Luetaan sopimusta…",
     "creatingPoints": "Luodaan tarkastuskohtia…",
     "readFailedShort": "Tiedoston lukeminen epäonnistui",

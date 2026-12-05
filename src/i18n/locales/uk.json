@@ -27,6 +27,7 @@
     "files": "Файли"
   },
   "common": {
+    "shareDocument": "Завантажити / поділитися",
     "goBack": "Назад",
     "save": "Зберегти",
     "cancel": "Скасувати",
@@ -1271,7 +1272,6 @@
     "filterByCustomer": "Фільтрувати за клієнтом",
     "deleteFailed": "Не вдалося видалити документ.",
     "sendByEmail": "Надіслати e-поштою",
-    "shareDocument": "Завантажити / поділитися",
     "creditInvoice": "Кредитувати",
     "markPaid": "Позначити оплаченим",
     "copyDocument": "Копіювати",
@@ -1955,7 +1955,6 @@
     "showLess": "згорнути",
     "pointsLeft_one": "Залишився {{count}} пункт",
     "pointsLeft_other": "Залишилось {{count}} пунктів",
-    "sharePdf": "Поділитися PDF",
     "readingContract": "Читаю договір…",
     "creatingPoints": "Створюю контрольні пункти…",
     "readFailedShort": "Не вдалося прочитати файл",

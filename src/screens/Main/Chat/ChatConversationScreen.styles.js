@@ -297,39 +297,11 @@ export const createStyles = (c) => {
       width: 24,
       height: 24,
     },
-    sheetBackdrop: {
-      ...StyleSheet.absoluteFillObject,
-      backgroundColor: "rgba(0, 0, 0, 0.35)",
-    },
-    sheetBackdropPress: {
-      flex: 1,
-    },
-    sheet: {
-      position: "absolute",
-      left: 0,
-      right: 0,
-      bottom: 0,
-      backgroundColor: c.background,
-      borderTopLeftRadius: 28,
-      borderTopRightRadius: 28,
-      paddingHorizontal: 16,
-      paddingTop: 10,
-      paddingBottom: 36,
-    },
-    sheetTitle: {
-      textAlign: "center",
-      fontSize: 13,
-      letterSpacing: 0.3,
-      color: onDark(c, c.textMuted, "#8895A7"),
-      fontFamily: "DMSans-SemiBold",
-      marginBottom: 12,
-    },
-    // Grouped iOS-style card holding the options; white rows on the light sheet.
+    // Grouped iOS-style card holding the options, tinted on the BottomSheet.
     sheetCard: {
-      backgroundColor: c.surface,
+      backgroundColor: onDark(c, c.surfaceMuted, "rgba(5, 45, 80, 0.04)"),
       borderRadius: 20,
       overflow: "hidden",
-      marginBottom: 10,
     },
     sheetOption: {
       flexDirection: "row",
@@ -341,7 +313,7 @@ export const createStyles = (c) => {
     sheetDivider: {
       height: 1,
       marginLeft: 72,
-      backgroundColor: onDark(c, c.surfaceMuted, "rgba(5, 45, 80, 0.07)"),
+      backgroundColor: onDark(c, c.divider, "rgba(5, 45, 80, 0.07)"),
     },
     sheetIcon: {
       width: 44,
@@ -372,7 +344,7 @@ export const createStyles = (c) => {
     sheetCancel: {
       height: 54,
       borderRadius: 18,
-      backgroundColor: c.surface,
+      backgroundColor: onDark(c, c.surfaceMuted, "rgba(5, 45, 80, 0.04)"),
       alignItems: "center",
       justifyContent: "center",
     },

@@ -52,13 +52,11 @@ import {
 import { canCreateProjects } from "../../../utils/userRoles";
 
 import FloatingActionButton from "../../../components/common/FloatingActionButton/FloatingActionButton";
+import { PeoplePicker } from "../../../components/common/PeoplePicker/PeoplePicker";
+import { ToolPicker } from "../../../components/common/ToolPicker/ToolPicker";
 import { createStyles, floatingLabelAnim } from "./CreateProjectScreen.styles";
 import {
   FieldIcon,
-  ToolsListModal,
-  WorkersListModal,
-  CompaniesListModal,
-  SingleUserPickerModal,
   ProjectDatePickerModal,
   WorkTimePickerModal,
   LocationPickerModal,
@@ -143,23 +141,15 @@ export default function CreateProjectScreen() {
   const [showWorkEndPicker, setShowWorkEndPicker] = useState(false);
 
   const [users, setUsers] = useState([]);
-  const [companies, setCompanies] = useState([]);
-  const [selectedOwner, setSelectedOwner] = useState(null);
   const [selectedManager, setSelectedManager] = useState(null);
   const [selectedClientCompany, setSelectedClientCompany] = useState(null);
   const [selectedWorkers, setSelectedWorkers] = useState([]);
   const [tools, setTools] = useState([]);
   const [selectedTools, setSelectedTools] = useState([]);
 
-  const [showOwnersModal, setShowOwnersModal] = useState(false);
   const [showManagersModal, setShowManagersModal] = useState(false);
-  const [showCompaniesModal, setShowCompaniesModal] = useState(false);
   const [showWorkersModal, setShowWorkersModal] = useState(false);
   const [showToolsModal, setShowToolsModal] = useState(false);
-  const [workerSearch, setWorkerSearch] = useState("");
-  const [toolSearch, setToolSearch] = useState("");
-  const [ownerSearch, setOwnerSearch] = useState("");
-  const [managerSearch, setManagerSearch] = useState("");
   const [pendingWorkers, setPendingWorkers] = useState([]);
   const [pendingTools, setPendingTools] = useState([]);
   const [selectedDocuments, setSelectedDocuments] = useState([]);
@@ -214,7 +204,6 @@ export default function CreateProjectScreen() {
           userService.getAll(),
           toolService.getAll(),
         ]);
-        setCompanies(allCompanies);
         setUsers(allUsers);
         setTools(Array.isArray(toolsData) ? toolsData : []);
 
@@ -223,7 +212,6 @@ export default function CreateProjectScreen() {
       } else {
         // For companyAdmin / projectAdmin use their own company
         const myCompany = await companyService.getMyCompany();
-        setCompanies([myCompany]);
         setSelectedClientCompany(myCompany._id);
 
         const [usersData, toolsData] = await Promise.all([
@@ -245,27 +233,6 @@ export default function CreateProjectScreen() {
     }
   };
 
-  const handleSelectUser = (userId, type) => {
-    switch (type) {
-      case "owner":
-        setSelectedOwner(userId);
-        setShowOwnersModal(false);
-        break;
-      case "manager":
-        setSelectedManager(userId);
-        setShowManagersModal(false);
-        break;
-    }
-  };
-
-  const handleSelectCompany = (companyId) => {
-    setSelectedClientCompany(companyId);
-    setSelectedOwner(null);
-    setSelectedManager(null);
-    setSelectedWorkers([]);
-    setShowCompaniesModal(false);
-  };
-
   const togglePendingWorkerSelection = (workerId) => {
     setPendingWorkers((prev) => {
       if (prev.includes(workerId)) {
@@ -278,13 +245,11 @@ export default function CreateProjectScreen() {
 
   const openWorkersModal = () => {
     setPendingWorkers(selectedWorkers);
-    setWorkerSearch("");
     setShowWorkersModal(true);
   };
 
   const closeWorkersModal = () => {
     setShowWorkersModal(false);
-    setWorkerSearch("");
     setPendingWorkers([]);
   };
 
@@ -295,13 +260,11 @@ export default function CreateProjectScreen() {
 
   const openToolsModal = () => {
     setPendingTools(selectedTools);
-    setToolSearch("");
     setShowToolsModal(true);
   };
 
   const closeToolsModal = () => {
     setShowToolsModal(false);
-    setToolSearch("");
     setPendingTools([]);
   };
 
@@ -463,7 +426,7 @@ export default function CreateProjectScreen() {
       const projectData = new FormData();
 
       // The Owner field was removed from the form — the creator is the owner.
-      const ownerId = selectedOwner || user?._id || user?.id;
+      const ownerId = user?._id || user?.id;
       if (ownerId) {
         projectData.append("ownerId", ownerId);
       }
@@ -579,73 +542,21 @@ export default function CreateProjectScreen() {
     }
   };
 
-  const getFilteredUsers = (searchValue) => {
-    const normalizedSearch = searchValue.trim().toLowerCase();
-
-    if (!normalizedSearch) {
-      return users;
-    }
-
-    return users.filter((item) => {
-      const searchableText = [item.name, item.profession, item.email]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-
-      return searchableText.includes(normalizedSearch);
-    });
-  };
-
   // Only role=worker can be added to a project team — the backend rejects any
   // other role. Managers/admins are assigned through the admin panel.
   const availableWorkers = useMemo(
     () => users.filter((item) => item.role === "worker"),
     [users],
   );
-  const normalizedWorkerSearch = workerSearch.trim().toLowerCase();
-  const filteredWorkers = useMemo(() => {
-    if (!normalizedWorkerSearch) {
-      return availableWorkers;
-    }
-
-    return availableWorkers.filter((worker) => {
-      const searchableText = [worker.name, worker.profession, worker.email]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-
-      return searchableText.includes(normalizedWorkerSearch);
-    });
-  }, [availableWorkers, normalizedWorkerSearch]);
-
   const selectedWorkersLabel =
     selectedWorkers.length > 0
       ? t("createProject.workerCount", { count: selectedWorkers.length })
       : "";
 
-  const normalizedToolSearch = toolSearch.trim().toLowerCase();
-  const filteredTools = useMemo(() => {
-    if (!normalizedToolSearch) {
-      return tools;
-    }
-
-    return tools.filter((tool) => {
-      const searchableText = [tool.name, tool.notes]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-
-      return searchableText.includes(normalizedToolSearch);
-    });
-  }, [tools, normalizedToolSearch]);
-
   const selectedToolsLabel =
     selectedTools.length > 0
       ? t("createProject.instrumentCount", { count: selectedTools.length })
       : "";
-
-  const filteredOwners = getFilteredUsers(ownerSearch);
-  const filteredManagers = getFilteredUsers(managerSearch);
 
   if (loading) {
     return (
@@ -680,13 +591,6 @@ export default function CreateProjectScreen() {
 
   const fieldIconBadgeStyle = {
     backgroundColor: theme.colors.primaryIconBadge,
-  };
-  const themedCheckboxStyle = {
-    borderColor: `${theme.colors.primary}66`,
-  };
-  const themedCheckboxSelectedStyle = {
-    backgroundColor: theme.colors.primary,
-    borderColor: theme.colors.primary,
   };
   const locationSearchEmptyText =
     locationSearch.trim().length < 2
@@ -1404,76 +1308,39 @@ export default function CreateProjectScreen() {
         onClose={closeDatePickers}
       />
 
-      <SingleUserPickerModal
-        checkboxStyle={themedCheckboxStyle}
-        checkboxSelectedStyle={themedCheckboxSelectedStyle}
-        visible={showOwnersModal}
-        onClose={() => {
-          setShowOwnersModal(false);
-          setOwnerSearch("");
-        }}
-        onSelect={(id) => {
-          handleSelectUser(id, "owner");
-          setOwnerSearch("");
-        }}
-        title={t("createProject.owner")}
-        searchValue={ownerSearch}
-        onSearchChange={setOwnerSearch}
-        selectedUserId={selectedOwner}
-        data={filteredOwners}
-      />
-
-      <SingleUserPickerModal
-        checkboxStyle={themedCheckboxStyle}
-        checkboxSelectedStyle={themedCheckboxSelectedStyle}
+      <PeoplePicker
         visible={showManagersModal}
-        onClose={() => {
-          setShowManagersModal(false);
-          setManagerSearch("");
-        }}
-        onSelect={(id) => {
-          handleSelectUser(id, "manager");
-          setManagerSearch("");
-        }}
+        onClose={() => setShowManagersModal(false)}
         title={t("createProject.projectManager")}
-        searchValue={managerSearch}
-        onSearchChange={setManagerSearch}
-        selectedUserId={selectedManager}
-        data={filteredManagers}
+        people={users}
+        showStatus
+        selectedId={selectedManager}
+        onSelect={(person) => {
+          setSelectedManager(person._id);
+          setShowManagersModal(false);
+        }}
       />
 
-      <CompaniesListModal
-        companies={companies}
-        visible={showCompaniesModal}
-        onClose={() => setShowCompaniesModal(false)}
-        onSelect={handleSelectCompany}
-        selectedCompanyId={selectedClientCompany}
-      />
-
-      <WorkersListModal
+      <PeoplePicker
         visible={showWorkersModal}
         onClose={closeWorkersModal}
-        onSave={saveWorkersSelection}
-        selectedWorkers={pendingWorkers}
-        toggleSelection={togglePendingWorkerSelection}
-        workerSearch={workerSearch}
-        onWorkerSearchChange={setWorkerSearch}
-        filteredWorkers={filteredWorkers}
-        checkboxStyle={themedCheckboxStyle}
-        checkboxSelectedStyle={themedCheckboxSelectedStyle}
+        onDone={saveWorkersSelection}
+        title={t("createProject.projectTeamTitle")}
+        people={availableWorkers}
+        showStatus
+        multiple
+        selectedIds={pendingWorkers}
+        onSelect={(person) => togglePendingWorkerSelection(person._id)}
       />
 
-      <ToolsListModal
+      <ToolPicker
         visible={showToolsModal}
         onClose={closeToolsModal}
-        onSave={saveToolsSelection}
-        selectedTools={pendingTools}
-        toggleSelection={togglePendingToolSelection}
-        toolSearch={toolSearch}
-        onToolSearchChange={setToolSearch}
-        filteredTools={filteredTools}
-        checkboxStyle={themedCheckboxStyle}
-        checkboxSelectedStyle={themedCheckboxSelectedStyle}
+        onDone={saveToolsSelection}
+        title={t("createProject.attachToolsTitle")}
+        tools={tools}
+        selectedIds={pendingTools}
+        onSelect={(tool) => togglePendingToolSelection(tool._id)}
       />
 
       <LocationPickerModal

@@ -1,12 +1,5 @@
 import React, { useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Image,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, Image, Text, View } from "react-native";
 import { styles } from "./DocumentPreviewScreen.styles";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -14,6 +7,8 @@ import { WebView } from "react-native-webview";
 import Icon from "react-native-vector-icons/Feather";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../theme/ThemeContext";
+import { BackButton } from "../../components/common/BackButton/BackButton";
+import { BottomBar } from "../../components/common/BottomBar/BottomBar";
 import {
   buildPdfPreviewUrl,
   downloadAndShareDocument,
@@ -82,21 +77,10 @@ export default function DocumentPreviewScreen() {
           },
         ]}
       >
-        <TouchableOpacity
+        <BackButton
           onPress={() => navigation.goBack()}
-          activeOpacity={0.8}
-          style={styles.actionButton}
-        >
-          <Icon name="arrow-left" size={20} color={theme.colors.primary} />
-        </TouchableOpacity>
-        <View style={styles.actionsSpacer} />
-        <TouchableOpacity
-          onPress={handleDownload}
-          activeOpacity={0.8}
-          style={styles.actionButton}
-        >
-          <Icon name="download" size={20} color={theme.colors.primary} />
-        </TouchableOpacity>
+          iconSource={require("../../assets/Arrow-left.png")}
+        />
       </View>
 
       <View style={styles.content}>
@@ -187,6 +171,17 @@ export default function DocumentPreviewScreen() {
           <ActivityIndicator size="large" color={theme.colors.primary} />
         </View>
       ) : null}
+
+      {/* One document, one format: the round share button shares it
+          directly, as on Arbetspass/Körjournal. */}
+      <BottomBar
+        onLeftPress={() => navigation.navigate("Main")}
+        onRightPress={() => navigation.navigate("Menu")}
+        renderAddContent={() => <Icon name="share" size={26} color="#FFFFFF" />}
+        onAddPress={handleDownload}
+        addDisabled={loading}
+        addAccessibilityLabel={t("common.shareDocument")}
+      />
     </View>
   );
 }

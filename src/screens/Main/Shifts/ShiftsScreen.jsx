@@ -14,7 +14,6 @@ import {
   ScrollView,
   ActivityIndicator,
   Alert,
-  Linking,
   Platform,
   Keyboard,
 } from "react-native";
@@ -73,10 +72,9 @@ import { dayHasTrips, kmPatch } from "../../../utils/trips";
 import { round1 } from "../../../utils/parseDecimal";
 import {
   getDocumentNameFromUrl,
-  isImageDocument,
-  isPdfDocument,
+  openDocument,
 } from "../../../utils/documentPreview";
-import { createSheetStyles, createStyles } from "./ShiftsScreen.styles";
+import { createStyles } from "./ShiftsScreen.styles";
 import { PeriodSheet } from "../../../components/common/PeriodSheet/PeriodSheet";
 import {
   DayHoursEntry,
@@ -110,10 +108,6 @@ export default function ShiftsScreen() {
   const { t } = useTranslation();
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
-  const sheetStyles = useMemo(
-    () => createSheetStyles(theme.content),
-    [theme.content],
-  );
   const { user, selectedProject, setSelectedProject } = useContext(AuthContext);
   const isAdmin = ["companyAdmin", "superadmin", "projectAdmin"].includes(
     user?.role,
@@ -1231,36 +1225,17 @@ export default function ShiftsScreen() {
         photo?.name ||
         getDocumentNameFromUrl(resolvedUrl, t("shifts.shiftPhoto"));
 
-      if (!resolvedUrl) {
-        Alert.alert(
-          t("project.documentUnavailableTitle"),
-          t("project.documentUnavailableMessage"),
-        );
-        return;
-      }
-
-      const document = {
-        url: resolvedUrl,
-        name: documentName,
-        mimeType: photo?.mimeType || "",
-        isImage: isImageDocument({
-          url: resolvedUrl,
-          name: documentName,
-          mimeType: photo?.mimeType,
-        }),
-      };
-
-      try {
-        if (document.isImage || isPdfDocument(document)) {
-          navigation.navigate("DocumentPreview", { document });
-          return;
-        }
-
-        await Linking.openURL(resolvedUrl);
-      } catch (error) {
-        console.error("Failed to open shift photo:", error);
-        Alert.alert(t("project.openErrorTitle"), t("project.openErrorMessage"));
-      }
+      await openDocument({
+        navigation,
+        document: resolvedUrl
+          ? {
+              url: resolvedUrl,
+              name: documentName,
+              mimeType: photo?.mimeType || "",
+            }
+          : null,
+        t,
+      });
     },
     [navigation, t],
   );
@@ -2374,8 +2349,6 @@ export default function ShiftsScreen() {
         onExport={handleExport}
         hasSelection={selectedDates.length > 0 || exportPeriodApplied}
         styles={styles}
-        sheetStyles={sheetStyles}
-        titleFontFamily={theme.text.fontFamily["semiBold"]}
         t={t}
       />
 
@@ -2397,7 +2370,6 @@ export default function ShiftsScreen() {
         filterWorkerIds={filterWorkerIds}
         setFilterWorkerIds={pickPeople}
         onClose={() => setEmployeePickerOpen(false)}
-        styles={styles}
         t={t}
       />
 
@@ -2425,7 +2397,6 @@ export default function ShiftsScreen() {
           setBatchAwaitingProject(null);
           batchSavingRef.current = false;
         }}
-        styles={styles}
         t={t}
       />
     </View>

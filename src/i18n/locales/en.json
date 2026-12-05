@@ -27,6 +27,7 @@
     "files": "Files"
   },
   "common": {
+    "shareDocument": "Download / share",
     "goBack": "Go back",
     "save": "Save",
     "cancel": "Cancel",
@@ -1265,7 +1266,6 @@
     "filterByCustomer": "Filter by customer",
     "deleteFailed": "Could not delete the document.",
     "sendByEmail": "Send by email",
-    "shareDocument": "Download / share",
     "creditInvoice": "Credit",
     "markPaid": "Mark as paid",
     "copyDocument": "Duplicate",
@@ -1949,7 +1949,6 @@
     "showLess": "show less",
     "pointsLeft_one": "{{count}} point left",
     "pointsLeft_other": "{{count}} points left",
-    "sharePdf": "Share PDF",
     "readingContract": "Reading the contract…",
     "creatingPoints": "Creating control points…",
     "readFailedShort": "Could not read the file",
