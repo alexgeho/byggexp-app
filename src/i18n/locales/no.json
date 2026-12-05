@@ -2043,6 +2043,7 @@
     "manual": "Manuell",
     "newTrip": "Ny tur",
     "mine": "Min kjørebok",
-    "myTrips": "Mine turer"
+    "myTrips": "Mine turer",
+    "exportTitle": "Eksporter kjørebok"
   }
 }

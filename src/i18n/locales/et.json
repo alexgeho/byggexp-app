@@ -2043,6 +2043,7 @@
     "manual": "Käsitsi",
     "newTrip": "Uus sõit",
     "mine": "Minu sõidupäevik",
-    "myTrips": "Minu sõidud"
+    "myTrips": "Minu sõidud",
+    "exportTitle": "Ekspordi sõidupäevik"
   }
 }

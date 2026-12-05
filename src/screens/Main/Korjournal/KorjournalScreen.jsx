@@ -40,11 +40,15 @@ import {
   weekDateKeys,
 } from "../../../utils/shiftsCalendar";
 import {
+  ExportSheet,
   ManualHoursModal,
   SelectionSummary,
   ShiftWeekPicker,
 } from "../Shifts/ShiftsScreen.parts";
-import { createStyles as createShiftStyles } from "../Shifts/ShiftsScreen.styles";
+import {
+  createSheetStyles,
+  createStyles as createShiftStyles,
+} from "../Shifts/ShiftsScreen.styles";
 
 // Körjournal (owner 04.12): the worker's trips day by day, with the SAME
 // calendar and totals card as Arbetspass — km where the hours are. The trip
@@ -65,6 +69,10 @@ export default function KorjournalScreen({ navigation }) {
     () => createShiftStyles(theme.content),
     [theme.content],
   );
+  const sheetStyles = useMemo(
+    () => createSheetStyles(theme.content),
+    [theme.content],
+  );
   const styles = useMemo(() => createStyles(theme), [theme]);
   const weekdayLabels = t("shifts.weekdays", { returnObjects: true });
 
@@ -77,6 +85,8 @@ export default function KorjournalScreen({ navigation }) {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportType, setExportType] = useState("pdf");
   const userId = user?._id || user?.id;
   // The chosen day's hours and comment (owner 04.12), with the same rows and
   // the same hours sheet as Arbetspass.
@@ -254,7 +264,8 @@ export default function KorjournalScreen({ navigation }) {
     if (downloading) return;
     setDownloading(true);
     try {
-      await shiftService.downloadKorjournal(range);
+      await shiftService.downloadKorjournal({ ...range, format: exportType });
+      setExportOpen(false);
     } catch (error) {
       console.error("Failed to download körjournal:", error);
       Alert.alert(t("common.error"), t("myAccount.korjournalFailed"));
@@ -490,21 +501,27 @@ export default function KorjournalScreen({ navigation }) {
         styles={shiftStyles}
         t={t}
       />
-      {/* The same bottom as Arbetspass (owner 05.12): home · menu and the
-          round button — here the download. Hidden while typing. */}
+      {/* The same bottom and the same export sheet as Arbetspass (owner
+          05.12): home · menu, the round share button, PDF · Excel. */}
       <BottomBar
         onLeftPress={() => navigation.navigate("Main")}
         onRightPress={() => navigation.navigate("Menu")}
         showAddButton={!typing}
-        addDisabled={downloading}
-        renderAddContent={() =>
-          downloading ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Icon name="download" size={26} color="#FFFFFF" />
-          )
-        }
-        onAddPress={download}
+        renderAddContent={() => <Icon name="share" size={26} color="#FFFFFF" />}
+        onAddPress={() => setExportOpen(true)}
+      />
+      <ExportSheet
+        visible={exportOpen}
+        onClose={() => setExportOpen(false)}
+        title={t("korjournal.exportTitle")}
+        selectedExportType={exportType}
+        setSelectedExportType={setExportType}
+        exporting={downloading}
+        onExport={download}
+        styles={shiftStyles}
+        sheetStyles={sheetStyles}
+        titleFontFamily={theme.text.fontFamily["semiBold"]}
+        t={t}
       />
       <PeriodSheet
         visible={sheetOpen}

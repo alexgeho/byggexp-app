@@ -2057,6 +2057,7 @@
     "tripsCount_many": "{{count}} tras",
     "newTrip": "Nowa trasa",
     "mine": "Moja ewidencja przebiegu",
-    "myTrips": "Moje trasy"
+    "myTrips": "Moje trasy",
+    "exportTitle": "Eksportuj kilometrówkę"
   }
 }

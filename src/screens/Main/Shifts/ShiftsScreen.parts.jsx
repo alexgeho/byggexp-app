@@ -333,6 +333,9 @@ export function ExportSheet({
   sheetStyles,
   titleFontFamily,
   t,
+  // One export sheet for Arbetspass and Körjournal (owner 05.12): only the
+  // title differs.
+  title,
 }) {
   const sheetEnter = useSheetEnter(visible);
   return (
@@ -351,7 +354,7 @@ export function ExportSheet({
             <Text
               style={[styles.exportSheetTitle, { fontFamily: titleFontFamily }]}
             >
-              {t("shifts.exportTitle")}
+              {title || t("shifts.exportTitle")}
             </Text>
 
             <PeriodTabs

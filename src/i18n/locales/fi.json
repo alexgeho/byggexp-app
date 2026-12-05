@@ -2043,6 +2043,7 @@
     "manual": "Käsin",
     "newTrip": "Uusi matka",
     "mine": "Oma ajopäiväkirja",
-    "myTrips": "Omat matkat"
+    "myTrips": "Omat matkat",
+    "exportTitle": "Vie ajopäiväkirja"
   }
 }

@@ -2043,6 +2043,7 @@
     "manual": "Manuell",
     "newTrip": "Ny resa",
     "mine": "Min körjournal",
-    "myTrips": "Mina resor"
+    "myTrips": "Mina resor",
+    "exportTitle": "Exportera körjournal"
   }
 }

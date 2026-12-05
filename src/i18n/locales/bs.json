@@ -2053,6 +2053,7 @@
     "tripsCount_many": "{{count}} vožnji",
     "newTrip": "Nova vožnja",
     "mine": "Moj putni dnevnik",
-    "myTrips": "Moje vožnje"
+    "myTrips": "Moje vožnje",
+    "exportTitle": "Izvezi putni dnevnik"
   }
 }

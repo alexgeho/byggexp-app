@@ -2050,6 +2050,7 @@
     "tripsCount_many": "{{count}} braucieni",
     "newTrip": "Jauns brauciens",
     "mine": "Mans braucienu žurnāls",
-    "myTrips": "Mani braucieni"
+    "myTrips": "Mani braucieni",
+    "exportTitle": "Eksportēt braucienu žurnālu"
   }
 }

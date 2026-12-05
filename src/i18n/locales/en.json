@@ -2043,6 +2043,7 @@
     "manual": "Manual",
     "newTrip": "New trip",
     "mine": "My mileage log",
-    "myTrips": "My trips"
+    "myTrips": "My trips",
+    "exportTitle": "Export mileage log"
   }
 }

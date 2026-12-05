@@ -2054,6 +2054,7 @@
     "tripsCount_many": "{{count}} kelionės",
     "newTrip": "Nauja kelionė",
     "mine": "Mano kelionių žurnalas",
-    "myTrips": "Mano kelionės"
+    "myTrips": "Mano kelionės",
+    "exportTitle": "Eksportuoti kelionių žurnalą"
   }
 }
