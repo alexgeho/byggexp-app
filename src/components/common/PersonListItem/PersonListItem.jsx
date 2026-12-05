@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Badge } from "../ui/Badge";
 import { Avatar } from "../ui/Avatar";
+import { shortPersonName } from "../../../utils/personName";
 import { radius, spacing, fontSize } from "../../../theme/tokens";
 import { useTheme } from "../../../theme/ThemeContext";
 
@@ -52,7 +53,7 @@ const PersonListItemComponent = ({
           style={[styles.rowName, selected && styles.rowTextOnSel]}
           numberOfLines={1}
         >
-          {person.name || "—"}
+          {shortPersonName(person.name) || "—"}
           {timeAgo ? (
             <Text style={[styles.rowTime, selected && styles.rowTimeOnSel]}>
               {`  •  ${timeAgo}`}
