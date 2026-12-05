@@ -1071,4 +1071,5 @@ _Обновлено 2026-10-25 (вечер). Сначала — «HANDOFF 25.10�
 
 ## 05.12 — 1.1.10
 - [x] Сборки 1.1.10 из main после OTA 37a4dcf3: iOS 204 (EAS 104a3303, загружена в ASC), Android 42 (EAS 2fb5041b, AAB `~/Desktop/byggexp-app/byggexp-1.1.10-42.aab`)
-- [ ] ASC: версия 1.1.10, сборка 204, Nyheter — на ревью; Play: AAB 42 → Produktion
+- [x] ASC: версия 1.1.10, сборка 204, Nyheter (sv) — отправлено на ревью, «Waiting for Review» (05.12, 18:42)
+- [ ] Play: AAB 42 → Produktion (загружает владелец, файл 64 МБ), Nyheter sv-SE, отправить на проверку
