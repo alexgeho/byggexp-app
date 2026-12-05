@@ -329,12 +329,6 @@ export function ExportSheet({
   setSelectedExportType,
   exporting,
   onExport,
-  hasSelection,
-  periodLabel,
-  onPickPeriod,
-  exportLabel,
-  onPickDays,
-  periodPicker,
   styles,
   sheetStyles,
   titleFontFamily,
@@ -360,25 +354,6 @@ export function ExportSheet({
               {t("shifts.exportTitle")}
             </Text>
 
-            {onPickPeriod ? (
-              <TouchableOpacity
-                style={styles.dropdownButton}
-                onPress={onPickPeriod}
-                activeOpacity={0.85}
-              >
-                <Text style={styles.dropdownText}>{periodLabel}</Text>
-                <Icon
-                  name="chevron-down"
-                  size={18}
-                  color={styles.navChevron?.color}
-                />
-              </TouchableOpacity>
-            ) : null}
-
-            {/* The period right here, with the page's own components
-                (owner 04.12): Vecka · Månad · Anpassad and the ‹ week ›. */}
-            {periodPicker}
-
             <PeriodTabs
               value={selectedExportType}
               onChange={setSelectedExportType}
@@ -393,16 +368,6 @@ export function ExportSheet({
             />
           </View>
 
-          {onPickDays ? (
-            <TouchableOpacity
-              style={styles.exportPickDays}
-              onPress={onPickDays}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.dayEntryLink}>{t("shifts.pickDays")}</Text>
-            </TouchableOpacity>
-          ) : null}
-
           <TouchableOpacity
             style={[
               styles.exportMainButton,
@@ -415,13 +380,9 @@ export function ExportSheet({
               <ActivityIndicator color="#FFFFFF" />
             ) : (
               <Text style={styles.exportMainButtonText}>
-                {exportLabel
-                  ? t("shifts.exportWhat", { what: exportLabel })
-                  : t(
-                      hasSelection
-                        ? "shifts.exportSelected"
-                        : "shifts.exportThisMonth",
-                    )}
+                {/* Just «Exportera»: the period is the one on the page
+                    (owner 05.12: no duplicates). */}
+                {t("shifts.exportRun")}
               </Text>
             )}
           </TouchableOpacity>
@@ -566,7 +527,6 @@ export function ShiftWeekPicker({
   // number is formatted here, and the hours bar is left out.
   formatValue = formatDurationShort,
   showBars = true,
-  periodOnly = false,
 }) {
   const [monthGridOpen, setMonthGridOpen] = React.useState(false);
   const [gridYear, setGridYear] = React.useState(() =>
@@ -707,7 +667,7 @@ export function ShiftWeekPicker({
         />
       ) : null}
 
-      {viewMode === "custom" && periodOnly ? null : viewMode === "custom" ? (
+      {viewMode === "custom" ? (
         <TouchableOpacity
           style={styles.periodPickButton}
           onPress={onPickPeriod}
@@ -839,7 +799,7 @@ export function ShiftWeekPicker({
         </View>
       ) : null}
 
-      {viewMode === "month" && !periodOnly ? (
+      {viewMode === "month" ? (
         <View style={styles.weekStrip}>
           {CALENDAR_WEEKDAYS.map((fallback, columnIndex) => (
             <Text key={fallback} style={styles.monthWeekdayHeader}>
@@ -850,7 +810,7 @@ export function ShiftWeekPicker({
           ))}
         </View>
       ) : null}
-      {viewMode === "custom" || periodOnly
+      {viewMode === "custom"
         ? null
         : (viewMode === "month" ? monthWeeks : [weekKeys]).map((keys) => (
             <View

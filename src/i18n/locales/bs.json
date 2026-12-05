@@ -543,7 +543,8 @@
     "saved": "Sačuvano",
     "saving": "Čuvanje…",
     "exportTimesheet": "Evidencija sati",
-    "myShifts": "Moje smjene"
+    "myShifts": "Moje smjene",
+    "exportRun": "Izvezi"
   },
   "shiftHistory": {
     "title": "Dnevni izvještaj",

@@ -540,7 +540,8 @@
     "saved": "Lagret",
     "saving": "Lagrer…",
     "exportTimesheet": "Timeliste",
-    "myShifts": "Mine skift"
+    "myShifts": "Mine skift",
+    "exportRun": "Eksporter"
   },
   "shiftHistory": {
     "title": "Dagsrapport",

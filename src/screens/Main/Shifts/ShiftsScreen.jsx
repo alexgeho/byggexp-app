@@ -26,7 +26,6 @@ import {
   useNavigation,
   useRoute,
 } from "@react-navigation/native";
-import { PeriodWheels } from "../../../components/common/PeriodSheet/PeriodSheet";
 import { BackButton } from "../../../components/common/BackButton/BackButton";
 import Icon from "react-native-vector-icons/Feather";
 import FloatingActionButton from "../../../components/common/FloatingActionButton/FloatingActionButton";
@@ -2373,82 +2372,7 @@ export default function ShiftsScreen() {
         setSelectedExportType={setSelectedExportType}
         exporting={exporting}
         onExport={handleExport}
-        periodPicker={
-          selectedDates.length ? null : (
-            <>
-              <ShiftWeekPicker
-                periodOnly
-                styles={styles}
-                t={t}
-                semiBoldFontFamily={theme.text.fontFamily["semiBold"]}
-                focusedDate={focusedDate}
-                todayDateKey={todayDateKey}
-                selectedMonth={selectedMonth}
-                maxMonthKey={currentMonthKey}
-                weekdayLabels={weekdayLabels}
-                dayMap={dayMap}
-                daySourceMs={daySourceMs}
-                sourceColor={sourceMeta.color}
-                hoursSource={hoursSource}
-                pendingManual={pendingManual}
-                dayOvertimeOf={dayOvertimeOf}
-                selectMode={selectMode}
-                selectedDates={selectedDates}
-                onDayPress={handleDayPress}
-                onFocusDate={focusDate}
-                onPickMonth={pickMonth}
-                viewMode={viewMode}
-                onChangeViewMode={(mode) => {
-                  // Anpassad in the sheet: the wheels right below, no
-                  // second sheet; they start on the month shown.
-                  if (mode === "custom" && !exportPeriodApplied) {
-                    const month = getMonthDateRange(
-                      selectedMonth || currentMonthKey,
-                    );
-                    setExportFromDate(month.from);
-                    setExportToDate(month.to);
-                    setExportPeriodApplied(true);
-                  }
-                  setViewMode(mode);
-                }}
-                periodLabel={exportPeriodLabel}
-              />
-              {viewMode === "custom" ? (
-                <PeriodWheels
-                  from={exportFromDate || todayDateKey}
-                  to={exportToDate || todayDateKey}
-                  onChange={(from, to) => {
-                    setExportFromDate(from);
-                    setExportToDate(to);
-                    setExportPeriodApplied(true);
-                  }}
-                />
-              ) : null}
-            </>
-          )
-        }
         hasSelection={selectedDates.length > 0 || exportPeriodApplied}
-        onPickDays={
-          selectMode
-            ? null
-            : () => {
-                setExportSheetOpen(false);
-                setSelectMode(true);
-              }
-        }
-        exportLabel={
-          selectedDates.length
-            ? null
-            : viewMode === "custom"
-              ? exportPeriodLabel
-              : viewMode === "week"
-                ? t("schedule.week", {
-                    number: getISOWeekNumber(
-                      new Date(`${weekDates[0]}T12:00:00`),
-                    ),
-                  })
-                : summaryMonthLabel
-        }
         styles={styles}
         sheetStyles={sheetStyles}
         titleFontFamily={theme.text.fontFamily["semiBold"]}

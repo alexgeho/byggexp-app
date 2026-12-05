@@ -541,7 +541,8 @@
     "saved": "Saglabāts",
     "saving": "Saglabā…",
     "exportTimesheet": "Darba laika uzskaite",
-    "myShifts": "Manas maiņas"
+    "myShifts": "Manas maiņas",
+    "exportRun": "Eksportēt"
   },
   "shiftHistory": {
     "title": "Dienas atskaite",
