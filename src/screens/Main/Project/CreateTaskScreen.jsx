@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   DeviceEventEmitter,
   Image,
@@ -11,12 +10,14 @@ import {
   View,
 } from "react-native";
 import { Toggle } from "../../../components/common/ui/Toggle";
+import { Loader } from "../../../components/common/ui/Loader";
+import { EmptyState } from "../../../components/common/ui/EmptyState";
+import { Button } from "../../../components/common/ui/Button";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Icon from "react-native-vector-icons/Feather";
-import { BackButton } from "../../../components/common/BackButton/BackButton";
+import { ScreenHeader } from "../../../components/common/ScreenHeader/ScreenHeader";
 import { BottomBar } from "../../../components/common/BottomBar/BottomBar";
-import FloatingActionButton from "../../../components/common/FloatingActionButton/FloatingActionButton";
 import { useFeedback } from "../../../contexts/FeedbackContext";
 import { useTheme } from "../../../theme/ThemeContext";
 import { projectService, taskService, userService } from "../../../services";
@@ -646,11 +647,17 @@ export default function CreateTaskScreen() {
     }
   };
 
+  // Loading keeps the header (owner 05.12).
   if (loadingProject) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#0091FF" />
-        <Text style={styles.loadingText}>{t("project.loading")}</Text>
+      <View style={styles.container}>
+        <View style={styles.pageContainer}>
+          <ScreenHeader
+            title={t("createTask.title")}
+            onBack={() => navigation.goBack()}
+          />
+          <Loader />
+        </View>
       </View>
     );
   }
@@ -658,16 +665,14 @@ export default function CreateTaskScreen() {
   if (!allowedToCreate) {
     return (
       <View style={styles.accessDeniedContainer}>
-        <Text style={styles.accessDeniedText}>{t("access.denied")}</Text>
-        <Text style={styles.accessDeniedSubtext}>
-          {t("createTask.accessDenied")}
-        </Text>
-        <TouchableOpacity
-          style={styles.backButton}
+        <EmptyState
+          title={t("access.denied")}
+          subtitle={t("createTask.accessDenied")}
+        />
+        <Button
+          title={t("common.goBack")}
           onPress={() => navigation.goBack()}
-        >
-          <Text style={styles.backButtonText}>{t("common.goBack")}</Text>
-        </TouchableOpacity>
+        />
       </View>
     );
   }
@@ -679,28 +684,13 @@ export default function CreateTaskScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.pageContainer}>
-        <View style={styles.header}>
-          <BackButton
-            backgroundColor={theme.content.surfaceMuted}
-            tint="light"
-            borderColor="#FFFFFF50"
-            onPress={() => navigation.goBack()}
-            iconSource={require("../../../assets/Arrow-left.png")}
-          />
-          <Text style={styles.headerTitle}>{t("createTask.title")}</Text>
-          <FloatingActionButton
-            accessibilityLabel={t("common.save")}
-            onPress={createTask}
-            disabled={saving}
-            renderContent={() =>
-              saving ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
-              ) : (
-                <Icon name="check" size={24} color="#FFFFFF" />
-              )
-            }
-          />
-        </View>
+        <ScreenHeader
+          title={t("createTask.title")}
+          onBack={() => navigation.goBack()}
+          onSave={createTask}
+          saving={saving}
+          saveLabel={t("common.save")}
+        />
 
         <ScrollView
           style={styles.contentScroll}
@@ -1377,14 +1367,11 @@ export default function CreateTaskScreen() {
           </View>
         </ScrollView>
 
-        <TouchableOpacity
-          style={styles.sheetDoneButton}
-          activeOpacity={0.85}
+        <Button
+          icon="check"
+          title={t("common.done")}
           onPress={closeNotificationsSheet}
-        >
-          <Icon name="check" size={18} color="#FFFFFF" />
-          <Text style={styles.sheetDoneButtonText}>{t("common.done")}</Text>
-        </TouchableOpacity>
+        />
       </BottomSheet>
 
       <BottomBar

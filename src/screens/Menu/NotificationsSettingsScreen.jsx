@@ -115,7 +115,13 @@ export default function NotificationsSettingsScreen() {
   };
 
   return (
-    <Screen title={t("notifications.title")} onBack={() => navigation.goBack()}>
+    <Screen
+      title={t("notifications.title")}
+      onBack={() => navigation.goBack()}
+      onSave={loading ? undefined : handleSave}
+      saving={saving}
+      saveLabel={t("common.save")}
+    >
       <ScrollView
         style={styles.scrollContainer}
         contentContainerStyle={styles.scrollContent}
@@ -196,15 +202,7 @@ export default function NotificationsSettingsScreen() {
       <BottomBar
         onLeftPress={() => navigation.navigate("Main")}
         onRightPress={() => navigation.navigate("Menu")}
-        onActionPress={handleSave}
-        addDisabled={loading || saving}
-        renderActionContent={() =>
-          saving ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
-          ) : (
-            <Text style={styles.saveButtonText}>{t("common.save")}</Text>
-          )
-        }
+        showAddButton={false}
       />
     </Screen>
   );

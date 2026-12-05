@@ -13,17 +13,8 @@ import React, {
   useRef,
   useState,
 } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  InteractionManager,
-  Alert,
-} from "react-native";
-import Icon from "react-native-vector-icons/Feather";
+import { InteractionManager, Alert } from "react-native";
 import { useTranslation } from "react-i18next";
-import { useTheme } from "../../../theme/ThemeContext";
 import AuthContext from "../../../contexts/AuthContext";
 import {
   internalLast,
@@ -32,7 +23,7 @@ import {
 import { projectService } from "../../../services";
 import { isTripProject } from "../../../components/common/TripGpsHomePanel/TripGpsHomePanel";
 import { EntityListScreen } from "../../../components/common/EntityListScreen/EntityListScreen";
-import { createStyles as createShiftStyles } from "../Shifts/ShiftsScreen.styles";
+import { HeaderTextButton } from "../../../components/common/ScreenHeader/HeaderTextButton";
 import { ListCard } from "../../../components/common/ListCard/ListCard";
 import { ProjectListCard } from "../../../components/common/ProjectListCard/ProjectListCard";
 import { sortByNewest } from "../../../utils/sortByNewest";
@@ -41,8 +32,8 @@ import {
   toggleFavouriteProject,
   sortByFavourite,
 } from "../../../utils/favouriteProjects";
-import { createStyles } from "./ProjectsScreen.styles";
 import { canCreateProjects } from "../../../utils/userRoles";
+import { SearchField } from "../../../components/common/ui/SearchField";
 
 // Show the search box only once the list is long enough to be worth scanning.
 const SEARCH_MIN_PROJECTS = 10;
@@ -70,13 +61,6 @@ export default function ProjectsScreen() {
   const navigation = useNavigation();
   const route = useRoute();
   const { t } = useTranslation();
-  const { theme } = useTheme();
-  // The header's text button, the same as Arbetspass's «Välj».
-  const shiftStyles = useMemo(
-    () => createShiftStyles(theme.content),
-    [theme.content],
-  );
-  const styles = useMemo(() => createStyles(theme.content), [theme.content]);
   const {
     userId,
     isLoading: authLoading,
@@ -321,22 +305,11 @@ export default function ProjectsScreen() {
       headerRight={
         tripsMode ? (
           // His own trips, top right (owner 04.12).
-          <TouchableOpacity
-            style={shiftStyles.headerSelectButton}
+          <HeaderTextButton
+            title={t("korjournal.myTrips")}
             onPress={() => navigateSafely("Korjournal")}
-            activeOpacity={0.85}
-            accessibilityRole="button"
             testID="korjournal-my-trips"
-          >
-            <Text
-              style={[
-                shiftStyles.headerSelectText,
-                { fontFamily: theme.text.fontFamily.semiBold },
-              ]}
-            >
-              {t("korjournal.myTrips")}
-            </Text>
-          </TouchableOpacity>
+          />
         ) : undefined
       }
       onBack={goBackSafely}
@@ -366,20 +339,11 @@ export default function ProjectsScreen() {
       beforeList={
         /* Search only earns its space once the list is long enough to scan. */
         projects.length > SEARCH_MIN_PROJECTS ? (
-          <View style={styles.searchContainer}>
-            <View style={styles.searchInputWrapper}>
-              <TextInput
-                style={styles.searchInput}
-                placeholder={t("common.search")}
-                placeholderTextColor={theme.content.textMuted}
-                value={searchQuery}
-                onChangeText={setSearchQuery}
-              />
-              <View style={styles.searchIconWrapper} pointerEvents="none">
-                <Icon name="search" size={18} color={theme.content.textMuted} />
-              </View>
-            </View>
-          </View>
+          <SearchField
+            placeholder={t("common.search")}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
         ) : null
       }
       renderCard={(project) =>

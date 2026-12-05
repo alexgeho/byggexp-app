@@ -7,12 +7,12 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
-  ActivityIndicator,
 } from "react-native";
 import { styles } from "./CodeLoginScreen.styles";
 import { LinearGradient } from "expo-linear-gradient";
 import Icon from "react-native-vector-icons/Feather";
 import { useTranslation } from "react-i18next";
+import { Button } from "../../components/common/ui/Button";
 import AuthContext from "../../contexts/AuthContext";
 import { useFeedback } from "../../contexts/FeedbackContext";
 import { useTheme } from "../../theme/ThemeContext";
@@ -114,20 +114,12 @@ export default function CodeLoginScreen({ navigation, route }) {
                   />
                 </View>
 
-                <TouchableOpacity
+                <Button
+                  style={styles.button}
+                  title={t("codeLogin.sendCode")}
                   onPress={handleSendCode}
-                  disabled={sending}
-                  activeOpacity={0.85}
-                  style={[styles.button, sending && styles.buttonDisabled]}
-                >
-                  {sending ? (
-                    <ActivityIndicator color="#ffffff" />
-                  ) : (
-                    <Text style={styles.buttonText}>
-                      {t("codeLogin.sendCode")}
-                    </Text>
-                  )}
-                </TouchableOpacity>
+                  loading={sending}
+                />
               </>
             ) : (
               <>
@@ -151,20 +143,12 @@ export default function CodeLoginScreen({ navigation, route }) {
                   />
                 </View>
 
-                <TouchableOpacity
+                <Button
+                  style={styles.button}
+                  title={t("codeLogin.verify")}
                   onPress={handleVerify}
-                  disabled={isLoading}
-                  activeOpacity={0.85}
-                  style={[styles.button, isLoading && styles.buttonDisabled]}
-                >
-                  {isLoading ? (
-                    <ActivityIndicator color="#ffffff" />
-                  ) : (
-                    <Text style={styles.buttonText}>
-                      {t("codeLogin.verify")}
-                    </Text>
-                  )}
-                </TouchableOpacity>
+                  loading={isLoading}
+                />
 
                 <TouchableOpacity
                   onPress={handleSendCode}

@@ -4,10 +4,8 @@ import { styles } from "./DocumentPreviewScreen.styles";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { WebView } from "react-native-webview";
-import Icon from "react-native-vector-icons/Feather";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../theme/ThemeContext";
-import { BackButton } from "../../components/common/BackButton/BackButton";
+import { ScreenHeader } from "../../components/common/ScreenHeader/ScreenHeader";
 import { BottomBar } from "../../components/common/BottomBar/BottomBar";
 import {
   buildPdfPreviewUrl,
@@ -21,7 +19,6 @@ export default function DocumentPreviewScreen() {
   const navigation = useNavigation();
   const route = useRoute();
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
   const { theme } = useTheme();
   const [loading, setLoading] = useState(false);
   const [imageLoading, setImageLoading] = useState(true);
@@ -68,33 +65,26 @@ export default function DocumentPreviewScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <View
-        style={[
-          styles.actionsRow,
-          {
-            paddingTop: Math.max(insets.top, 20),
-          },
-        ]}
-      >
-        <BackButton
-          onPress={() => navigation.goBack()}
-          iconSource={require("../../assets/Arrow-left.png")}
-        />
-      </View>
+    <View
+      style={[styles.container, { backgroundColor: theme.content.background }]}
+    >
+      {/* The one ScreenHeader: back · the document's name (owner 05.12). */}
+      <ScreenHeader
+        title={documentName}
+        onBack={() => navigation.goBack()}
+        standalone
+      />
 
       <View style={styles.content}>
-        <Text
-          numberOfLines={2}
+        <View
           style={[
-            styles.fileName,
-            { fontFamily: theme.text.fontFamily.medium },
+            styles.previewCard,
+            {
+              backgroundColor: theme.content.surface,
+              borderColor: theme.content.border,
+            },
           ]}
         >
-          {documentName}
-        </Text>
-
-        <View style={styles.previewCard}>
           {showImagePreview ? (
             <>
               <Image
@@ -148,7 +138,10 @@ export default function DocumentPreviewScreen() {
               <Text
                 style={[
                   styles.unsupportedTitle,
-                  { fontFamily: theme.text.fontFamily.semiBold },
+                  {
+                    color: theme.content.textPrimary,
+                    fontFamily: theme.text.fontFamily.semiBold,
+                  },
                 ]}
               >
                 {t("documentPreview.previewUnavailable")}
@@ -156,7 +149,10 @@ export default function DocumentPreviewScreen() {
               <Text
                 style={[
                   styles.unsupportedText,
-                  { fontFamily: theme.text.fontFamily.medium },
+                  {
+                    color: theme.content.textSecondary,
+                    fontFamily: theme.text.fontFamily.medium,
+                  },
                 ]}
               >
                 {t("documentPreview.unsupportedText")}
@@ -177,7 +173,7 @@ export default function DocumentPreviewScreen() {
       <BottomBar
         onLeftPress={() => navigation.navigate("Main")}
         onRightPress={() => navigation.navigate("Menu")}
-        renderAddContent={() => <Icon name="share" size={26} color="#FFFFFF" />}
+        actionIcon="share"
         onAddPress={handleDownload}
         addDisabled={loading}
         addAccessibilityLabel={t("common.shareDocument")}

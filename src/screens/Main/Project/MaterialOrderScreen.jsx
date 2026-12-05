@@ -35,11 +35,12 @@ import {
 import {
   Button,
   ChoiceChips,
-  FormFooter,
+  EmptyState,
   FormHeader,
   FormScreen,
   SectionTitle,
 } from "../../../components/common/ui";
+import { formBottomClearance } from "../../../components/common/ui/FormScreen";
 import { layout } from "../../../theme/spacing";
 import { getApiErrorMessage } from "../../../utils/apiError";
 import { formatYmd } from "../../../utils/dateLocale";
@@ -116,16 +117,7 @@ export default function MaterialOrderScreen() {
         edges={["top"]}
       >
         <FormHeader title="" onBack={() => navigation.goBack()} />
-        <Text
-          style={{
-            marginTop: 40,
-            textAlign: "center",
-            fontSize: 16,
-            color: theme.content.textSecondary,
-          }}
-        >
-          {t("materialOrders.notFound")}
-        </Text>
+        <EmptyState title={t("materialOrders.notFound")} />
       </FormScreen>
     );
   }
@@ -523,16 +515,6 @@ function MaterialOrderForm({ order, projectId, projectAddress, fromPush }) {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      {editable && rows.length > 0 ? (
-        <FormFooter>
-          <Button
-            title={t("materialOrders.saveDraft")}
-            onPress={handleSave}
-            loading={saving}
-          />
-        </FormFooter>
-      ) : null}
-
       <ArticlePickerModal
         visible={pickerOpen}
         onClose={() => setPickerOpen(false)}
@@ -556,7 +538,7 @@ function createStyles(theme) {
     content: {
       paddingHorizontal: layout.formGutter,
       paddingTop: layout.headerToContent,
-      paddingBottom: 40,
+      paddingBottom: formBottomClearance,
       gap: layout.betweenCards * 2,
     },
     row: {

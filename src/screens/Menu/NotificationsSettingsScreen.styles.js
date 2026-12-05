@@ -71,9 +71,4 @@ export const createStyles = (c) =>
       color: onDark(c, c.textMuted, "rgba(5, 45, 80, 0.72)"),
       fontSize: 14,
     },
-    saveButtonText: {
-      color: "#FFFFFF",
-      fontSize: 15,
-      fontFamily: "DMSans-SemiBold",
-    },
   });

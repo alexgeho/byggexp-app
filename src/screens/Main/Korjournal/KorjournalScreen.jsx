@@ -1,6 +1,5 @@
 import React, { useCallback, useContext, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   Keyboard,
   ScrollView,
@@ -9,14 +8,17 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import Icon from "react-native-vector-icons/Feather";
-import FloatingActionButton from "../../../components/common/FloatingActionButton/FloatingActionButton";
 import { useTranslation } from "react-i18next";
 import { useFocusEffect } from "@react-navigation/native";
 
 import { Screen } from "../../../components/common/Screen/Screen";
 import { BottomBar } from "../../../components/common/BottomBar/BottomBar";
-import { Badge } from "../../../components/common/ui";
+import {
+  Badge,
+  EmptyState,
+  HeaderCheckButton,
+  Loader,
+} from "../../../components/common/ui";
 import { PeriodSheet } from "../../../components/common/PeriodSheet/PeriodSheet";
 import AuthContext from "../../../contexts/AuthContext";
 import { shiftService } from "../../../services/shift.service";
@@ -273,7 +275,6 @@ export default function KorjournalScreen({ navigation }) {
     if (mode === "custom") setSheetOpen(true);
   };
 
-  const textColor = theme.content.textPrimary;
   const customLabel =
     custom.from && custom.to
       ? `${formatYmd(range.from)} – ${formatYmd(range.to)}`
@@ -287,12 +288,9 @@ export default function KorjournalScreen({ navigation }) {
         typing ? (
           // While the comment is typed: a check in place of Download saves it
           // (leaving the field saves) and closes the keyboard (owner 04.12).
-          <FloatingActionButton
+          <HeaderCheckButton
             onPress={() => Keyboard.dismiss()}
             accessibilityLabel={t("common.save")}
-            renderContent={() => (
-              <Icon name="check" size={24} color="#FFFFFF" />
-            )}
           />
         ) : null
       }
@@ -366,9 +364,9 @@ export default function KorjournalScreen({ navigation }) {
         )}
 
         {loading ? (
-          <ActivityIndicator style={styles.loader} color={textColor} />
+          <Loader inline style={styles.loader} />
         ) : dayRows.length === 0 ? (
-          <Text style={styles.empty}>{t("korjournal.empty")}</Text>
+          <EmptyState title={t("korjournal.empty")} />
         ) : (
           <View style={styles.card}>
             {dayRows.map((row, index) => (
@@ -467,7 +465,7 @@ export default function KorjournalScreen({ navigation }) {
         onLeftPress={() => navigation.navigate("Main")}
         onRightPress={() => navigation.navigate("Menu")}
         showAddButton={!typing}
-        renderAddContent={() => <Icon name="share" size={26} color="#FFFFFF" />}
+        actionIcon="share"
         onAddPress={() => setExportOpen(true)}
       />
       <ExportSheet
@@ -506,12 +504,6 @@ const createStyles = (theme) => {
       backgroundColor: c.surface,
     },
     loader: { marginTop: 24 },
-    empty: {
-      color: c.textMuted,
-      fontSize: 15,
-      textAlign: "center",
-      marginVertical: 16,
-    },
     card: { backgroundColor: c.surface, borderRadius: 16, overflow: "hidden" },
     row: {
       flexDirection: "row",

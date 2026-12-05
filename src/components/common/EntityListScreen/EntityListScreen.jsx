@@ -1,6 +1,5 @@
 import React, { useCallback, useMemo } from "react";
 import {
-  ActivityIndicator,
   FlatList,
   SectionList,
   StyleSheet,
@@ -10,19 +9,17 @@ import {
 } from "react-native";
 import { Swipeable } from "react-native-gesture-handler";
 import Icon from "react-native-vector-icons/Feather";
-import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 
 import { useTheme } from "../../../theme/ThemeContext";
-import { BackButton } from "../BackButton/BackButton";
+import { ScreenHeader } from "../ScreenHeader/ScreenHeader";
 import { layout, space } from "../../../theme/spacing";
 import { BottomBar } from "../BottomBar/BottomBar";
 import { PillRow } from "../ui/Pills";
-import {
-  standardScreenContainer,
-  standardScreenHeader,
-} from "../../../styles/screenLayout";
+import { EmptyState } from "../ui/EmptyState";
+import { Loader } from "../ui/Loader";
+import { standardScreenContainer } from "../../../styles/screenLayout";
 
 // The one entity-list screen: header, optional filter chips, cards, swipe-left
 // delete and a "+" that opens the create screen. Every list (clients, articles,
@@ -175,29 +172,17 @@ export function EntityListScreen({
   );
 
   const emptyComponent = (
-    <View style={styles.emptyState}>
-      <Text style={styles.emptyTitle}>{emptyText}</Text>
-      {emptySubtitle ? (
-        <Text style={styles.emptySubtitle}>{emptySubtitle}</Text>
-      ) : null}
-    </View>
+    <EmptyState title={emptyText} subtitle={emptySubtitle} />
   );
 
   return (
     <View style={styles.screen}>
       <View style={styles.pageContainer}>
-        <View style={styles.header}>
-          {hideBack ? (
-            <View style={styles.headerSpacer} />
-          ) : (
-            <BackButton
-              onPress={onBack || (() => navigation.goBack())}
-              iconSource={require("../../../assets/Arrow-left.png")}
-            />
-          )}
-          <Text style={styles.headerTitle}>{title}</Text>
-          {headerRight || <View style={styles.headerSpacer} />}
-        </View>
+        <ScreenHeader
+          title={title}
+          onBack={hideBack ? undefined : onBack || (() => navigation.goBack())}
+          right={headerRight}
+        />
 
         {filters?.length ? (
           <PillRow
@@ -213,9 +198,7 @@ export function EntityListScreen({
         ) : null}
 
         {loading ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={theme.colors.primary} />
-          </View>
+          <Loader />
         ) : sections ? (
           <SectionList
             style={styles.list}
@@ -253,21 +236,7 @@ export function EntityListScreen({
           onLeftPress={onNavigateHome || (() => navigation.navigate("Main"))}
           onRightPress={onNavigateMenu || (() => navigation.navigate("Menu"))}
           showAddButton={Boolean(addScreen || onAdd)}
-          renderAddContent={
-            addIcon
-              ? () =>
-                  addIcon.startsWith("mci:") ? (
-                    <MaterialCommunityIcons
-                      name={addIcon.slice(4)}
-                      size={32}
-                      color="#FFFFFF"
-                    />
-                  ) : (
-                    // Same size as BottomBar's default "+".
-                    <Icon name={addIcon} size={33} color="#FFFFFF" />
-                  )
-              : undefined
-          }
+          actionIcon={addIcon}
           onAddPress={() =>
             onAdd
               ? onAdd()
@@ -290,26 +259,8 @@ const createStyles = (c) =>
       backgroundColor: c.background,
       paddingBottom: 0,
     },
-    header: {
-      ...standardScreenHeader,
-    },
-    headerTitle: {
-      color: c.textPrimary,
-      fontSize: 17,
-      fontWeight: "600",
-      textAlign: "center",
-      flex: 1,
-    },
-    headerSpacer: {
-      width: 44,
-    },
     filterRow: {
       marginBottom: ROW_GAP,
-    },
-    loadingContainer: {
-      flex: 1,
-      alignItems: "center",
-      justifyContent: "center",
     },
     list: {
       flex: 1,
@@ -358,22 +309,6 @@ const createStyles = (c) =>
       fontSize: 12,
       fontWeight: "600",
       marginTop: 4,
-    },
-    emptyState: {
-      paddingVertical: 48,
-      paddingHorizontal: 24,
-      alignItems: "center",
-    },
-    emptyTitle: {
-      fontSize: 15,
-      color: c.textMuted,
-      textAlign: "center",
-    },
-    emptySubtitle: {
-      marginTop: space.xs,
-      fontSize: 14,
-      color: c.textMuted,
-      textAlign: "center",
     },
   });
 

@@ -1,10 +1,7 @@
 import { StyleSheet } from "react-native";
 
 import { layout } from "../../../theme/spacing";
-import {
-  standardScreenContainer,
-  standardScreenHeader,
-} from "../../../styles/screenLayout";
+import { standardScreenContainer } from "../../../styles/screenLayout";
 import { onDark } from "../../../theme/colorUtils";
 
 // Extracted from TaskScreen.jsx — themed style factory (c = theme.content).
@@ -15,21 +12,6 @@ export const createStyles = (c) =>
       backgroundColor: c.background,
       alignItems: "center",
       paddingBottom: 24,
-    },
-    header: {
-      ...standardScreenHeader,
-    },
-    headerTitle: {
-      color: c.textPrimary,
-      fontSize: 17,
-      fontWeight: "600",
-      flex: 1,
-      textAlign: "center",
-      fontFamily: "DMSans-SemiBold",
-    },
-    placeholder: {
-      width: 44,
-      height: 44,
     },
     tabContainer: {
       width: "100%",
@@ -123,22 +105,5 @@ export const createStyles = (c) =>
     // Document cards (DocumentListItem) sit 12 apart, like every list.
     listCard: {
       marginBottom: layout.betweenCards,
-    },
-    emptyState: {
-      width: "100%",
-      backgroundColor: c.surfaceMuted,
-      borderRadius: 16,
-      padding: 20,
-      marginBottom: 16,
-      borderWidth: 1,
-      borderColor: c.surface,
-    },
-    emptyStateTitle: {
-      color: c.textPrimary,
-      fontSize: 18,
-      marginBottom: 6,
-    },
-    emptyStateText: {
-      color: c.textMuted,
     },
   });

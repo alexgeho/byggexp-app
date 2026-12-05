@@ -4,10 +4,9 @@ import Icon from "react-native-vector-icons/Feather";
 import { radius } from "../../../theme/tokens";
 import { useTheme } from "../../../theme/ThemeContext";
 
-// Round confirm/save action for a screen header (top-right). Replaces the
-// full-width bottom "Save" button pattern. Uses the active theme's primary blue
-// so every save button across the app (this + FloatingActionButton) is the
-// exact same colour.
+// THE save of every form (owner 05.12): the round ✓ top-right in the header
+// (ScreenHeader `onSave`). No bottom «Spara» buttons, no text «Spara», no ✓
+// in the big bottom button. Theme primary blue, white check 24.
 export const HeaderCheckButton = ({
   onPress,
   loading = false,
@@ -32,7 +31,7 @@ export const HeaderCheckButton = ({
       {loading ? (
         <ActivityIndicator color={theme.content.onAccent} size="small" />
       ) : (
-        <Icon name="check" size={22} color={theme.content.onAccent} />
+        <Icon name="check" size={24} color={theme.content.onAccent} />
       )}
     </TouchableOpacity>
   );

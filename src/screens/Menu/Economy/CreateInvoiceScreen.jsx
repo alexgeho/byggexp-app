@@ -596,22 +596,17 @@ export default function CreateInvoiceScreen() {
             </Text>
           </View>
         </View>
-      </ScrollView>
 
-      <FormFooter>
-        <Button
-          variant="outline"
-          title={t("billing.saveDraft")}
-          onPress={handleSaveDraft}
-          disabled={saving}
-        />
-        <Button
-          icon="mail"
-          title={t("billing.createAndSend")}
-          onPress={handleCreateAndSend}
-          loading={saving}
-        />
-      </FormFooter>
+        {/* Saving a draft is the header ✓; this is the other action. */}
+        <FormFooter inline>
+          <Button
+            icon="mail"
+            title={t("billing.createAndSend")}
+            onPress={handleCreateAndSend}
+            loading={saving}
+          />
+        </FormFooter>
+      </ScrollView>
 
       <ClientPicker
         visible={clientPickerVisible}

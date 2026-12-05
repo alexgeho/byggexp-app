@@ -37,7 +37,7 @@ import {
 } from "../../utils/homeButtonsStorage";
 import Icon from "react-native-vector-icons/Feather";
 
-import { BackButton } from "../../components/common/BackButton/BackButton";
+import { ScreenHeader } from "../../components/common/ScreenHeader/ScreenHeader";
 import { BottomBar } from "../../components/common/BottomBar/BottomBar";
 
 import { createStyles } from "./CustomizeHomeScreen.styles";
@@ -248,22 +248,10 @@ export default function CustomizeHomeScreen({
 
   return (
     <View style={styles.container}>
-      {/* Solo "Teman": a standalone screen — centred title like other headers. */}
-      <View style={[styles.header, themeOnly && styles.headerCentered]}>
-        <BackButton
-          backgroundColor="#ffffff"
-          tint="light"
-          borderColor="#FFFFFF50"
-          onPress={handleClose}
-          iconSource={require("../../assets/Arrow-left.png")}
-        />
-
-        <Text style={styles.title}>
-          {themeOnly ? t("home.themes") : t("home.customizeTitle")}
-        </Text>
-
-        <View style={styles.placeholder} />
-      </View>
+      <ScreenHeader
+        title={themeOnly ? t("home.themes") : t("home.customizeTitle")}
+        onBack={handleClose}
+      />
 
       <ScrollView
         style={styles.scrollContainer}

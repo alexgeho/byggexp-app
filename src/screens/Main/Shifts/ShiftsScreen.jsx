@@ -12,7 +12,6 @@ import {
   TouchableOpacity,
   Image,
   ScrollView,
-  ActivityIndicator,
   Alert,
   Platform,
   Keyboard,
@@ -25,9 +24,10 @@ import {
   useNavigation,
   useRoute,
 } from "@react-navigation/native";
-import { BackButton } from "../../../components/common/BackButton/BackButton";
-import Icon from "react-native-vector-icons/Feather";
-import FloatingActionButton from "../../../components/common/FloatingActionButton/FloatingActionButton";
+import { ScreenHeader } from "../../../components/common/ScreenHeader/ScreenHeader";
+import { HeaderTextButton } from "../../../components/common/ScreenHeader/HeaderTextButton";
+import { HeaderCheckButton } from "../../../components/common/ui/HeaderCheckButton";
+import { Loader } from "../../../components/common/ui/Loader";
 import { BottomBar } from "../../../components/common/BottomBar/BottomBar";
 import { ProjectFilterSelector } from "../../../components/common/ProjectFilterSelector/ProjectFilterSelector";
 import AuthContext from "../../../contexts/AuthContext";
@@ -1634,86 +1634,45 @@ export default function ShiftsScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <BackButton
-          backgroundColor={theme.content.surfaceMuted}
-          tint={"light"}
-          borderColor="#FFFFFF50"
-          onPress={() => navigation.goBack()}
-          iconSource={require("../../../assets/Arrow-left.png")}
-        />
-        <Text
-          style={[
-            styles.headerTitle,
-            { fontFamily: theme.text.fontFamily["semiBold"] },
-          ]}
-        >
-          {t("menu.workShifts")}
-        </Text>
-        {/* Export: the round button at the bottom (owner 04.12). */}
-        {selectMode ? (
-          <TouchableOpacity
-            style={styles.headerSelectButton}
-            onPress={openExportSheet}
-            activeOpacity={0.85}
-          >
-            <Text
-              style={[
-                styles.headerSelectText,
-                { fontFamily: theme.text.fontFamily["semiBold"] },
-              ]}
-            >
-              {t("shiftHistory.export")}
-            </Text>
-          </TouchableOpacity>
-        ) : keyboardHeight > 0 ? (
-          // While typing (comment, hours): a check in place of Share saves the
-          // day now and closes the keyboard (owner 04.12).
-          <FloatingActionButton
-            onPress={() => {
-              Keyboard.dismiss();
-              saveOpenDayRef.current?.();
-            }}
-            accessibilityLabel={t("common.save")}
-            renderContent={() => (
-              <Icon name="check" size={24} color="#FFFFFF" />
-            )}
-          />
-        ) : isAdmin ? (
-          // The admin's own shifts, like «Mina resor» in Körjournal (owner
-          // 04.12): Manuell + just me, ready to log his own hours. Again → all.
-          <TouchableOpacity
-            style={[
-              styles.headerSelectButton,
-              onlyMe && styles.headerSelectButtonActive,
-            ]}
-            onPress={() => {
-              if (onlyMe) {
-                pickPeople([]);
-                return;
-              }
-              setHoursSource("manual");
-              pickPeople([currentUserId]);
-            }}
-            activeOpacity={0.85}
-            accessibilityRole="button"
-            accessibilityState={{ selected: onlyMe }}
-            testID="shifts-my-shifts"
-          >
-            <Text
-              style={[
-                styles.headerSelectText,
-                onlyMe && styles.headerSelectTextActive,
-                { fontFamily: theme.text.fontFamily["semiBold"] },
-              ]}
-            >
-              {t("shifts.myShifts")}
-            </Text>
-          </TouchableOpacity>
-        ) : (
-          <View style={{ width: 44 }} />
-        )}
-      </View>
+      <ScreenHeader
+        title={t("menu.workShifts")}
+        onBack={() => navigation.goBack()}
+        right={
+          // Export: the round button at the bottom (owner 04.12).
+          selectMode ? (
+            <HeaderTextButton
+              title={t("shiftHistory.export")}
+              onPress={openExportSheet}
+            />
+          ) : keyboardHeight > 0 ? (
+            // While typing (comment, hours): a check in place of Share saves
+            // the day now and closes the keyboard (owner 04.12).
+            <HeaderCheckButton
+              onPress={() => {
+                Keyboard.dismiss();
+                saveOpenDayRef.current?.();
+              }}
+              accessibilityLabel={t("common.save")}
+            />
+          ) : isAdmin ? (
+            // The admin's own shifts, like «Mina resor» in Körjournal (owner
+            // 04.12): Manuell + just me, ready to log his own hours. Again → all.
+            <HeaderTextButton
+              title={t("shifts.myShifts")}
+              active={Boolean(onlyMe)}
+              onPress={() => {
+                if (onlyMe) {
+                  pickPeople([]);
+                  return;
+                }
+                setHoursSource("manual");
+                pickPeople([currentUserId]);
+              }}
+              testID="shifts-my-shifts"
+            />
+          ) : null
+        }
+      />
 
       {/* Only block the whole screen on the FIRST load (no data yet). On every
           later focus useShiftHistory re-fetches and flips loading=true again —
@@ -1721,9 +1680,7 @@ export default function ShiftsScreen() {
           each time. Keep the (local) calendar visible and let data refresh in
           place instead. */}
       {loading && !days.length ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#0088FF" />
-        </View>
+        <Loader />
       ) : (
         <ScrollView
           ref={scrollViewRef}
@@ -2321,7 +2278,7 @@ export default function ShiftsScreen() {
         onLeftPress={() => navigation.navigate("Main")}
         onRightPress={() => navigation.navigate("Menu")}
         showAddButton={!selectMode && keyboardHeight === 0}
-        renderAddContent={() => <Icon name="share" size={26} color="#FFFFFF" />}
+        actionIcon="share"
         onAddPress={openExportSheet}
       />
 

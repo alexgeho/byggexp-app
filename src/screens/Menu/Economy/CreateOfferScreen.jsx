@@ -281,22 +281,17 @@ export default function CreateOfferScreen() {
             <Text style={styles.grandValue}>{formatMoney(totals.total)}</Text>
           </View>
         </View>
-      </ScrollView>
 
-      <FormFooter>
-        <Button
-          variant="outline"
-          title={t("billing.saveDraft")}
-          onPress={handleSaveDraft}
-          disabled={saving}
-        />
-        <Button
-          icon="share"
-          title={t("billing.createAndShare")}
-          onPress={handleCreateAndShare}
-          loading={saving}
-        />
-      </FormFooter>
+        {/* Saving a draft is the header ✓; this is the other action. */}
+        <FormFooter inline>
+          <Button
+            icon="share"
+            title={t("billing.createAndShare")}
+            onPress={handleCreateAndShare}
+            loading={saving}
+          />
+        </FormFooter>
+      </ScrollView>
 
       <ClientPicker
         visible={clientPickerVisible}

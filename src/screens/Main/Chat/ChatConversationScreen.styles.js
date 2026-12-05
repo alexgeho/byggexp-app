@@ -40,8 +40,9 @@ export const createStyles = (c) => {
       width: "100%",
       textAlign: "center",
       color: c.textPrimary,
+      // The one header title: 17 / 600, system font (as ScreenHeader).
       fontSize: 17,
-      fontFamily: "DMSans-SemiBold",
+      fontWeight: "600",
     },
     channelStatus: {
       width: "100%",
@@ -96,21 +97,6 @@ export const createStyles = (c) => {
       marginTop: 12,
       color: c.textMuted,
       textAlign: "center",
-    },
-    emptyState: {
-      backgroundColor: c.surfaceMuted,
-      borderRadius: 16,
-      padding: 20,
-      borderWidth: 1,
-      borderColor: frostedBorder,
-    },
-    emptyStateTitle: {
-      color: c.textPrimary,
-      fontSize: 18,
-      marginBottom: 6,
-    },
-    emptyStateText: {
-      color: c.textMuted,
     },
     translateToggle: {
       alignSelf: "center",

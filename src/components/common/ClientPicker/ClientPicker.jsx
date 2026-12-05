@@ -19,7 +19,7 @@ import { createStyles } from "../../../screens/Menu/Economy/billingForm.styles";
 import { BottomSheet } from "../BottomSheet/BottomSheet";
 import { ListCard } from "../ListCard/ListCard";
 import { PickerList, PickerTopRow } from "../PickerSheet/PickerSheet";
-import { PeriodTabs } from "../PeriodTabs/PeriodTabs";
+import { ChoiceChips } from "../ui";
 
 const idOf = (client) => String(client?._id || client?.id || "");
 
@@ -189,14 +189,16 @@ export function ClientPicker({ visible, onClose, onSelect, selectedId }) {
             {t("billing.clientType")}
           </Text>
           <View style={{ marginBottom: 12 }}>
-            <PeriodTabs
+            {/* Same control as the Ny klient form (owner 05.12). */}
+            <ChoiceChips
+              values={["company", "private"]}
               value={form.clientType}
               onChange={(value) => setField("clientType", value)}
-              testIDPrefix="client-type"
-              options={[
-                { value: "company", label: t("billing.typeCompany") },
-                { value: "private", label: t("billing.typePrivate") },
-              ]}
+              format={(v) =>
+                v === "company"
+                  ? t("billing.typeCompany")
+                  : t("billing.typePrivate")
+              }
             />
           </View>
 

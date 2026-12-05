@@ -17,7 +17,8 @@ import {
 } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Icon from "react-native-vector-icons/Feather";
-import { BackButton } from "../../components/common/BackButton/BackButton";
+import { ScreenHeader } from "../../components/common/ScreenHeader/ScreenHeader";
+import { Button, EmptyState, Loader } from "../../components/common/ui";
 import { BottomBar } from "../../components/common/BottomBar/BottomBar";
 import { ProjectListCard } from "../../components/common/ProjectListCard/ProjectListCard";
 import { ToolListCard } from "../../components/common/ToolListCard/ToolListCard";
@@ -25,7 +26,6 @@ import { FieldCard, FieldRow } from "../../components/common/FieldRow/FieldRow";
 import AuthContext from "../../contexts/AuthContext";
 import { useFeedback } from "../../contexts/FeedbackContext";
 import { chatService, userService } from "../../services";
-import { standardScreenHeaderPlaceholder } from "../../styles/screenLayout";
 import { createStyles } from "./EmployeeProfileScreen.styles";
 import { useTheme } from "../../theme/ThemeContext";
 import { onDark } from "../../theme/colorUtils";
@@ -58,48 +58,24 @@ const getWorkStatusLabel = (workPresence, t) => {
   return t("employeeProfile.offDuty");
 };
 
+// The profile's actions are the shared Button (outline; delete = danger).
 function ActionButton({
   icon,
   label,
   onPress,
   tone = "primary",
   disabled = false,
-  theme,
   styles,
 }) {
   return (
-    <TouchableOpacity
-      style={[
-        styles.actionButton,
-        tone === "danger"
-          ? styles.actionButtonDanger
-          : styles.actionButtonPrimary,
-        disabled && styles.actionButtonDisabled,
-      ]}
+    <Button
+      variant={tone === "danger" ? "danger" : "outline"}
+      icon={icon}
+      title={label}
       onPress={onPress}
       disabled={disabled}
-      activeOpacity={0.85}
-    >
-      <Icon
-        name={icon}
-        size={15}
-        color={
-          tone === "danger"
-            ? onDark(theme.content, theme.content.danger, "#C62828")
-            : theme.content.textPrimary
-        }
-      />
-      <Text
-        style={[
-          styles.actionButtonText,
-          tone === "danger" ? styles.actionButtonTextDanger : null,
-        ]}
-        numberOfLines={1}
-        ellipsizeMode="tail"
-      >
-        {label}
-      </Text>
-    </TouchableOpacity>
+      style={styles.actionButton}
+    />
   );
 }
 
@@ -303,24 +279,11 @@ export default function EmployeeProfileScreen() {
     return (
       <View style={styles.screen}>
         <View style={styles.pageContainer}>
-          <View style={styles.header}>
-            <BackButton
-              onPress={() => navigation.goBack()}
-              iconSource={require("../../assets/Arrow-left.png")}
-            />
-            <Text
-              style={[
-                styles.headerTitle,
-                { fontFamily: theme.text.fontFamily.semiBold },
-              ]}
-            >
-              {t("roles.worker")}
-            </Text>
-            <View style={standardScreenHeaderPlaceholder} />
-          </View>
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={theme.colors.primary} />
-          </View>
+          <ScreenHeader
+            title={t("roles.worker")}
+            onBack={() => navigation.goBack()}
+          />
+          <Loader />
         </View>
       </View>
     );
@@ -330,31 +293,17 @@ export default function EmployeeProfileScreen() {
     return (
       <View style={styles.screen}>
         <View style={styles.pageContainer}>
-          <View style={styles.header}>
-            <BackButton
-              onPress={() => navigation.goBack()}
-              iconSource={require("../../assets/Arrow-left.png")}
-            />
-            <Text
-              style={[
-                styles.headerTitle,
-                { fontFamily: theme.text.fontFamily.semiBold },
-              ]}
-            >
-              {t("roles.worker")}
-            </Text>
-            <View style={standardScreenHeaderPlaceholder} />
-          </View>
+          <ScreenHeader
+            title={t("roles.worker")}
+            onBack={() => navigation.goBack()}
+          />
           <View style={styles.emptyState}>
-            <Text style={styles.emptyTitle}>
-              {t("employeeProfile.loadWorkerErrorTitle")}
-            </Text>
-            <Text style={styles.emptySubtitle}>
-              {error || t("project.openErrorMessage")}
-            </Text>
+            <EmptyState
+              title={t("employeeProfile.loadWorkerErrorTitle")}
+              subtitle={error || t("project.openErrorMessage")}
+            />
             <ActionButton
               styles={styles}
-              theme={theme}
               icon="refresh-cw"
               label={t("employeeProfile.retry")}
               onPress={loadProfile}
@@ -368,21 +317,7 @@ export default function EmployeeProfileScreen() {
   return (
     <View style={styles.screen}>
       <View style={styles.pageContainer}>
-        <View style={styles.header}>
-          <BackButton
-            onPress={() => navigation.goBack()}
-            iconSource={require("../../assets/Arrow-left.png")}
-          />
-          <Text
-            style={[
-              styles.headerTitle,
-              { fontFamily: theme.text.fontFamily.semiBold },
-            ]}
-          >
-            {employeeName}
-          </Text>
-          <View style={standardScreenHeaderPlaceholder} />
-        </View>
+        <ScreenHeader title={employeeName} onBack={() => navigation.goBack()} />
 
         <ScrollView
           style={styles.contentScroll}
@@ -405,7 +340,6 @@ export default function EmployeeProfileScreen() {
             {canMessage ? (
               <ActionButton
                 styles={styles}
-                theme={theme}
                 icon="message-circle"
                 label={
                   chatLoading
@@ -419,7 +353,6 @@ export default function EmployeeProfileScreen() {
             {canEdit ? (
               <ActionButton
                 styles={styles}
-                theme={theme}
                 icon="edit-2"
                 label={t("employeeProfile.edit")}
                 onPress={() =>
@@ -432,7 +365,6 @@ export default function EmployeeProfileScreen() {
             {canDelete ? (
               <ActionButton
                 styles={styles}
-                theme={theme}
                 icon="trash-2"
                 label={
                   deleteLoading
@@ -499,11 +431,7 @@ export default function EmployeeProfileScreen() {
               />
             ))
           ) : (
-            <View style={styles.emptySection}>
-              <Text style={styles.emptySectionText}>
-                {t("employeeProfile.noProjects")}
-              </Text>
-            </View>
+            <EmptyState title={t("employeeProfile.noProjects")} />
           )}
 
           <View style={styles.sectionHeader}>
@@ -525,11 +453,7 @@ export default function EmployeeProfileScreen() {
               />
             ))
           ) : (
-            <View style={styles.emptySection}>
-              <Text style={styles.emptySectionText}>
-                {t("employeeProfile.noInstruments")}
-              </Text>
-            </View>
+            <EmptyState title={t("employeeProfile.noInstruments")} />
           )}
 
           <View style={styles.sectionHeader}>
@@ -603,11 +527,7 @@ export default function EmployeeProfileScreen() {
               </View>
             ))
           ) : (
-            <View style={styles.emptySection}>
-              <Text style={styles.emptySectionText}>
-                {t("employeeProfile.noComments")}
-              </Text>
-            </View>
+            <EmptyState title={t("employeeProfile.noComments")} />
           )}
         </ScrollView>
 

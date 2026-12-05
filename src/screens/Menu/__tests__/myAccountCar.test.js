@@ -38,24 +38,18 @@ jest.mock("../../../contexts/FeedbackContext", () => ({
 jest.mock("../../../components/common/BottomBar/BottomBar", () => ({
   BottomBar: () => null,
 }));
+// The header's round ✓ (Screen `onSave`) reduced to a button.
 jest.mock("../../../components/common/Screen/Screen", () => ({
-  Screen: ({ children, right }) => (
-    <>
-      {right}
-      {children}
-    </>
-  ),
+  Screen: ({ children, onSave }) => {
+    const { TouchableOpacity } = require("react-native");
+    return (
+      <>
+        {onSave ? <TouchableOpacity testID="save" onPress={onSave} /> : null}
+        {children}
+      </>
+    );
+  },
 }));
-jest.mock(
-  "../../../components/common/FloatingActionButton/FloatingActionButton",
-  () => ({
-    __esModule: true,
-    default: (props) => {
-      const { TouchableOpacity } = require("react-native");
-      return <TouchableOpacity testID="save" onPress={props.onPress} />;
-    },
-  }),
-);
 // The shared period sheet, reduced to what it does: on open it reports the
 // period on its wheels (the real one opens on the current month), Apply.
 jest.mock("../../../components/common/PeriodSheet/PeriodSheet", () => ({

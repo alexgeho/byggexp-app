@@ -5,12 +5,12 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { View, Text, ActivityIndicator, Alert } from "react-native";
+import { View, Alert } from "react-native";
 import Icon from "react-native-vector-icons/Feather";
 import { useTranslation } from "react-i18next";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { BackButton } from "../../../components/common/BackButton/BackButton";
+import { ScreenHeader } from "../../../components/common/ScreenHeader/ScreenHeader";
 import { BottomBar } from "../../../components/common/BottomBar/BottomBar";
 import AuthContext from "../../../contexts/AuthContext";
 import { assignmentService } from "../../../services/assignment.service";
@@ -37,6 +37,7 @@ import {
 } from "../../../utils/scheduleBooking";
 import { PeriodSheet } from "../../../components/common/PeriodSheet/PeriodSheet";
 import { Pill, PillRow } from "../../../components/common/ui/Pills";
+import { Loader } from "../../../components/common/ui/Loader";
 import {
   PERIOD_VIEWS,
   PeriodTabs,
@@ -296,33 +297,18 @@ export default function ScheduleScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <BackButton
-          backgroundColor={theme.content.surfaceMuted}
-          tint="light"
-          borderColor="#FFFFFF50"
-          // From one opened day the arrow goes back to the view it was
-          // opened from (the month…), not out of Planning.
-          onPress={() => (focusDay ? setFocusDay(null) : navigation.goBack())}
-          iconSource={require("../../../assets/Arrow-left.png")}
-        />
-        {/* Only the month and the year of what is on screen — plain text, no
-            day numbers, nothing to tap or pick here (owner 15.11). Over two
-            months both are named and the type shrinks to fit. */}
-        <Text
-          testID="schedule-title"
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.5}
-          style={styles.monthLabel}
-        >
-          {headerLabel}
-        </Text>
-        <View style={styles.headerSide} />
-        {/* Nothing else up here: the top only shows; what is on screen is
-            set below — the Week · 2 weeks · Month · Custom pills and the
-            Custom sheet (owner 15.11). No ‹ ›. */}
-      </View>
+      {/* Only the month and the year of what is on screen — plain text, no
+          day numbers, nothing to tap or pick here (owner 15.11). Over two
+          months both are named and the type shrinks to fit. Nothing else up
+          here: what is on screen is set below (pills, Custom sheet). No ‹ ›.
+          From one opened day the arrow goes back to the view it was opened
+          from (the month…), not out of Planning. */}
+      <ScreenHeader
+        title={headerLabel}
+        titleFit
+        titleTestID="schedule-title"
+        onBack={() => (focusDay ? setFocusDay(null) : navigation.goBack())}
+      />
 
       <View style={styles.peopleRow}>
         <PillRow>
@@ -368,9 +354,7 @@ export default function ScheduleScreen() {
           />
         </View>
         {loading ? (
-          <View style={styles.centered}>
-            <ActivityIndicator size="large" color="#0091FF" />
-          </View>
+          <Loader />
         ) : (
           <ScheduleGrid
             view={focusDay || isHourGrid(view, rangeDays) ? "week" : "month"}

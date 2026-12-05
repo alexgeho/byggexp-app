@@ -1,8 +1,5 @@
 import { StyleSheet } from "react-native";
-import {
-  standardScreenContainer,
-  standardScreenHeader,
-} from "../../styles/screenLayout";
+import { standardScreenContainer } from "../../styles/screenLayout";
 
 export const createStyles = (c) =>
   StyleSheet.create({
@@ -13,33 +10,6 @@ export const createStyles = (c) =>
     pageContainer: {
       ...standardScreenContainer,
       backgroundColor: c.background,
-    },
-    header: {
-      ...standardScreenHeader,
-    },
-    headerTitle: {
-      color: c.textPrimary,
-      fontSize: 17,
-      fontWeight: "600",
-      textAlign: "center",
-      flex: 1,
-    },
-    saveButton: {
-      height: 44,
-      minWidth: 72,
-      paddingHorizontal: 14,
-      borderRadius: 999,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: "#0785F4",
-    },
-    saveButtonDisabled: {
-      opacity: 0.5,
-    },
-    saveButtonText: {
-      color: "#fff",
-      fontSize: 14,
-      fontWeight: "700",
     },
     body: {
       flex: 1,

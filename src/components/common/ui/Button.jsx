@@ -30,6 +30,7 @@ export const Button = ({
   variant = "primary",
   size = "md",
   style,
+  testID,
 }) => {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
@@ -47,6 +48,8 @@ export const Button = ({
       onPress={onPress}
       disabled={isDisabled}
       activeOpacity={0.85}
+      accessibilityRole="button"
+      testID={testID}
       style={[
         styles.base,
         size === "sm" ? styles.sizeSm : styles.sizeMd,

@@ -1,10 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
   FlatList,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -12,10 +10,12 @@ import Icon from "react-native-vector-icons/Feather";
 import { useTranslation } from "react-i18next";
 
 import { useTheme } from "../../../theme/ThemeContext";
-import { radius } from "../../../theme/tokens";
 import { layout } from "../../../theme/spacing";
 import { BottomSheet } from "../BottomSheet/BottomSheet";
 import { Button } from "../ui/Button";
+import { SearchField } from "../ui/SearchField";
+import { EmptyState } from "../ui/EmptyState";
+import { Loader } from "../ui/Loader";
 
 // Search shows only once a list is long enough to scan; a field above three
 // rows is noise.
@@ -62,6 +62,9 @@ export function PickerList({
   extraData,
   // Changing it clears the search (the sheet passes `visible`).
   resetKey,
+  // Server search (articles): called with the typed text; the field then
+  // shows always, however short the first page is.
+  onSearch,
   style,
   contentContainerStyle,
   testID,
@@ -73,6 +76,11 @@ export function PickerList({
   useEffect(() => {
     setQuery("");
   }, [resetKey]);
+
+  const handleQuery = (text) => {
+    setQuery(text);
+    onSearch?.(text);
+  };
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -88,23 +96,17 @@ export function PickerList({
 
   return (
     <View style={[styles.list, style]}>
-      {items.length > SEARCH_MIN_ITEMS ? (
-        <View style={styles.searchBar}>
-          <Icon name="search" size={18} color={theme.content.textMuted} />
-          <TextInput
-            style={styles.searchInput}
-            value={query}
-            onChangeText={setQuery}
-            placeholder={searchPlaceholder}
-            placeholderTextColor={theme.content.placeholder}
-            autoCorrect={false}
-            testID={testID ? `${testID}-search` : undefined}
-          />
-        </View>
+      {onSearch || items.length > SEARCH_MIN_ITEMS ? (
+        <SearchField
+          value={query}
+          onChangeText={handleQuery}
+          placeholder={searchPlaceholder}
+          testID={testID ? `${testID}-search` : undefined}
+        />
       ) : null}
 
       {loading ? (
-        <ActivityIndicator color={theme.colors.primary} style={styles.loader} />
+        <Loader inline style={styles.loader} />
       ) : (
         <FlatList
           data={filtered}
@@ -113,7 +115,7 @@ export function PickerList({
           extraData={extraData}
           // The top row is a choice, not a match: hide it while searching.
           ListHeaderComponent={topRow && !query.trim() ? topRow : null}
-          ListEmptyComponent={<Text style={styles.empty}>{emptyText}</Text>}
+          ListEmptyComponent={<EmptyState title={emptyText} />}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           style={styles.flatList}
@@ -159,28 +161,8 @@ const createStyles = (c) =>
       flexGrow: 0,
       flexShrink: 1,
     },
-    searchBar: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 8,
-      backgroundColor: c.inputSurface,
-      borderRadius: radius.control,
-      paddingHorizontal: 16,
-    },
-    searchInput: {
-      flex: 1,
-      paddingVertical: 11,
-      fontSize: 15,
-      fontWeight: "500",
-      color: c.textPrimary,
-    },
     loader: {
       paddingVertical: 30,
-    },
-    empty: {
-      color: c.textMuted,
-      textAlign: "center",
-      paddingVertical: 24,
     },
     topRow: {
       minHeight: 52,

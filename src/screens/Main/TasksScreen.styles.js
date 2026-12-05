@@ -1,22 +1,10 @@
 import { StyleSheet } from "react-native";
 
-import { onDark } from "../../theme/colorUtils";
-
 // Extracted from TasksScreen.jsx — themed style factory (c = theme.content).
 export const createStyles = (c) =>
   StyleSheet.create({
     screenExtra: {
       justifyContent: "space-between",
-      alignItems: "center",
-    },
-    // "Loading…" under the spinner: without a colour it renders RN's default
-    // black, which disappears on the dark page.
-    loadingText: {
-      color: onDark(c, c.textMuted, "#000000"),
-    },
-    centeredContainer: {
-      flex: 1,
-      justifyContent: "center",
       alignItems: "center",
     },
     searchContainer: {
@@ -84,11 +72,5 @@ export const createStyles = (c) =>
     headerDateText: {
       fontSize: 13,
       flexShrink: 0,
-    },
-    emptyText: {
-      textAlign: "center",
-      marginTop: 20,
-      color: c.textMuted,
-      fontSize: 16,
     },
   });

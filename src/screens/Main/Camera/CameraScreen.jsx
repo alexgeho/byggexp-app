@@ -14,8 +14,6 @@ import {
   Linking,
   ScrollView,
   Text,
-  TextInput,
-  TouchableOpacity,
   View,
 } from "react-native";
 import Icon from "react-native-vector-icons/Feather";
@@ -23,6 +21,7 @@ import * as ImagePicker from "expo-image-picker";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { BackButton } from "../../../components/common/BackButton/BackButton";
+import { ScreenHeader } from "../../../components/common/ScreenHeader/ScreenHeader";
 import { BottomBar } from "../../../components/common/BottomBar/BottomBar";
 import { ImagePreviewModal } from "../../../components/common/ImagePreviewModal/ImagePreviewModal";
 import { PhotoDateGrid } from "../../../components/common/PhotoDateGrid/PhotoDateGrid";
@@ -30,7 +29,12 @@ import AuthContext from "../../../contexts/AuthContext";
 import { useFeedback } from "../../../contexts/FeedbackContext";
 import { expenseService, shiftService } from "../../../services";
 import ExpenseReviewSheet from "./ExpenseReviewSheet";
-import { Button } from "../../../components/common/ui";
+import {
+  Button,
+  EmptyState,
+  Loader,
+  SearchField,
+} from "../../../components/common/ui";
 import { PeriodTabs } from "../../../components/common/PeriodTabs/PeriodTabs";
 import { useTheme } from "../../../theme/ThemeContext";
 import { formatShiftDayLabel, resolveUploadUrl } from "../../../utils/shifts";
@@ -506,36 +510,18 @@ export default function CameraScreen() {
   }, [receiptSections, searchQuery, getReceiptTitle]);
 
   const renderHeader = () => (
-    <View style={styles.header}>
-      <BackButton
-        backgroundColor={theme.content.surfaceMuted}
-        tint="light"
-        borderColor="#FFFFFF50"
-        onPress={() => navigation.goBack()}
-        iconSource={require("../../../assets/Arrow-left.png")}
-      />
-      <Text
-        style={[
-          styles.headerTitle,
-          { fontFamily: theme.text.fontFamily.semiBold },
-        ]}
-      >
-        {t("home.buttons.camera")}
-      </Text>
-      <TouchableOpacity
-        style={styles.searchButton}
-        onPress={toggleSearch}
-        activeOpacity={0.85}
-        accessibilityRole="button"
-        accessibilityLabel={t("a11y.search")}
-      >
-        <Icon
-          name={searchOpen ? "x" : "search"}
-          size={20}
-          color={theme.content.textPrimary}
+    <ScreenHeader
+      title={t("home.buttons.camera")}
+      onBack={() => navigation.goBack()}
+      right={
+        // A round header button looks like the back button.
+        <BackButton
+          icon={searchOpen ? "x" : "search"}
+          onPress={toggleSearch}
+          accessibilityLabel={t("a11y.search")}
         />
-      </TouchableOpacity>
-    </View>
+      }
+    />
   );
 
   // THE segmented switch of the app (PeriodTabs), not a hand-made one.
@@ -556,61 +542,21 @@ export default function CameraScreen() {
   );
 
   const renderEmpty = (title, hint) => (
-    <View style={styles.emptyBlock}>
-      <Image
-        source={require("../../../assets/Camera-gray.png")}
-        style={styles.emptyIcon}
-      />
-      <Text
-        style={[
-          styles.emptyBlockTitle,
-          { fontFamily: theme.text.fontFamily.semiBold },
-        ]}
-      >
-        {title}
-      </Text>
-      <Text
-        style={[
-          styles.emptyBlockText,
-          { fontFamily: theme.text.fontFamily.regular },
-        ]}
-      >
-        {hint}
-      </Text>
-    </View>
+    <EmptyState title={title} subtitle={hint} style={styles.emptyBlock} />
   );
-
-  if (loading) {
-    return (
-      <View style={styles.centered}>
-        {renderHeader()}
-        <View style={styles.loadingContent}>
-          <ActivityIndicator size="large" color="#0091FF" />
-        </View>
-      </View>
-    );
-  }
 
   return (
     <View style={styles.container}>
       {renderHeader()}
 
       {searchOpen ? (
-        <View style={styles.searchBar}>
-          <Icon name="search" size={18} color="#698196" />
-          <TextInput
-            style={[
-              styles.searchInput,
-              { fontFamily: theme.text.fontFamily.regular },
-            ]}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder={t("camera.searchPlaceholder")}
-            placeholderTextColor="#9BB0C1"
-            autoFocus
-            returnKeyType="search"
-          />
-        </View>
+        <SearchField
+          style={styles.searchBar}
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          placeholder={t("camera.searchPlaceholder")}
+          autoFocus
+        />
       ) : null}
 
       {renderTabs()}
@@ -626,110 +572,117 @@ export default function CameraScreen() {
         />
       ) : null}
 
-      <ScrollView
-        style={styles.contentScroll}
-        contentContainerStyle={styles.contentScrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {mode === "shift" ? (
-          visibleSections.length ? (
+      {loading ? (
+        <Loader />
+      ) : (
+        <ScrollView
+          style={styles.contentScroll}
+          contentContainerStyle={styles.contentScrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          {mode === "shift" ? (
+            visibleSections.length ? (
+              <PhotoDateGrid
+                sections={visibleSections.map((section) => ({
+                  date: section.date,
+                  label: section.label,
+                  count: section.count,
+                  items: section.photos,
+                }))}
+                onPressItem={(_photo, uri) => setPreviewPhoto(uri)}
+              />
+            ) : (
+              renderEmpty(
+                searchQuery ? t("camera.noResults") : t("camera.noPhotosYet"),
+                searchQuery
+                  ? t("camera.noResultsHint")
+                  : t("camera.noPhotosHint"),
+              )
+            )
+          ) : visibleReceiptSections.length ? (
             <PhotoDateGrid
-              sections={visibleSections.map((section) => ({
+              sections={visibleReceiptSections.map((section) => ({
                 date: section.date,
                 label: section.label,
                 count: section.count,
-                items: section.photos,
+                items: section.receipts,
               }))}
-              onPressItem={(_photo, uri) => setPreviewPhoto(uri)}
+              keyExtractor={(receipt, index) =>
+                `${receipt._id || receipt.id || index}`
+              }
+              onPressItem={(receipt) => {
+                const receiptUri = receipt.receiptUrl
+                  ? resolveUploadUrl(receipt.receiptUrl)
+                  : null;
+                if (isPdfName(receipt.receiptUrl)) {
+                  openDocument({
+                    navigation,
+                    document: {
+                      url: receiptUri,
+                      name: getDocumentNameFromUrl(receiptUri),
+                      mimeType: "application/pdf",
+                    },
+                    t,
+                  });
+                } else if (receiptUri) {
+                  setPreviewReceipt(receipt);
+                } else {
+                  confirmDeleteReceipt(receipt);
+                }
+              }}
+              onLongPressItem={confirmDeleteReceipt}
+              renderTile={(receipt) => {
+                const receiptUri = receipt.receiptUrl
+                  ? resolveUploadUrl(receipt.receiptUrl)
+                  : null;
+                const receiptIsPdf = isPdfName(receipt.receiptUrl);
+                return (
+                  <>
+                    {receiptIsPdf ? (
+                      <Icon
+                        name="file-text"
+                        size={32}
+                        color={theme.content.textMuted}
+                      />
+                    ) : receiptUri ? (
+                      <Image
+                        source={{ uri: receiptUri }}
+                        style={styles.thumbImage}
+                      />
+                    ) : (
+                      <Image
+                        source={require("../../../assets/Camera-gray.png")}
+                        style={styles.receiptPlaceholderIcon}
+                      />
+                    )}
+                    {receipt.amount ? (
+                      <View style={styles.receiptAmount}>
+                        <Text
+                          style={styles.receiptAmountText}
+                          numberOfLines={1}
+                        >
+                          {formatMoney(receipt.amount, {
+                            currency: receipt.currency,
+                          })}
+                        </Text>
+                      </View>
+                    ) : null}
+                  </>
+                );
+              }}
             />
           ) : (
             renderEmpty(
-              searchQuery ? t("camera.noResults") : t("camera.noPhotosYet"),
+              searchQuery
+                ? t("camera.noResults")
+                : t("camera.receiptsEmptyTitle"),
               searchQuery
                 ? t("camera.noResultsHint")
-                : t("camera.noPhotosHint"),
+                : t("camera.receiptsEmptyHint"),
             )
-          )
-        ) : visibleReceiptSections.length ? (
-          <PhotoDateGrid
-            sections={visibleReceiptSections.map((section) => ({
-              date: section.date,
-              label: section.label,
-              count: section.count,
-              items: section.receipts,
-            }))}
-            keyExtractor={(receipt, index) =>
-              `${receipt._id || receipt.id || index}`
-            }
-            onPressItem={(receipt) => {
-              const receiptUri = receipt.receiptUrl
-                ? resolveUploadUrl(receipt.receiptUrl)
-                : null;
-              if (isPdfName(receipt.receiptUrl)) {
-                openDocument({
-                  navigation,
-                  document: {
-                    url: receiptUri,
-                    name: getDocumentNameFromUrl(receiptUri),
-                    mimeType: "application/pdf",
-                  },
-                  t,
-                });
-              } else if (receiptUri) {
-                setPreviewReceipt(receipt);
-              } else {
-                confirmDeleteReceipt(receipt);
-              }
-            }}
-            onLongPressItem={confirmDeleteReceipt}
-            renderTile={(receipt) => {
-              const receiptUri = receipt.receiptUrl
-                ? resolveUploadUrl(receipt.receiptUrl)
-                : null;
-              const receiptIsPdf = isPdfName(receipt.receiptUrl);
-              return (
-                <>
-                  {receiptIsPdf ? (
-                    <Icon
-                      name="file-text"
-                      size={32}
-                      color={theme.content.textMuted}
-                    />
-                  ) : receiptUri ? (
-                    <Image
-                      source={{ uri: receiptUri }}
-                      style={styles.thumbImage}
-                    />
-                  ) : (
-                    <Image
-                      source={require("../../../assets/Camera-gray.png")}
-                      style={styles.receiptPlaceholderIcon}
-                    />
-                  )}
-                  {receipt.amount ? (
-                    <View style={styles.receiptAmount}>
-                      <Text style={styles.receiptAmountText} numberOfLines={1}>
-                        {formatMoney(receipt.amount, {
-                          currency: receipt.currency,
-                        })}
-                      </Text>
-                    </View>
-                  ) : null}
-                </>
-              );
-            }}
-          />
-        ) : (
-          renderEmpty(
-            searchQuery
-              ? t("camera.noResults")
-              : t("camera.receiptsEmptyTitle"),
-            searchQuery
-              ? t("camera.noResultsHint")
-              : t("camera.receiptsEmptyHint"),
-          )
-        )}
-      </ScrollView>
+          )}
+        </ScrollView>
+      )}
 
       <BottomBar
         onLeftPress={() => navigation.navigate("Main")}
@@ -738,13 +691,8 @@ export default function CameraScreen() {
         onAddPress={handleTakePhoto}
         addDisabled={uploading}
         addAccessibilityLabel={t("a11y.camera")}
-        renderAddContent={() =>
-          uploading ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Icon name="camera" size={33} color="#FFFFFF" />
-          )
-        }
+        actionIcon="camera"
+        actionLoading={uploading}
       />
 
       {scanning ? (

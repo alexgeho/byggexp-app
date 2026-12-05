@@ -20,7 +20,7 @@ import * as Updates from "expo-updates";
 import Icon from "react-native-vector-icons/Feather";
 import { BottomBar } from "../../components/common/BottomBar/BottomBar";
 import { Screen } from "../../components/common/Screen/Screen";
-import FloatingActionButton from "../../components/common/FloatingActionButton/FloatingActionButton";
+import { Loader } from "../../components/common/ui/Loader";
 import { createStyles } from "./MyAccount.styles";
 import {
   getDocumentNameFromUrl,
@@ -480,12 +480,17 @@ export const MyAccount = () => {
 
   const avatarSource = resolveUploadUrl(profile?.avatarUrl || user?.avatarUrl);
 
+  // Loading keeps the header and the bottom bar (owner 05.12).
   if (loading) {
     return (
-      <View style={styles.centeredContainer}>
-        <ActivityIndicator size="large" color="#0785F4" />
-        <Text style={styles.statusText}>{t("myAccount.loading")}</Text>
-      </View>
+      <Screen title={t("menu.myAccount")} onBack={() => navigation.goBack()}>
+        <Loader />
+        <BottomBar
+          onLeftPress={() => navigation.navigate("Main")}
+          onRightPress={() => navigation.navigate("Menu")}
+          showAddButton={false}
+        />
+      </Screen>
     );
   }
 
@@ -493,20 +498,9 @@ export const MyAccount = () => {
     <Screen
       title={t("menu.myAccount")}
       onBack={() => navigation.goBack()}
-      right={
-        <FloatingActionButton
-          accessibilityLabel={t("common.save")}
-          onPress={handleSave}
-          disabled={saving}
-          renderContent={() =>
-            saving ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
-            ) : (
-              <Icon name="check" size={24} color="#FFFFFF" />
-            )
-          }
-        />
-      }
+      onSave={handleSave}
+      saving={saving}
+      saveLabel={t("common.save")}
     >
       <ScrollView
         style={styles.scrollContainer}
@@ -528,7 +522,7 @@ export const MyAccount = () => {
               disabled={uploadingAvatar}
             >
               {uploadingAvatar ? (
-                <ActivityIndicator size="small" color="#0091FF" />
+                <Loader inline />
               ) : (
                 <Image
                   style={styles.editAvatarIcon}
@@ -670,11 +664,7 @@ export const MyAccount = () => {
                   </Text>
                 </View>
                 {downloadingKorjournal ? (
-                  <ActivityIndicator
-                    style={styles.korjournalSpinner}
-                    size="small"
-                    color="#0785F4"
-                  />
+                  <Loader inline style={styles.korjournalSpinner} />
                 ) : (
                   <Text style={[styles.textInput, styles.korjournalAction]}>
                     {t("myAccount.korjournalDownload")}

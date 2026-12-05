@@ -1,5 +1,4 @@
 import { StyleSheet } from "react-native";
-import { radius, size } from "../../../theme/tokens";
 
 // Extracted from LocationConsentScreen.jsx — themed style factory (c = theme.content).
 export const createStyles = (c) =>
@@ -86,20 +85,6 @@ export const createStyles = (c) =>
       paddingTop: 8,
       paddingBottom: 12,
       gap: 8,
-    },
-    primaryButton: {
-      width: "100%",
-      height: size.control,
-      borderRadius: radius.control,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    buttonDisabled: {
-      opacity: 0.7,
-    },
-    primaryButtonText: {
-      color: "#FFFFFF",
-      fontSize: 16,
     },
     secondaryButton: {
       width: "100%",

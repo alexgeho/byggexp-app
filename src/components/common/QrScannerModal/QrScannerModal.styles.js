@@ -1,5 +1,4 @@
 import { StyleSheet } from "react-native";
-import { radius, size } from "../../../theme/tokens";
 
 import { onDark } from "../../../theme/colorUtils";
 
@@ -60,24 +59,4 @@ export const createStyles = (c) =>
       textAlign: "center",
       paddingHorizontal: 24,
     },
-    permTitle: {
-      fontSize: 20,
-      fontWeight: "700",
-      color: onDark(c, c.textPrimary, "#052D50"),
-      marginBottom: 8,
-    },
-    permText: {
-      color: onDark(c, c.textSecondary, "#5F7588"),
-      textAlign: "center",
-      marginBottom: 20,
-    },
-    permBtn: {
-      backgroundColor: "#0785F4",
-      paddingHorizontal: 24,
-      height: size.control,
-      borderRadius: radius.control,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    permBtnText: { color: "#fff", fontSize: 15, fontWeight: "700" },
   });

@@ -1,20 +1,15 @@
 import React, { useCallback, useContext, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Alert, FlatList, TouchableOpacity, View } from "react-native";
 import Icon from "react-native-vector-icons/Feather";
 import { createStyles } from "./ChatListScreen.styles";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "../../../theme/ThemeContext";
 import AuthContext from "../../../contexts/AuthContext";
-import { BottomBar } from "../../../components/common/BottomBar/BottomBar";
+import {
+  BottomBar,
+  FAB_ICON_SIZE,
+} from "../../../components/common/BottomBar/BottomBar";
 import { ProjectGroupIcon } from "../../../components/common/icons/ProjectGroupIcon";
 import { Screen } from "../../../components/common/Screen/Screen";
 import { ProjectFilterSelector } from "../../../components/common/ProjectFilterSelector/ProjectFilterSelector";
@@ -27,6 +22,10 @@ import {
   getPersonProjectLabel,
 } from "../../../utils/personProjectLabel";
 import { statusBadgeFor } from "../../../utils/workerStatusBadge";
+import { SearchField } from "../../../components/common/ui/SearchField";
+import { EmptyState } from "../../../components/common/ui/EmptyState";
+import { Loader } from "../../../components/common/ui/Loader";
+import { Button } from "../../../components/common/ui/Button";
 
 const getUserId = (person) => person?._id || person?.id;
 
@@ -376,21 +375,13 @@ export default function ChatListScreen() {
       }
     >
       {searchOpen ? (
-        <View style={styles.searchBar}>
-          <Icon name="search" size={18} color={theme.content.textMuted} />
-          <TextInput
-            style={[
-              styles.searchInput,
-              { fontFamily: theme.text.fontFamily.regular },
-            ]}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder={t("chat.searchPlaceholder")}
-            placeholderTextColor={theme.content.placeholder}
-            autoFocus
-            returnKeyType="search"
-          />
-        </View>
+        <SearchField
+          style={styles.searchContainer}
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          placeholder={t("chat.searchPlaceholder")}
+          autoFocus
+        />
       ) : null}
 
       <View style={styles.searchContainer}>
@@ -402,9 +393,7 @@ export default function ChatListScreen() {
       </View>
 
       {loading ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={theme.colors.primary} />
-        </View>
+        <Loader />
       ) : (
         <FlatList
           style={styles.scrollContainer}
@@ -414,46 +403,46 @@ export default function ChatListScreen() {
           keyExtractor={(person) => String(getUserId(person))}
           renderItem={({ item }) => renderRow(item)}
           ListEmptyComponent={
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyTitle}>{t("chat.emptyTitle")}</Text>
-              <Text style={styles.emptySubtitle}>{t("chat.emptyText")}</Text>
-            </View>
+            <EmptyState
+              title={t("chat.emptyTitle")}
+              subtitle={t("chat.emptyText")}
+            />
           }
         />
       )}
 
       {selectMode ? (
         <View style={styles.selectionBar}>
-          <TouchableOpacity
-            style={styles.cancelButton}
+          <Button
+            variant="outline"
+            style={[styles.selectionButton, styles.selectionCancel]}
+            title={t("common.cancel")}
             onPress={toggleSelectMode}
-            activeOpacity={0.85}
-          >
-            <Text style={styles.cancelButtonText}>{t("common.cancel")}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[
-              styles.groupButton,
-              selectedIds.length === 0 && styles.groupButtonDisabled,
-            ]}
+          />
+          <Button
+            style={styles.selectionButton}
+            title={
+              selectedIds.length > 1
+                ? t("chat.createGroupCount", { count: selectedIds.length })
+                : t("chat.messageAction")
+            }
             onPress={startConversation}
             disabled={selectedIds.length === 0 || opening}
-            activeOpacity={0.85}
-          >
-            <Text style={styles.groupButtonText}>
-              {selectedIds.length > 1
-                ? t("chat.createGroupCount", { count: selectedIds.length })
-                : t("chat.messageAction")}
-            </Text>
-          </TouchableOpacity>
+          />
         </View>
       ) : (
         <BottomBar
           onLeftPress={() => navigation.navigate("Main")}
           onRightPress={() => navigation.navigate("Menu")}
           onAddPress={() => enterSelection()}
+          // Its own group glyph (39×24), as wide as every other round-button
+          // glyph (FAB_ICON_SIZE).
           renderAddContent={() => (
-            <ProjectGroupIcon width={32} height={20} color="#FFFFFF" />
+            <ProjectGroupIcon
+              width={FAB_ICON_SIZE}
+              height={Math.round((FAB_ICON_SIZE * 24) / 39)}
+              color="#FFFFFF"
+            />
           )}
         />
       )}

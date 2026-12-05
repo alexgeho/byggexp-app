@@ -16,6 +16,7 @@ import { useTheme } from "../../theme/ThemeContext";
 import { companyService } from "../../services/company.service";
 import { FieldCard, FieldRow } from "../../components/common/FieldRow/FieldRow";
 import { FormHeader, FormScreen } from "../../components/common/ui";
+import { formBottomClearance } from "../../components/common/ui/FormScreen";
 import { layout } from "../../theme/spacing";
 import { getApiErrorMessage } from "../../utils/apiError";
 import { getEntityId } from "../../utils/entityId";
@@ -241,7 +242,7 @@ function createStyles(theme) {
     content: {
       paddingHorizontal: layout.formGutter,
       paddingTop: layout.headerToContent,
-      paddingBottom: 40,
+      paddingBottom: formBottomClearance,
     },
   });
 }

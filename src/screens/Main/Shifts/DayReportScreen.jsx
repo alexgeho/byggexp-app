@@ -7,7 +7,6 @@ import React, {
 } from "react";
 import { radius, size } from "../../../theme/tokens";
 import {
-  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
@@ -59,15 +58,15 @@ import {
 } from "../../../utils/tripGps";
 import { TripGpsIntroSheet } from "../../../components/common/TripGpsIntroSheet/TripGpsIntroSheet";
 import { FilterSelector } from "../../../components/common/FilterSelector/FilterSelector";
-import { BackButton } from "../../../components/common/BackButton/BackButton";
+import { ScreenHeader } from "../../../components/common/ScreenHeader/ScreenHeader";
+import { BottomBar } from "../../../components/common/BottomBar/BottomBar";
+import { layout } from "../../../theme/spacing";
 import { Badge } from "../../../components/common/ui/Badge";
+import { Loader } from "../../../components/common/ui/Loader";
 import { PillRow } from "../../../components/common/ui/Pills";
 import { DayInputRow, DayPerDiemRow } from "./DayPayRows";
 import { createStyles as createShiftStyles } from "./ShiftsScreen.styles";
-import {
-  standardScreenContainer,
-  standardScreenHeader,
-} from "../../../styles/screenLayout";
+import { standardScreenContainer } from "../../../styles/screenLayout";
 import { formatMoney } from "../../../utils/format";
 
 // "Dagens rapport" — everything the worker adds to a finished day in one pass.
@@ -75,7 +74,8 @@ import { formatMoney } from "../../../utils/format";
 // The layout follows a few of the laws deliberately:
 // · Hick's — every choice is a short row of pills, never a dropdown to open.
 // · Miller's — three chunks (Tid, Resa, Anteckning), not a wall of fields.
-// · Fitts's — 48pt targets and the save button pinned in the thumb zone.
+// · Fitts's — 48pt targets; save is the round ✓ in the header, as in every
+//   form (owner 05.12).
 // · Jakob's — the same cards and inset separators the rest of the app uses, so
 //   there is nothing new to learn.
 // · Postel's — "7,5" and "7.5" are both accepted; blank means zero.
@@ -574,14 +574,13 @@ export default function DayReportScreen() {
   return (
     <View style={styles.screen}>
       <View style={styles.pageContainer}>
-        <View style={styles.header}>
-          <BackButton
-            onPress={() => navigation.goBack()}
-            iconSource={require("../../../assets/Arrow-left.png")}
-          />
-          <Text style={styles.headerTitle}>{t("dayReport.title")}</Text>
-          <View style={styles.headerSpacer} />
-        </View>
+        <ScreenHeader
+          title={t("dayReport.title")}
+          onBack={() => navigation.goBack()}
+          onSave={save}
+          saving={saving}
+          saveLabel={t("common.save")}
+        />
 
         <KeyboardAvoidingView
           style={styles.flex}
@@ -680,7 +679,7 @@ export default function DayReportScreen() {
                       accessibilityRole="button"
                     >
                       {tripGpsBusy ? (
-                        <ActivityIndicator color="#0785F4" size="small" />
+                        <Loader inline />
                       ) : (
                         <Text style={styles.endTripText}>
                           {t("tripGps.end")}
@@ -981,7 +980,7 @@ export default function DayReportScreen() {
                     activeOpacity={0.85}
                   >
                     {savingExpense ? (
-                      <ActivityIndicator color="#0785F4" size="small" />
+                      <Loader inline />
                     ) : (
                       <Text style={styles.saveExpenseText}>
                         {t("dayReport.saveExpense")}
@@ -1005,23 +1004,13 @@ export default function DayReportScreen() {
               />
             </View>
           </ScrollView>
-
-          <View style={styles.footer}>
-            <TouchableOpacity
-              style={styles.saveButton}
-              onPress={save}
-              disabled={saving}
-              activeOpacity={0.85}
-            >
-              {saving ? (
-                <ActivityIndicator color="#FFFFFF" size="small" />
-              ) : (
-                <Text style={styles.saveText}>{t("common.save")}</Text>
-              )}
-            </TouchableOpacity>
-          </View>
         </KeyboardAvoidingView>
       </View>
+      <BottomBar
+        onLeftPress={() => navigation.navigate("Main")}
+        onRightPress={() => navigation.navigate("Menu")}
+        showAddButton={false}
+      />
       <TripGpsIntroSheet
         visible={tripIntroVisible}
         onContinue={continueTripIntro}
@@ -1040,16 +1029,7 @@ const createStyles = (c) =>
       paddingBottom: 0,
     },
     flex: { flex: 1 },
-    header: { ...standardScreenHeader },
-    headerTitle: {
-      color: c.textPrimary,
-      fontSize: 17,
-      fontWeight: "600",
-      textAlign: "center",
-      flex: 1,
-    },
-    headerSpacer: { width: 44 },
-    content: { paddingBottom: 120 },
+    content: { paddingBottom: layout.listBottom },
     subtitle: {
       color: c.textMuted,
       fontSize: 15,
@@ -1159,17 +1139,4 @@ const createStyles = (c) =>
       fontSize: 16,
       textAlignVertical: "top",
     },
-    footer: {
-      paddingBottom: 24,
-      paddingTop: 8,
-      backgroundColor: c.background,
-    },
-    saveButton: {
-      height: size.control,
-      borderRadius: radius.control,
-      backgroundColor: "#0785F4",
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    saveText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
   });

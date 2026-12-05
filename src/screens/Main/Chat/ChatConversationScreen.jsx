@@ -1,7 +1,6 @@
 import React, { useCallback, useContext, useMemo, useState } from "react";
 import { getDateLocale } from "../../../utils/dateLocale";
 import {
-  ActivityIndicator,
   Alert,
   Image,
   KeyboardAvoidingView,
@@ -27,6 +26,7 @@ import { getInitials } from "../../../utils/initials";
 import { pickFromCamera, pickDocuments } from "../../../utils/uploadPicker";
 import { moderationService } from "../../../services/moderation.service";
 import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
+import { EmptyState, Loader } from "../../../components/common/ui";
 
 const REPORT_REASONS = ["spam", "harassment", "inappropriate", "other"];
 
@@ -524,10 +524,7 @@ export default function ChatConversationScreen({ variant }) {
       </View>
 
       {loading ? (
-        <View style={styles.centeredContainer}>
-          <ActivityIndicator size="large" color="#0785F4" />
-          <Text style={styles.statusText}>{t("chat.loadingMessages")}</Text>
-        </View>
+        <Loader />
       ) : (
         <FlatList
           style={styles.messagesContainer}
@@ -555,23 +552,17 @@ export default function ChatConversationScreen({ variant }) {
               ) : null}
 
               {error ? (
-                <View style={styles.emptyState}>
-                  <Text style={styles.emptyStateTitle}>
-                    {t("chat.loadChatErrorTitle")}
-                  </Text>
-                  <Text style={styles.emptyStateText}>{error}</Text>
-                </View>
+                <EmptyState
+                  title={t("chat.loadChatErrorTitle")}
+                  subtitle={error}
+                />
               ) : null}
 
               {!error && messages.length === 0 ? (
-                <View style={styles.emptyState}>
-                  <Text style={styles.emptyStateTitle}>
-                    {t("chat.noMessages")}
-                  </Text>
-                  <Text style={styles.emptyStateText}>
-                    {t("chat.startConversation")}
-                  </Text>
-                </View>
+                <EmptyState
+                  title={t("chat.noMessages")}
+                  subtitle={t("chat.startConversation")}
+                />
               ) : null}
             </>
           }
@@ -605,7 +596,7 @@ export default function ChatConversationScreen({ variant }) {
           disabled={uploading}
         >
           {uploading ? (
-            <ActivityIndicator size="small" color="#0785F4" />
+            <Loader inline />
           ) : (
             <Image
               style={styles.inputIcon}

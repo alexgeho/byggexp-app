@@ -1,9 +1,5 @@
 import { StyleSheet } from "react-native";
-import {
-  standardScreenContainer,
-  standardScreenHeader,
-  standardScreenHeaderPlaceholder,
-} from "../../styles/screenLayout";
+import { standardScreenContainer } from "../../styles/screenLayout";
 
 export function createStyles(theme) {
   const c = theme.content;
@@ -11,27 +7,6 @@ export function createStyles(theme) {
     container: {
       ...standardScreenContainer,
       backgroundColor: c.background, // follows theme (light #F2F2F7 / dark #141414)
-    },
-    header: {
-      ...standardScreenHeader,
-    },
-    backButton: {
-      padding: 16,
-      backgroundColor: c.surface,
-      borderRadius: 9999,
-    },
-    backIcon: {
-      width: 20,
-      height: 20,
-    },
-    headerTitle: {
-      color: c.textPrimary,
-      fontSize: 17,
-      fontWeight: "600",
-      textAlign: "center",
-    },
-    placeholder: {
-      ...standardScreenHeaderPlaceholder,
     },
     sectionTitle: {
       // Matches Figma: DM Sans Medium 17, color #8296A7.

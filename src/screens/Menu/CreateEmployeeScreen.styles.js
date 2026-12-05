@@ -1,8 +1,5 @@
 import { StyleSheet } from "react-native";
-import {
-  standardScreenContainer,
-  standardScreenHeader,
-} from "../../styles/screenLayout";
+import { standardScreenContainer } from "../../styles/screenLayout";
 import { onDark } from "../../theme/colorUtils";
 
 // Extracted from CreateEmployeeScreen.jsx — themed style factory (c = theme.content).
@@ -16,16 +13,6 @@ export const createStyles = (c) =>
       ...standardScreenContainer,
       backgroundColor: c.background,
       paddingBottom: 0,
-    },
-    header: {
-      ...standardScreenHeader,
-    },
-    headerTitle: {
-      color: c.textPrimary,
-      fontSize: 17,
-      fontWeight: "600",
-      textAlign: "center",
-      flex: 1,
     },
     contentScroll: {
       flex: 1,
@@ -137,14 +124,7 @@ export const createStyles = (c) =>
       paddingTop: 12,
     },
     pickerModalHeader: {
-      ...standardScreenHeader,
       marginBottom: 12,
-    },
-    pickerModalTitle: {
-      flex: 1,
-      textAlign: "center",
-      fontSize: 17,
-      color: c.textPrimary,
     },
     pickerListContent: {
       backgroundColor: c.surface,

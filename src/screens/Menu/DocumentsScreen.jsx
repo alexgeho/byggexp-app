@@ -5,14 +5,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  RefreshControl,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { Alert, RefreshControl, ScrollView, Text, View } from "react-native";
 import Icon from "react-native-vector-icons/Feather";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -30,6 +23,7 @@ import {
 } from "../../utils/documentPreview";
 import { sortByNewest } from "../../utils/sortByNewest";
 import { DocumentListItem } from "../../components/common/DocumentListItem/DocumentListItem";
+import { EmptyState, Loader } from "../../components/common/ui";
 
 const getEntityId = (value) => value?._id || value?.id || null;
 
@@ -139,16 +133,7 @@ function DocumentsSection({ title, documents, onOpenDocument, theme, styles }) {
         </View>
       ) : (
         <View style={styles.groupCard}>
-          <View style={styles.emptySection}>
-            <Text
-              style={[
-                styles.emptySectionText,
-                { fontFamily: theme.text.fontFamily.medium },
-              ]}
-            >
-              {t("documents.emptyCategory")}
-            </Text>
-          </View>
+          <EmptyState title={t("documents.emptyCategory")} />
         </View>
       )}
     </View>
@@ -292,99 +277,87 @@ export default function DocumentsScreen() {
     [navigation, t],
   );
 
-  if (loading && !totalDocuments) {
-    return (
-      <View style={styles.centeredContainer}>
-        <ActivityIndicator size="large" color={theme.colors.primary} />
-        <Text
-          style={[
-            styles.statusText,
-            { fontFamily: theme.text.fontFamily.medium },
-          ]}
-        >
-          {t("documents.loading")}
-        </Text>
-      </View>
-    );
-  }
-
   return (
     <Screen
       title={t("project.tabs.documents")}
       onBack={() => navigation.goBack()}
     >
-      <ScrollView
-        style={styles.scrollContainer}
-        contentContainerStyle={styles.scrollContent}
-        refreshControl={
-          <RefreshControl
-            refreshing={loading}
-            onRefresh={loadDocuments}
-            tintColor={theme.colors.primary}
-          />
-        }
-      >
-        <View style={styles.heroCard}>
-          <View
-            style={[
-              styles.heroIconWrap,
-              { backgroundColor: `${theme.colors.primary}1A` },
-            ]}
-          >
-            <Icon name="folder" size={28} color={theme.colors.primary} />
-          </View>
-          <Text
-            style={[
-              styles.heroTitle,
-              { fontFamily: theme.text.fontFamily.semiBold },
-            ]}
-          >
-            {t("documents.heroTitle")}
-          </Text>
-          <Text
-            style={[
-              styles.heroText,
-              { fontFamily: theme.text.fontFamily.medium },
-            ]}
-          >
-            {t("documents.heroText")}
-          </Text>
+      {loading && !totalDocuments ? (
+        <Loader />
+      ) : (
+        <ScrollView
+          style={styles.scrollContainer}
+          contentContainerStyle={styles.scrollContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={loading}
+              onRefresh={loadDocuments}
+              tintColor={theme.colors.primary}
+            />
+          }
+        >
+          <View style={styles.heroCard}>
+            <View
+              style={[
+                styles.heroIconWrap,
+                { backgroundColor: `${theme.colors.primary}1A` },
+              ]}
+            >
+              <Icon name="folder" size={28} color={theme.colors.primary} />
+            </View>
+            <Text
+              style={[
+                styles.heroTitle,
+                { fontFamily: theme.text.fontFamily.semiBold },
+              ]}
+            >
+              {t("documents.heroTitle")}
+            </Text>
+            <Text
+              style={[
+                styles.heroText,
+                { fontFamily: theme.text.fontFamily.medium },
+              ]}
+            >
+              {t("documents.heroText")}
+            </Text>
 
-          <View style={styles.summaryRow}>
-            {sections.map((section) => (
-              <View key={section.key} style={styles.summaryCard}>
-                <Text
-                  style={[
-                    styles.summaryValue,
-                    { fontFamily: theme.text.fontFamily.semiBold },
-                  ]}
-                >
-                  {section.documents.length}
-                </Text>
-                <Text
-                  style={[
-                    styles.summaryLabel,
-                    { fontFamily: theme.text.fontFamily.medium },
-                  ]}
-                >
-                  {section.title}
-                </Text>
-              </View>
-            ))}
+            <View style={styles.summaryRow}>
+              {sections.map((section) => (
+                <View key={section.key} style={styles.summaryCard}>
+                  <Text
+                    style={[
+                      styles.summaryValue,
+                      { fontFamily: theme.text.fontFamily.semiBold },
+                    ]}
+                  >
+                    {section.documents.length}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.summaryLabel,
+                      { fontFamily: theme.text.fontFamily.medium },
+                    ]}
+                  >
+                    {section.title}
+                  </Text>
+                </View>
+              ))}
+            </View>
           </View>
-        </View>
 
-        {sections.map((section) => (
-          <DocumentsSection
-            key={section.key}
-            title={section.title}
-            documents={section.documents}
-            onOpenDocument={handleOpenDocument}
-            theme={theme}
-            styles={styles}
-          />
-        ))}
-      </ScrollView>
+          {sections.map((section) => (
+            <DocumentsSection
+              key={section.key}
+              title={section.title}
+              documents={section.documents}
+              onOpenDocument={handleOpenDocument}
+              theme={theme}
+              styles={styles}
+            />
+          ))}
+        </ScrollView>
+      )}
 
       <BottomBar
         onLeftPress={() => navigation.navigate("Main")}

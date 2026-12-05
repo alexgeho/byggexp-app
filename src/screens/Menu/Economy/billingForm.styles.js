@@ -4,19 +4,10 @@ import { onDark } from "../../../theme/colorUtils";
 import { radius, size } from "../../../theme/tokens";
 import { layout } from "../../../theme/spacing";
 
-/* Finance forms — pixel-matched to Figma "new invoice" / "new offer".
-   Palette and metrics come straight from the Figma nodes. */
-export const PAGE = "#F2F1F6";
-export const CARD = "#FFFFFF";
-export const INK = "#030303";
-export const PRIMARY = "#0785F4";
-export const MUTED = "#667E93";
-export const INPUT_BG = "#EEEEEE";
-export const PLACEHOLDER = "#9AA6B2";
+/* Finance forms — pixel-matched to Figma "new invoice" / "new offer". */
+const PLACEHOLDER = "#9AA6B2";
 
-// The same two inks, but readable on the dark theme. Light themes keep the
-// exact values above.
-export const mutedInk = (c) => onDark(c, c.textMuted, MUTED);
+// The placeholder ink, readable on the dark theme too.
 export const placeholderInk = (c) => onDark(c, c.placeholder, PLACEHOLDER);
 
 export const createStyles = (c) => {
@@ -29,44 +20,13 @@ export const createStyles = (c) => {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: PAGE },
 
-    /* Top bar: circle back + centered title + circle right button (44 / r22) */
-    header: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      height: 44,
-      marginHorizontal: 16,
-      marginBottom: 20,
-    },
-    // Round check in the header: save without reaching the end of the form.
-    headerSave: {
-      width: 44,
-      height: 44,
-      borderRadius: 999,
-      backgroundColor: PRIMARY,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    headerBtn: {
-      width: 44,
-      height: 44,
-      borderRadius: 22,
-      backgroundColor: CARD,
-      // Same hairline as the shared back button and the nav bar.
-      borderWidth: 1,
-      borderColor: c.border,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    title: { fontSize: 17, fontWeight: "600", color: INK },
-
     scroll: {
       paddingHorizontal: layout.formGutter,
       paddingTop: layout.headerToContent,
-      paddingBottom: 130,
+      // Clears the BottomBar every form has.
+      paddingBottom: layout.listBottom,
       gap: 24,
     },
-    actionBtn: { flex: 1 },
     // The editor's wrapper already spaces its children — drop the title's own
     // bottom margin so heading→card is the same 12 as everywhere.
     sectionTitleFlush: { marginBottom: 0 },
@@ -85,46 +45,6 @@ export const createStyles = (c) => {
       fontWeight: "500",
       color: INK,
     },
-    inputRow: {
-      backgroundColor: CARD,
-      borderRadius: radius.control,
-      paddingHorizontal: 16,
-      height: 44,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-    },
-    inputRowText: { fontSize: 15, fontWeight: "500", color: INK, flex: 1 },
-    inputRowPlaceholder: { color: PLACEHOLDER },
-
-    /* "Select customer" + plus button on the same row */
-    customerRow: { flexDirection: "row", gap: 10 },
-    customerField: { flex: 1 },
-    customerAdd: {
-      width: 44,
-      height: 44,
-      borderRadius: radius.control,
-      backgroundColor: CARD,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-
-    /* Textarea card (Description / Clarifications): r20 white, pad t17 l20 r20 */
-    textareaCard: {
-      backgroundColor: CARD,
-      borderRadius: radius.card,
-      paddingHorizontal: 20,
-      paddingVertical: 17,
-    },
-    textarea: {
-      fontSize: 15,
-      fontWeight: "500",
-      color: INK,
-      minHeight: 94,
-      padding: 0,
-      textAlignVertical: "top",
-    },
-    textareaShort: { minHeight: 47 },
 
     /* Line-items card (r20 white, pad15) — one card per row */
     row: {
@@ -260,62 +180,5 @@ export const createStyles = (c) => {
       color: MUTED,
       marginTop: 1,
     },
-
-    /* client picker modal */
-    modalOverlay: {
-      flex: 1,
-      backgroundColor: "rgba(5,25,50,0.45)",
-      justifyContent: "flex-end",
-    },
-    modalSheet: {
-      backgroundColor: CARD,
-      borderTopLeftRadius: radius.sheet,
-      borderTopRightRadius: radius.sheet,
-      paddingHorizontal: 18,
-      paddingTop: 14,
-      paddingBottom: 30,
-      maxHeight: "82%",
-    },
-    grab: {
-      width: 42,
-      height: 5,
-      borderRadius: 3,
-      backgroundColor: "#d5dee7",
-      alignSelf: "center",
-      marginBottom: 12,
-    },
-    modalTitle: {
-      fontSize: 17,
-      fontWeight: "600",
-      color: INK,
-      marginBottom: 12,
-    },
-    searchBar: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 8,
-      backgroundColor: INPUT_BG,
-      borderRadius: radius.control,
-      paddingHorizontal: 16,
-      marginBottom: 10,
-    },
-    searchInput: {
-      flex: 1,
-      paddingVertical: 11,
-      fontSize: 15,
-      fontWeight: "500",
-      color: INK,
-    },
-    // Rows in the picker sheets: a hairline in the theme's own separator
-    // colour, inset to start at the text — a full-width light rule looked
-    // painted on over the dark sheet.
-    clientRow: {
-      paddingVertical: 13,
-      borderBottomWidth: StyleSheet.hairlineWidth,
-      borderBottomColor: c.divider,
-    },
-    clientRowLast: { borderBottomWidth: 0 },
-    clientName: { fontSize: 15, fontWeight: "600", color: INK },
-    clientMeta: { fontSize: 13, fontWeight: "500", color: MUTED, marginTop: 2 },
   });
 };

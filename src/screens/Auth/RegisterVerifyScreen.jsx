@@ -11,6 +11,7 @@ import { styles } from "./RegisterVerifyScreen.styles";
 import { LinearGradient } from "expo-linear-gradient";
 import Icon from "react-native-vector-icons/Feather";
 import { useTranslation } from "react-i18next";
+import { Button } from "../../components/common/ui/Button";
 import AuthContext from "../../contexts/AuthContext";
 import { useFeedback } from "../../contexts/FeedbackContext";
 import { useTheme } from "../../theme/ThemeContext";
@@ -68,15 +69,11 @@ export default function RegisterVerifyScreen({ navigation, route }) {
             </Text>
             <Text style={styles.hint}>{t("registerVerify.hint")}</Text>
 
-            <TouchableOpacity
-              onPress={handleResend}
-              activeOpacity={0.85}
+            <Button
               style={styles.button}
-            >
-              <Text style={styles.buttonText}>
-                {t("registerVerify.resend")}
-              </Text>
-            </TouchableOpacity>
+              title={t("registerVerify.resend")}
+              onPress={handleResend}
+            />
 
             <TouchableOpacity
               onPress={() => navigation.navigate("Register")}

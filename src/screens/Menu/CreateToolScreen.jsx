@@ -18,13 +18,11 @@ import { useFeedback } from "../../contexts/FeedbackContext";
 import { useTheme } from "../../theme/ThemeContext";
 import { onDark } from "../../theme/colorUtils";
 import { projectService, toolService, userService } from "../../services";
-import { BackButton } from "../../components/common/BackButton/BackButton";
+import { ScreenHeader } from "../../components/common/ScreenHeader/ScreenHeader";
 import { BottomBar } from "../../components/common/BottomBar/BottomBar";
 import { PeoplePicker } from "../../components/common/PeoplePicker/PeoplePicker";
 import { ProjectPicker } from "../../components/common/ProjectPicker/ProjectPicker";
-import FloatingActionButton from "../../components/common/FloatingActionButton/FloatingActionButton";
 import { QrScannerModal } from "../../components/common/QrScannerModal/QrScannerModal";
-import { standardScreenHeaderPlaceholder } from "../../styles/screenLayout";
 import { createStyles } from "./CreateToolScreen.styles";
 import { pickUploadAssets } from "../../utils/uploadPicker";
 import { getEntityId } from "../../utils/entityId";
@@ -307,21 +305,10 @@ export default function CreateToolScreen() {
     return (
       <View style={styles.screen}>
         <View style={styles.pageContainer}>
-          <View style={styles.header}>
-            <BackButton
-              onPress={() => navigation.goBack()}
-              iconSource={require("../../assets/Arrow-left.png")}
-            />
-            <Text
-              style={[
-                styles.headerTitle,
-                { fontFamily: theme.text.fontFamily.semiBold },
-              ]}
-            >
-              {t("tools.addTitle")}
-            </Text>
-            <View style={standardScreenHeaderPlaceholder} />
-          </View>
+          <ScreenHeader
+            title={t("tools.addTitle")}
+            onBack={() => navigation.goBack()}
+          />
           <View style={styles.accessDeniedContainer}>
             <Text style={styles.accessDeniedText}>{t("access.denied")}</Text>
           </View>
@@ -333,32 +320,13 @@ export default function CreateToolScreen() {
   return (
     <View style={styles.screen}>
       <View style={styles.pageContainer}>
-        <View style={styles.header}>
-          <BackButton
-            onPress={() => navigation.goBack()}
-            iconSource={require("../../assets/Arrow-left.png")}
-          />
-          <Text
-            style={[
-              styles.headerTitle,
-              { fontFamily: theme.text.fontFamily.semiBold },
-            ]}
-          >
-            {t("tools.addTitle")}
-          </Text>
-          <FloatingActionButton
-            accessibilityLabel={t("common.save")}
-            onPress={handleCreateTool}
-            disabled={saving}
-            renderContent={() =>
-              saving ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
-              ) : (
-                <Icon name="check" size={24} color="#FFFFFF" />
-              )
-            }
-          />
-        </View>
+        <ScreenHeader
+          title={t("tools.addTitle")}
+          onBack={() => navigation.goBack()}
+          onSave={handleCreateTool}
+          saving={saving}
+          saveLabel={t("common.save")}
+        />
 
         <ScrollView
           style={styles.contentScroll}

@@ -15,6 +15,8 @@ export function ListCard({
   titleNumberOfLines = 1,
   badgeLabel,
   badgeStyle,
+  // Semantic badge colour (Badge `tone`) — instead of a badgeStyle pair.
+  badgeTone,
   leading,
   children,
   style,
@@ -68,7 +70,11 @@ export function ListCard({
         </Text>
 
         {badgeLabel ? (
-          <Badge label={badgeLabel} colors={StyleSheet.flatten(badgeStyle)} />
+          <Badge
+            label={badgeLabel}
+            tone={badgeTone}
+            colors={StyleSheet.flatten(badgeStyle)}
+          />
         ) : null}
       </View>
 

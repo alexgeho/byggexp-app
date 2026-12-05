@@ -11,6 +11,7 @@ import Icon from "react-native-vector-icons/Feather";
 import { useTranslation } from "react-i18next";
 
 import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
+import { Button } from "../../../components/common/ui/Button";
 import { useTheme } from "../../../theme/ThemeContext";
 
 const DANGER = "#E5484D";
@@ -95,17 +96,12 @@ export default function DocumentActionSheet({
           placeholderTextColor={theme.content.placeholder}
           autoFocus
         />
-        <TouchableOpacity
-          style={styles.primaryBtn}
+        <Button
+          title={t("economy.creditInvoice")}
           onPress={() =>
             onCreditPartial(Number(String(amount).replace(",", ".")) || 0)
           }
-          activeOpacity={0.85}
-        >
-          <Text style={styles.primaryBtnText}>
-            {t("economy.creditInvoice")}
-          </Text>
-        </TouchableOpacity>
+        />
       </>
     );
   } else {
@@ -157,17 +153,6 @@ const createStyles = (theme) => {
       paddingVertical: 14,
       fontSize: 17,
       color: c.textPrimary,
-    },
-    primaryBtn: {
-      backgroundColor: theme.colors.primary,
-      borderRadius: 999,
-      paddingVertical: 15,
-      alignItems: "center",
-    },
-    primaryBtnText: {
-      color: "#FFFFFF",
-      fontSize: 16,
-      fontFamily: theme.text.fontFamily.semiBold,
     },
   });
 };

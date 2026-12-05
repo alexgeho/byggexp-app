@@ -81,20 +81,7 @@ export const styles = StyleSheet.create({
     fontSize: 14,
   },
   button: {
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: "#3183ff",
-    alignItems: "center",
-    justifyContent: "center",
     marginTop: 20,
-  },
-  buttonDisabled: {
-    opacity: 0.7,
-  },
-  buttonText: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "500",
   },
   codeLoginLink: {
     marginTop: 16,

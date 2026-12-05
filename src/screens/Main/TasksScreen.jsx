@@ -15,13 +15,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import {
-  Alert,
-  View,
-  Text,
-  ActivityIndicator,
-  TouchableOpacity,
-} from "react-native";
+import { Alert, View, Text, TouchableOpacity } from "react-native";
 import Icon from "react-native-vector-icons/Feather";
 import { useTranslation } from "react-i18next";
 import AuthContext from "../../contexts/AuthContext";
@@ -256,15 +250,6 @@ export default function TasksScreen() {
     return formatYmd(date);
   };
 
-  if (authLoading || loading) {
-    return (
-      <View style={styles.centeredContainer}>
-        <ActivityIndicator size="large" color="#0091FF" />
-        <Text style={styles.loadingText}>{t("task.loading")}</Text>
-      </View>
-    );
-  }
-
   const renderTaskCard = (task, { project = null, key }) => {
     const status = getTaskDisplayStatus(task);
 
@@ -301,7 +286,7 @@ export default function TasksScreen() {
   return (
     <EntityListScreen
       title={t("task.title")}
-      loading={false}
+      loading={authLoading || loading}
       sections={sections}
       keyExtractor={(item, index) => item._id || `task-${index}`}
       renderSectionHeader={({ section }) => {

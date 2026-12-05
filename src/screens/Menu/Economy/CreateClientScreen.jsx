@@ -19,13 +19,12 @@ import {
   FieldRow,
 } from "../../../components/common/FieldRow/FieldRow";
 import {
-  Button,
   ChoiceChips,
-  FormFooter,
   FormHeader,
   FormScreen,
   SectionTitle,
 } from "../../../components/common/ui";
+import { formBottomClearance } from "../../../components/common/ui/FormScreen";
 import { layout } from "../../../theme/spacing";
 import { getApiErrorMessage } from "../../../utils/apiError";
 
@@ -384,10 +383,6 @@ export default function CreateClientScreen() {
           </FieldCard>
         </ScrollView>
       </KeyboardAvoidingView>
-
-      <FormFooter>
-        <Button title={saveLabel} onPress={handleSave} loading={saving} />
-      </FormFooter>
     </FormScreen>
   );
 }
@@ -400,7 +395,7 @@ function createStyles(theme) {
     content: {
       paddingHorizontal: layout.formGutter,
       paddingTop: layout.headerToContent,
-      paddingBottom: 40,
+      paddingBottom: formBottomClearance,
       gap: layout.betweenCards * 2,
     },
   });

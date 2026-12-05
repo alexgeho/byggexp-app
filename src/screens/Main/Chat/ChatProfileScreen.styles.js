@@ -1,8 +1,5 @@
 import { StyleSheet } from "react-native";
-import {
-  standardScreenContainer,
-  standardScreenHeader,
-} from "../../../styles/screenLayout";
+import { standardScreenContainer } from "../../../styles/screenLayout";
 import { onDark } from "../../../theme/colorUtils";
 
 // Extracted from ChatProfileScreen.jsx — themed style factory (c = theme.content).
@@ -11,26 +8,6 @@ export const createStyles = (c) =>
     container: {
       ...standardScreenContainer,
       backgroundColor: c.background,
-    },
-    header: {
-      ...standardScreenHeader,
-    },
-    headerTitle: {
-      flex: 1,
-      color: c.textPrimary,
-      fontSize: 17,
-      fontWeight: "600",
-      textAlign: "center",
-    },
-    editButton: {
-      width: 44,
-      height: 44,
-      borderRadius: 22,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: c.surfaceMuted,
-      borderWidth: 1,
-      borderColor: c.surface,
     },
     scroll: {
       flex: 1,

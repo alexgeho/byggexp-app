@@ -17,8 +17,8 @@ import { useTranslation } from "react-i18next";
 import Icon from "react-native-vector-icons/Feather";
 import { AppIcon } from "../../../components/common/AppIcon";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
-import { BackButton } from "../../../components/common/BackButton/BackButton";
-import { HeaderCheckButton } from "../../../components/common/ui";
+import { ScreenHeader } from "../../../components/common/ScreenHeader/ScreenHeader";
+import { EmptyState, SearchField } from "../../../components/common/ui";
 import { createStyles, floatingLabelAnim } from "./CreateProjectScreen.styles";
 import { LocationMapPicker, getDeviceCoordinate } from "./LocationMapPicker";
 import { RadiusSlider } from "./RadiusSlider";
@@ -94,27 +94,18 @@ export const LocationPickerModal = ({
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View style={[styles.mapModalScreen, { paddingTop: insets.top }]}>
-        <View style={styles.mapTopBar}>
-          <BackButton
-            onPress={onClose}
-            iconSource={require("../../../assets/Arrow-left.png")}
-          />
-          <Text style={styles.mapModalTitle}>
-            {t("createProject.projectAddress")}
-          </Text>
-          {/* Blue checkmark save in the header — same component/colour as the
-              CreateProject header so it's identical across screens. Kept always
-              solid (not disabled) to match; the press just no-ops until a place
-              is chosen. */}
-          <HeaderCheckButton
-            onPress={() => {
-              if (selectedCoordinate) {
-                onConfirm();
-              }
-            }}
-            accessibilityLabel={t("common.save")}
-          />
-        </View>
+        {/* The one ScreenHeader with the round ✓. Kept always solid (not
+            disabled); the press just no-ops until a place is chosen. */}
+        <ScreenHeader
+          title={t("createProject.projectAddress")}
+          onBack={onClose}
+          onSave={() => {
+            if (selectedCoordinate) {
+              onConfirm();
+            }
+          }}
+          saveLabel={t("common.save")}
+        />
 
         {/* The search field opens the keyboard on arrival, and the list never
             knew: the map and its "my position" button sat under the keyboard
@@ -132,31 +123,13 @@ export const LocationPickerModal = ({
             showsVerticalScrollIndicator={false}
             scrollEnabled={!isSlidingRadius && !isMapInteracting}
           >
-            <View style={styles.mapSearchInputCard}>
-              <Icon
-                name="search"
-                size={18}
-                color={onDark(
-                  theme.content,
-                  theme.content.textMuted,
-                  "rgba(5, 45, 80, 0.55)",
-                )}
-              />
-              <TextInput
-                ref={searchInputRef}
-                autoFocus
-                value={locationSearch}
-                onChangeText={setLocationSearch}
-                placeholder={t("createProject.searchAddress")}
-                placeholderTextColor={onDark(
-                  theme.content,
-                  theme.content.placeholder,
-                  "rgba(5, 45, 80, 0.45)",
-                )}
-                style={styles.mapSearchInput}
-                returnKeyType="search"
-              />
-            </View>
+            <SearchField
+              ref={searchInputRef}
+              autoFocus
+              value={locationSearch}
+              onChangeText={setLocationSearch}
+              placeholder={t("createProject.searchAddress")}
+            />
 
             {/* As in the admin: "Use my current location" right under the
                 search. The map's own crosshair sat low enough for the keyboard
@@ -194,11 +167,7 @@ export const LocationPickerModal = ({
             </TouchableOpacity>
 
             {showSearchHint ? (
-              <View style={styles.mapSuggestionsEmptyState}>
-                <Text style={styles.mapSuggestionsEmptyText}>
-                  {searchEmptyText}
-                </Text>
-              </View>
+              <EmptyState title={searchEmptyText} />
             ) : (
               <View style={styles.mapSuggestionsCard}>
                 {isLocationLoading || isSearchLoading ? (
@@ -237,11 +206,7 @@ export const LocationPickerModal = ({
                     </TouchableOpacity>
                   ))
                 ) : (
-                  <View style={styles.mapSuggestionsEmptyState}>
-                    <Text style={styles.mapSuggestionsEmptyText}>
-                      {searchEmptyText}
-                    </Text>
-                  </View>
+                  <EmptyState title={searchEmptyText} />
                 )}
               </View>
             )}

@@ -53,18 +53,8 @@ export const styles = StyleSheet.create({
     marginTop: 16,
   },
   button: {
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: "#3183ff",
-    alignItems: "center",
-    justifyContent: "center",
     alignSelf: "stretch",
     marginTop: 24,
-  },
-  buttonText: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "500",
   },
   footerLink: {
     marginTop: 18,

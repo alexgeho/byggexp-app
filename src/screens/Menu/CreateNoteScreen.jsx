@@ -16,7 +16,9 @@ import Icon from "react-native-vector-icons/Feather";
 
 import { useTheme } from "../../theme/ThemeContext";
 import { notesService } from "../../services";
-import { BackButton } from "../../components/common/BackButton/BackButton";
+import { ScreenHeader } from "../../components/common/ScreenHeader/ScreenHeader";
+import { BottomBar } from "../../components/common/BottomBar/BottomBar";
+import { layout } from "../../theme/spacing";
 import { createStyles } from "./CreateNoteScreen.styles";
 
 export default function CreateNoteScreen() {
@@ -116,35 +118,19 @@ export default function CreateNoteScreen() {
         style={styles.pageContainer}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <View style={styles.header}>
-          <BackButton
-            onPress={() => navigation.goBack()}
-            iconSource={require("../../assets/Arrow-left.png")}
-          />
-          <Text
-            style={[
-              styles.headerTitle,
-              { fontFamily: theme.text.fontFamily.semiBold },
-            ]}
-          >
-            {isEditing
+        {/* Save = the round ✓ like every form (owner 05.12). With nothing
+            typed it just leaves. */}
+        <ScreenHeader
+          title={
+            isEditing
               ? t("notes.editTitle", "Anteckning")
-              : t("notes.newTitle", "Ny anteckning")}
-          </Text>
-          <TouchableOpacity
-            style={[styles.saveButton, !canSave && styles.saveButtonDisabled]}
-            onPress={handleSave}
-            disabled={saving}
-          >
-            {saving ? (
-              <ActivityIndicator color="#fff" size="small" />
-            ) : (
-              <Text style={styles.saveButtonText}>
-                {t("common.save", "Spara")}
-              </Text>
-            )}
-          </TouchableOpacity>
-        </View>
+              : t("notes.newTitle", "Ny anteckning")
+          }
+          onBack={() => navigation.goBack()}
+          onSave={handleSave}
+          saving={saving}
+          saveLabel={t("common.save", "Spara")}
+        />
 
         {loading ? (
           <View
@@ -155,7 +141,10 @@ export default function CreateNoteScreen() {
         ) : (
           <ScrollView
             style={styles.body}
-            contentContainerStyle={{ flexGrow: 1 }}
+            contentContainerStyle={{
+              flexGrow: 1,
+              paddingBottom: layout.listBottom,
+            }}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
@@ -194,6 +183,12 @@ export default function CreateNoteScreen() {
           </ScrollView>
         )}
       </KeyboardAvoidingView>
+
+      <BottomBar
+        onLeftPress={() => navigation.navigate("Main")}
+        onRightPress={() => navigation.navigate("Menu")}
+        showAddButton={false}
+      />
     </View>
   );
 }

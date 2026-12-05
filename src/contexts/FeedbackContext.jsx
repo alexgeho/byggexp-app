@@ -12,7 +12,6 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from "react-native";
 import Icon from "react-native-vector-icons/Feather";
@@ -21,6 +20,7 @@ import { BlurView } from "expo-blur";
 import { useTranslation } from "react-i18next";
 import { SuccessPopupIcon } from "../components/common/SuccessPopupIcon/SuccessPopupIcon";
 import { useTheme } from "../theme/ThemeContext";
+import { Button } from "../components/common/ui/Button";
 
 const FeedbackContext = createContext(null);
 
@@ -196,26 +196,11 @@ export function FeedbackProvider({ children }) {
               </Text>
             ) : null}
 
-            <TouchableOpacity
-              activeOpacity={0.9}
+            <Button
+              style={styles.button}
+              title={popup?.buttonLabel}
               onPress={hidePopup}
-              style={[
-                styles.button,
-                {
-                  backgroundColor: theme.colors.primary,
-                  borderColor: `${theme.colors.primary}CC`,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.buttonText,
-                  { fontFamily: theme.text.fontFamily.semiBold },
-                ]}
-              >
-                {popup?.buttonLabel}
-              </Text>
-            </TouchableOpacity>
+            />
           </View>
         </View>
       </Modal>
@@ -260,15 +245,5 @@ const styles = StyleSheet.create({
   button: {
     marginTop: 18,
     minWidth: 132,
-    height: 48,
-    paddingHorizontal: 20,
-    borderRadius: 16,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-  },
-  buttonText: {
-    color: "#FFFFFF",
-    fontSize: 16,
   },
 });

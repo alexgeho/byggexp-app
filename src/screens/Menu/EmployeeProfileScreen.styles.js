@@ -1,10 +1,6 @@
 import { StyleSheet } from "react-native";
 
-import { onDark } from "../../theme/colorUtils";
-import {
-  standardScreenContainer,
-  standardScreenHeader,
-} from "../../styles/screenLayout";
+import { standardScreenContainer } from "../../styles/screenLayout";
 
 // Extracted from EmployeeProfileScreen.jsx — themed style factory (c = theme.content).
 export const createStyles = (c) =>
@@ -17,21 +13,6 @@ export const createStyles = (c) =>
       ...standardScreenContainer,
       backgroundColor: c.background,
       paddingBottom: 0,
-    },
-    header: {
-      ...standardScreenHeader,
-    },
-    headerTitle: {
-      flex: 1,
-      textAlign: "center",
-      color: c.textPrimary,
-      fontSize: 17,
-      fontWeight: "600",
-    },
-    loadingContainer: {
-      flex: 1,
-      alignItems: "center",
-      justifyContent: "center",
     },
     contentScroll: {
       flex: 1,
@@ -75,36 +56,10 @@ export const createStyles = (c) =>
       flexDirection: "row",
       gap: 8,
     },
+    // Three in a row: a tighter side padding than the full-width button.
     actionButton: {
       flex: 1,
-      minHeight: 42,
-      borderRadius: 999,
       paddingHorizontal: 8,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 6,
-      borderWidth: 1,
-    },
-    actionButtonPrimary: {
-      backgroundColor: c.surfaceMuted,
-      borderColor: c.border,
-    },
-    actionButtonDanger: {
-      backgroundColor: onDark(c, c.dangerSoft, "rgba(198, 40, 40, 0.08)"),
-      borderColor: onDark(c, c.danger, "rgba(198, 40, 40, 0.2)"),
-    },
-    actionButtonDisabled: {
-      opacity: 0.55,
-    },
-    actionButtonText: {
-      color: c.textPrimary,
-      fontSize: 13,
-      fontWeight: "600",
-      flexShrink: 1,
-    },
-    actionButtonTextDanger: {
-      color: onDark(c, c.danger, "#C62828"),
     },
     groupCard: {
       backgroundColor: c.surfaceMuted,
@@ -145,17 +100,6 @@ export const createStyles = (c) =>
       color: c.textMuted,
       fontSize: 13,
     },
-    emptySection: {
-      backgroundColor: c.surfaceMuted,
-      borderRadius: 20,
-      borderWidth: 1,
-      borderColor: c.border,
-      padding: 16,
-    },
-    emptySectionText: {
-      color: c.textMuted,
-      textAlign: "center",
-    },
     noteComposer: {
       backgroundColor: c.surfaceMuted,
       borderWidth: 1,
@@ -177,7 +121,7 @@ export const createStyles = (c) =>
       borderRadius: 21,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: "#0091FF",
+      backgroundColor: c.accent,
     },
     noteCard: {
       backgroundColor: c.surfaceMuted,
@@ -215,15 +159,5 @@ export const createStyles = (c) =>
       alignItems: "center",
       justifyContent: "center",
       gap: 12,
-    },
-    emptyTitle: {
-      color: c.textPrimary,
-      fontSize: 20,
-      fontWeight: "700",
-    },
-    emptySubtitle: {
-      color: c.textMuted,
-      fontSize: 14,
-      textAlign: "center",
     },
   });

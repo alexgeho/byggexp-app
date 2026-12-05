@@ -5,28 +5,23 @@ import React, {
   useRef,
   useState,
 } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
-  ActivityIndicator,
-} from "react-native";
-import Icon from "react-native-vector-icons/Feather";
 import { useTranslation } from "react-i18next";
 
 // Straight from the module: the services barrel doesn't re-export this one,
 // so importing it from there handed back `undefined` and every load threw —
 // the sheet said "no articles" however many the company had.
 import { articleService } from "../../../services/article.service";
-import { formatMoney } from "../../../utils/format";
-import { createStyles, PRIMARY, mutedInk } from "./billingForm.styles";
-import { useTheme } from "../../../theme/ThemeContext";
-import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
+import { PickerSheet } from "../../../components/common/PickerSheet/PickerSheet";
+import { ArticleListCard } from "../../../components/common/ArticleListCard/ArticleListCard";
 
-// The sheet's own gap spaces the blocks; drop the search bar's margin.
-const FLUSH = { marginBottom: 0 };
+const keyOf = (article) =>
+  article._id || article.id || article.articleNumber || article.name;
+
+const searchOf = (article) => [
+  article.articleNumber,
+  article.name,
+  article.nameEnglish,
+];
 
 // Pick an article from the company catalogue onto an invoice/offer row — the
 // same list the web form offers in its row dropdown. Picking fills the row's
@@ -45,8 +40,6 @@ export default function ArticlePickerModal({
   priceKey = "priceExclMoms",
 }) {
   const { t } = useTranslation();
-  const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme.content), [theme.content]);
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
@@ -86,81 +79,37 @@ export default function ArticlePickerModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
-  const filtered = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    const active = articles.filter((article) =>
-      filter ? filter(article) : article?.active !== false,
-    );
-    if (!query) return active;
-    return active.filter((article) =>
-      [article.articleNumber, article.name, article.nameEnglish]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase()
-        .includes(query),
-    );
-  }, [articles, search, filter]);
+  const active = useMemo(
+    () =>
+      articles.filter((article) =>
+        filter ? filter(article) : article?.active !== false,
+      ),
+    [articles, filter],
+  );
 
+  // THE picker sheet (owner 05.12: one picker, like the client picker): the
+  // shared search field and the Artiklar card. Server search (`fetchArticles`)
+  // keeps the field always on and asks again as the worker types.
   return (
-    <BottomSheet
+    <PickerSheet
       visible={visible}
       onClose={onClose}
       title={t("billing.selectArticle")}
-    >
-      <View style={[styles.searchBar, FLUSH]}>
-        <Icon name="search" size={18} color={mutedInk(theme.content)} />
-        <TextInput
-          style={styles.searchInput}
-          value={search}
-          onChangeText={setSearch}
-          placeholder={t("billing.searchArticle")}
-          placeholderTextColor={mutedInk(theme.content)}
+      items={active}
+      keyOf={keyOf}
+      searchOf={searchOf}
+      searchPlaceholder={t("billing.searchArticle")}
+      onSearch={fetchArticles ? setSearch : undefined}
+      emptyText={t("billing.noArticles")}
+      loading={loading}
+      renderRow={(article) => (
+        <ArticleListCard
+          article={article}
+          showPrice={showPrice}
+          priceKey={priceKey}
+          onPress={() => onSelect(article)}
         />
-      </View>
-
-      {loading ? (
-        <ActivityIndicator color={PRIMARY} style={{ marginTop: 24 }} />
-      ) : (
-        <ScrollView keyboardShouldPersistTaps="handled">
-          {filtered.length === 0 ? (
-            <Text style={[styles.clientMeta, { paddingVertical: 16 }]}>
-              {t("billing.noArticles")}
-            </Text>
-          ) : (
-            filtered.map((article, index) => (
-              <TouchableOpacity
-                key={article._id || article.id || article.articleNumber}
-                style={[
-                  styles.clientRow,
-                  index === filtered.length - 1 && styles.clientRowLast,
-                  { flexDirection: "row", alignItems: "center" },
-                ]}
-                onPress={() => onSelect(article)}
-              >
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.clientName} numberOfLines={1}>
-                    {article.name || article.articleNumber || "—"}
-                  </Text>
-                  <Text style={styles.clientMeta} numberOfLines={1}>
-                    {[
-                      article.articleNumber,
-                      showPrice && formatMoney(article[priceKey] || 0),
-                      article.unit,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </Text>
-                </View>
-                <Icon
-                  name="chevron-right"
-                  size={20}
-                  color={mutedInk(theme.content)}
-                />
-              </TouchableOpacity>
-            ))
-          )}
-        </ScrollView>
       )}
-    </BottomSheet>
+    />
   );
 }

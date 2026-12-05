@@ -25,8 +25,19 @@ jest.mock("@react-navigation/native", () => {
     useFocusEffect: (cb) => React.useEffect(cb, [cb]),
   };
 });
-jest.mock("../../../../components/common/BackButton/BackButton", () => ({
-  BackButton: () => null,
+// The header's round ✓ reduced to a button labelled with its save label.
+jest.mock("../../../../components/common/ScreenHeader/ScreenHeader", () => ({
+  ScreenHeader: ({ onSave, saveLabel }) => {
+    const { Text, TouchableOpacity } = require("react-native");
+    return onSave ? (
+      <TouchableOpacity onPress={onSave}>
+        <Text>{saveLabel}</Text>
+      </TouchableOpacity>
+    ) : null;
+  },
+}));
+jest.mock("../../../../components/common/BottomBar/BottomBar", () => ({
+  BottomBar: () => null,
 }));
 jest.mock("../../../../contexts/FeedbackContext", () => ({
   useFeedback: () => ({ showSuccess: jest.fn() }),

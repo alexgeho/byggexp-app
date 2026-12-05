@@ -7,12 +7,14 @@ import {
   TextInput,
   ScrollView,
   Alert,
-  ActivityIndicator,
   Animated,
   Keyboard,
   Modal,
 } from "react-native";
 import { Toggle } from "../../../components/common/ui/Toggle";
+import { Loader } from "../../../components/common/ui/Loader";
+import { EmptyState } from "../../../components/common/ui/EmptyState";
+import { Button } from "../../../components/common/ui/Button";
 import { PillRow } from "../../../components/common/ui/Pills";
 import { useTheme } from "../../../theme/ThemeContext";
 import { useNavigation, useRoute } from "@react-navigation/native";
@@ -35,7 +37,6 @@ import {
   userService,
   companyService,
 } from "../../../services";
-import { BackButton } from "../../../components/common/BackButton/BackButton";
 import { ScreenHeader } from "../../../components/common/ScreenHeader/ScreenHeader";
 import { BottomBar } from "../../../components/common/BottomBar/BottomBar";
 import { shiftLocationPolicy } from "../../../config/shiftLocationPolicy";
@@ -52,7 +53,6 @@ import {
 } from "../../../utils/shiftSchedule";
 import { canCreateProjects } from "../../../utils/userRoles";
 
-import FloatingActionButton from "../../../components/common/FloatingActionButton/FloatingActionButton";
 import { PeoplePicker } from "../../../components/common/PeoplePicker/PeoplePicker";
 import { ToolPicker } from "../../../components/common/ToolPicker/ToolPicker";
 import { DatePickerSheet } from "../../../components/common/DateField/DateField";
@@ -555,28 +555,14 @@ export default function CreateProjectScreen() {
     return (
       <View style={styles.screen}>
         <View style={styles.pageContainer}>
-          <View style={styles.header}>
-            <BackButton
-              onPress={() => navigation.goBack()}
-              iconSource={require("../../../assets/Arrow-left.png")}
-            />
+          <ScreenHeader
+            title={
+              tripOrder ? t("korjournal.newTrip") : t("createProject.title")
+            }
+            onBack={() => navigation.goBack()}
+          />
 
-            <Text
-              style={[
-                styles.headerTitle,
-                { fontFamily: theme.text.fontFamily["semiBold"] },
-              ]}
-            >
-              {tripOrder ? t("korjournal.newTrip") : t("createProject.title")}
-            </Text>
-
-            <View style={styles.placeholder} />
-          </View>
-
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#0091FF" />
-            <Text style={styles.loadingText}>{t("common.loading")}</Text>
-          </View>
+          <Loader />
         </View>
       </View>
     );
@@ -598,16 +584,14 @@ export default function CreateProjectScreen() {
   if (!allowedToCreate) {
     return (
       <View style={styles.accessDeniedContainer}>
-        <Text style={styles.accessDeniedText}>{t("access.denied")}</Text>
-        <Text style={styles.accessDeniedSubtext}>
-          {t("access.onlyCompanyAdminsCreateProjects")}
-        </Text>
-        <TouchableOpacity
-          style={styles.backButton}
+        <EmptyState
+          title={t("access.denied")}
+          subtitle={t("access.onlyCompanyAdminsCreateProjects")}
+        />
+        <Button
+          title={t("common.goBack")}
           onPress={() => navigation.goBack()}
-        >
-          <Text style={styles.backButtonText}>{t("common.goBack")}</Text>
-        </TouchableOpacity>
+        />
       </View>
     );
   }
@@ -617,34 +601,13 @@ export default function CreateProjectScreen() {
     <View style={styles.screen}>
       <View style={styles.pageContainer}>
         {/* HEADER ======================================= */}
-        <View style={styles.header}>
-          <BackButton
-            onPress={() => navigation.goBack()}
-            iconSource={require("../../../assets/Arrow-left.png")}
-          />
-          <Text
-            style={[
-              styles.headerTitle,
-              { fontFamily: theme.text.fontFamily["semiBold"] },
-            ]}
-          >
-            {tripOrder ? t("korjournal.newTrip") : t("createProject.title")}
-          </Text>
-
-          {/* FloatingActionButton ======================================= */}
-          <FloatingActionButton
-            accessibilityLabel={t("common.save")}
-            onPress={createProject}
-            disabled={saving}
-            renderContent={() =>
-              saving ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
-              ) : (
-                <Icon name="check" size={24} color="#FFFFFF" />
-              )
-            }
-          />
-        </View>
+        <ScreenHeader
+          title={tripOrder ? t("korjournal.newTrip") : t("createProject.title")}
+          onBack={() => navigation.goBack()}
+          onSave={createProject}
+          saving={saving}
+          saveLabel={t("common.save")}
+        />
 
         <ScrollView
           style={styles.contentScroll}
@@ -990,6 +953,7 @@ export default function CreateProjectScreen() {
           >
             <View style={styles.sheetContainer}>
               <ScreenHeader
+                standalone
                 title={t("createProject.workHoursShort", "Arbetspass")}
                 onBack={() => setShowShiftSheet(false)}
               />
@@ -1210,6 +1174,7 @@ export default function CreateProjectScreen() {
       >
         <View style={styles.sheetContainer}>
           <ScreenHeader
+            standalone
             title={t("createProject.economySection")}
             onBack={() => setShowEconomySheet(false)}
           />

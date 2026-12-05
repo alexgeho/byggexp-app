@@ -1,16 +1,10 @@
 import React, { useMemo } from "react";
-import {
-  DeviceEventEmitter,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { DeviceEventEmitter, ScrollView, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
-import Icon from "react-native-vector-icons/Feather";
 import { Screen } from "../../components/common/Screen/Screen";
 import { BottomBar } from "../../components/common/BottomBar/BottomBar";
+import { Button } from "../../components/common/ui/Button";
 import { openWelcomeTour } from "../../components/common/WelcomeSlides/WelcomeSlides";
 import { clearOnboardingDismissed } from "../../utils/onboardingStorage";
 import { createStyles } from "./HelpGuideScreen.styles";
@@ -55,50 +49,20 @@ export default function HelpGuideScreen() {
             {t("guide.intro")}
           </Text>
 
-          <TouchableOpacity
-            style={[
-              styles.replayButton,
-              { backgroundColor: theme.colors.primary },
-            ]}
+          <Button
+            style={styles.replayButton}
+            icon="play-circle"
+            title={t("guide.replayTour")}
             onPress={openWelcomeTour}
-            activeOpacity={0.85}
-          >
-            <Icon name="play-circle" size={18} color={theme.content.onAccent} />
-            <Text
-              style={[
-                styles.replayButtonText,
-                { fontFamily: theme.text.fontFamily.semiBold },
-              ]}
-            >
-              {t("guide.replayTour")}
-            </Text>
-          </TouchableOpacity>
+          />
 
-          <TouchableOpacity
-            style={[
-              styles.replayButton,
-              {
-                backgroundColor: "transparent",
-                borderWidth: 1,
-                borderColor: theme.colors.primary,
-              },
-            ]}
+          <Button
+            variant="outline"
+            style={styles.replayButton}
+            icon="check-circle"
+            title={t("guide.replayChecklist", "Visa Kom igång igen")}
             onPress={reopenChecklist}
-            activeOpacity={0.85}
-          >
-            <Icon name="check-circle" size={18} color={theme.colors.primary} />
-            <Text
-              style={[
-                styles.replayButtonText,
-                {
-                  color: theme.colors.primary,
-                  fontFamily: theme.text.fontFamily.semiBold,
-                },
-              ]}
-            >
-              {t("guide.replayChecklist", "Visa Kom igång igen")}
-            </Text>
-          </TouchableOpacity>
+          />
         </View>
 
         {SECTIONS.map((section) => {

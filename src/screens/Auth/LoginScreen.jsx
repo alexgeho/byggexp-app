@@ -4,7 +4,6 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  ActivityIndicator,
   KeyboardAvoidingView,
   ScrollView,
   Platform,
@@ -14,6 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { styles } from "./LoginScreen.styles";
 import Icon from "react-native-vector-icons/Feather";
 import { useTranslation } from "react-i18next";
+import { Button } from "../../components/common/ui/Button";
 import AuthContext from "../../contexts/AuthContext";
 import { useFeedback } from "../../contexts/FeedbackContext";
 import { useTheme } from "../../theme/ThemeContext";
@@ -150,18 +150,12 @@ export default function LoginScreen({ navigation }) {
               </TouchableOpacity>
             </View>
 
-            <TouchableOpacity
+            <Button
+              style={styles.button}
+              title={t("auth.logIn")}
               onPress={handleLogin}
-              disabled={isLoading}
-              activeOpacity={0.85}
-              style={[styles.button, isLoading && styles.buttonDisabled]}
-            >
-              {isLoading ? (
-                <ActivityIndicator color="#ffffff" />
-              ) : (
-                <Text style={styles.buttonText}>{t("auth.logIn")}</Text>
-              )}
-            </TouchableOpacity>
+              loading={isLoading}
+            />
 
             <TouchableOpacity
               onPress={() =>

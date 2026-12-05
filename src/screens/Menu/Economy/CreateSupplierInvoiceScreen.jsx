@@ -16,6 +16,7 @@ import {
   FieldRow,
 } from "../../../components/common/FieldRow/FieldRow";
 import { Button, FormHeader, FormScreen } from "../../../components/common/ui";
+import { formBottomClearance } from "../../../components/common/ui/FormScreen";
 import { layout } from "../../../theme/spacing";
 import { getApiErrorMessage } from "../../../utils/apiError";
 import { pickUploadAssets } from "../../../utils/uploadPicker";
@@ -312,7 +313,7 @@ function createStyles(theme) {
     content: {
       paddingHorizontal: layout.formGutter,
       paddingTop: layout.headerToContent,
-      paddingBottom: 40,
+      paddingBottom: formBottomClearance,
       gap: layout.betweenCards * 2,
     },
   });

@@ -1,11 +1,6 @@
 import { StyleSheet } from "react-native";
-import {
-  standardScreenContainer,
-  standardScreenHeader,
-  standardScreenHeaderPlaceholder,
-} from "../../../styles/screenLayout";
+import { standardScreenContainer } from "../../../styles/screenLayout";
 import { radius } from "../../../theme/tokens";
-import { onDark } from "../../../theme/colorUtils";
 
 // Floating label motion for the 62pt field rows (same spec as the shared
 // FieldRow): empty = placeholder grey, centred; filled/focused = small
@@ -38,26 +33,6 @@ export const createStyles = (c) =>
     contentScrollContent: {
       paddingBottom: 140,
       gap: 12,
-    },
-    loadingText: {
-      color: onDark(c, c.textMuted, "#000000"),
-    },
-    loadingContainer: {
-      flex: 1,
-      justifyContent: "center",
-      alignItems: "center",
-    },
-    header: {
-      ...standardScreenHeader,
-    },
-    placeholder: {
-      ...standardScreenHeaderPlaceholder,
-    },
-    headerTitle: {
-      color: c.textPrimary,
-      fontSize: 17,
-      fontWeight: "600",
-      textAlign: "center",
     },
     formSectionTitle: {
       color: c.textSecondary,
@@ -411,18 +386,6 @@ export const createStyles = (c) =>
       textAlignVertical: "top",
       color: c.textPrimary,
     },
-    createButton: {
-      backgroundColor: "#0091FF",
-      padding: 16,
-      borderRadius: 10,
-      alignItems: "center",
-      marginBottom: 100,
-    },
-    createButtonText: {
-      color: "#ffffff",
-      fontSize: 16,
-      fontWeight: "bold",
-    },
     modalButtons: {
       flexDirection: "row",
       justifyContent: "space-between",
@@ -434,33 +397,6 @@ export const createStyles = (c) =>
       alignItems: "center",
       padding: 24,
       backgroundColor: c.background,
-    },
-    accessDeniedText: {
-      fontSize: 24,
-      fontWeight: "bold",
-      color: c.textPrimary,
-      marginBottom: 12,
-    },
-    accessDeniedSubtext: {
-      fontSize: 16,
-      color: c.textMuted,
-      textAlign: "center",
-      marginBottom: 32,
-    },
-    backButton: {
-      backgroundColor: c.accent,
-      paddingVertical: 15,
-      paddingHorizontal: 40,
-      borderRadius: 999,
-      alignItems: "center",
-      justifyContent: "center",
-      alignSelf: "stretch",
-    },
-    backButtonText: {
-      color: "#ffffff",
-      fontSize: 17,
-      fontWeight: "700",
-      textAlign: "center",
     },
     mapModalScreen: {
       flex: 1,
@@ -478,25 +414,6 @@ export const createStyles = (c) =>
       gap: 12,
       paddingBottom: 16,
     },
-    mapTopBar: {
-      ...standardScreenHeader,
-    },
-    mapModalTitle: {
-      color: c.textPrimary,
-      fontSize: 17,
-      textAlign: "center",
-      fontWeight: "600",
-    },
-    mapSearchInputCard: {
-      minHeight: 60,
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 10,
-      borderRadius: 20,
-      borderWidth: 0,
-      backgroundColor: c.surface,
-      paddingHorizontal: 16,
-    },
     mapUseCurrentRow: {
       minHeight: 44,
       flexDirection: "row",
@@ -508,12 +425,6 @@ export const createStyles = (c) =>
     mapUseCurrentText: {
       fontSize: 15,
       fontWeight: "500",
-    },
-    mapSearchInput: {
-      flex: 1,
-      color: c.textPrimary,
-      fontSize: 16,
-      paddingVertical: 16,
     },
     mapSuggestionsCard: {
       // Theme surface: white suggestions on the dark theme hid white text.
@@ -551,14 +462,6 @@ export const createStyles = (c) =>
       color: c.textPrimary,
       fontSize: 14,
       lineHeight: 20,
-    },
-    mapSuggestionsEmptyText: {
-      color: c.textMuted,
-      fontSize: 14,
-      lineHeight: 20,
-    },
-    mapSuggestionsEmptyState: {
-      paddingVertical: 10,
     },
     mapBottomPanel: {
       // Was a hardcoded near-white: on the dark theme it made a light slab
@@ -631,22 +534,5 @@ export const createStyles = (c) =>
       width: "100%",
       height: 44,
       marginTop: 2,
-    },
-    mapChooseLocationButton: {
-      width: "100%",
-      minHeight: 52,
-      borderRadius: 16,
-      backgroundColor: "#0091FF",
-      alignItems: "center",
-      justifyContent: "center",
-      paddingHorizontal: 18,
-    },
-    mapChooseLocationButtonDisabled: {
-      opacity: 0.45,
-    },
-    mapChooseLocationButtonText: {
-      color: "#FFFFFF",
-      fontSize: 15,
-      fontWeight: "600",
     },
   });

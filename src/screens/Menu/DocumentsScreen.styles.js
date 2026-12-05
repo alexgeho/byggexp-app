@@ -1,20 +1,8 @@
 import { StyleSheet } from "react-native";
-import { standardScreenContainer } from "../../styles/screenLayout";
 
 // Extracted from DocumentsScreen.jsx — themed style factory (c = theme.content).
 export const createStyles = (c) =>
   StyleSheet.create({
-    centeredContainer: {
-      ...standardScreenContainer,
-      backgroundColor: c.background,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    statusText: {
-      marginTop: 12,
-      fontSize: 15,
-      color: c.textMuted,
-    },
     scrollContainer: {
       flex: 1,
       width: "100%",
@@ -108,15 +96,6 @@ export const createStyles = (c) =>
     // DocumentListItem cards, 12 apart (layout.betweenCards).
     documentList: {
       gap: 12,
-    },
-    emptySection: {
-      paddingHorizontal: 18,
-      paddingVertical: 20,
-    },
-    emptySectionText: {
-      color: c.textMuted,
-      fontSize: 14,
-      lineHeight: 20,
     },
     logoutButtonText: {
       color: "#FFFFFF",

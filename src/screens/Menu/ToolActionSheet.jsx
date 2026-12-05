@@ -1,12 +1,6 @@
 import React, { useContext, useMemo, useState } from "react";
 import { formatYmdTime } from "../../utils/dateLocale";
-import {
-  ActivityIndicator,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { createStyles } from "./ToolActionSheet.styles";
 import { useTheme } from "../../theme/ThemeContext";
 import { useTranslation } from "react-i18next";
@@ -14,6 +8,8 @@ import AuthContext from "../../contexts/AuthContext";
 import { toolService } from "../../services";
 import { BottomSheet } from "../../components/common/BottomSheet/BottomSheet";
 import { Badge } from "../../components/common/ui/Badge";
+import { Loader } from "../../components/common/ui/Loader";
+import { Button } from "../../components/common/ui/Button";
 import { TOOL_STATUS_BADGE_KEYS } from "../../components/common/ToolListCard/ToolListCard";
 import { useCardStyles } from "../../styles/cards";
 
@@ -93,39 +89,21 @@ export default function ToolActionSheet({ visible, tool, onClose, onUpdated }) {
       </View>
 
       <View style={styles.actions}>
-        {!heldByMe ? (
-          <TouchableOpacity
-            style={styles.primaryBtn}
-            disabled={busy}
-            onPress={() => run({ toUserId: myId })}
-          >
-            {busy ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text style={styles.primaryText}>{t("toolScan.takeOver")}</Text>
-            )}
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity
-            style={styles.primaryBtn}
-            disabled={busy}
-            onPress={() => run({ toUserId: "" })}
-          >
-            {busy ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text style={styles.primaryText}>{t("toolScan.return")}</Text>
-            )}
-          </TouchableOpacity>
-        )}
-        <TouchableOpacity style={styles.secondaryBtn} onPress={loadHistory}>
-          <Text style={styles.secondaryText}>
-            {history ? t("toolScan.hideHistory") : t("toolScan.history")}
-          </Text>
-        </TouchableOpacity>
+        <Button
+          style={styles.primaryBtn}
+          loading={busy}
+          title={heldByMe ? t("toolScan.return") : t("toolScan.takeOver")}
+          onPress={() => run({ toUserId: heldByMe ? "" : myId })}
+        />
+        <Button
+          variant="outline"
+          style={styles.secondaryBtn}
+          title={history ? t("toolScan.hideHistory") : t("toolScan.history")}
+          onPress={loadHistory}
+        />
       </View>
 
-      {loadingHistory ? <ActivityIndicator color="#0785F4" /> : null}
+      {loadingHistory ? <Loader inline /> : null}
       {history ? (
         <ScrollView style={styles.historyBox}>
           {history.length === 0 ? (
@@ -146,9 +124,11 @@ export default function ToolActionSheet({ visible, tool, onClose, onUpdated }) {
         </ScrollView>
       ) : null}
 
-      <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
-        <Text style={styles.closeText}>{t("createProject.close")}</Text>
-      </TouchableOpacity>
+      <Button
+        variant="outline"
+        title={t("createProject.close")}
+        onPress={onClose}
+      />
     </BottomSheet>
   );
 }

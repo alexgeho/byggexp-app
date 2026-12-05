@@ -7,11 +7,11 @@ import { useTranslation } from "react-i18next";
 import { useFeedback } from "../../contexts/FeedbackContext";
 import { checklistService, projectService } from "../../services";
 import { Screen } from "../../components/common/Screen/Screen";
+import { BottomBar } from "../../components/common/BottomBar/BottomBar";
 import { FieldCard, FieldRow } from "../../components/common/FieldRow/FieldRow";
 import { ProjectPicker } from "../../components/common/ProjectPicker/ProjectPicker";
 import {
   Button,
-  HeaderCheckButton,
   SectionTitle,
 } from "../../components/common/ui";
 import { layout, space } from "../../theme/spacing";
@@ -191,14 +191,10 @@ export default function NewEgenkontrollScreen() {
     <Screen
       title={t("egenkontroll.new")}
       onBack={() => navigation.goBack()}
-      right={
-        <HeaderCheckButton
-          onPress={save}
-          loading={saving}
-          disabled={!canSave}
-          accessibilityLabel={t("common.save")}
-        />
-      }
+      onSave={save}
+      saving={saving}
+      saveDisabled={!canSave}
+      saveLabel={t("common.save")}
     >
       <ScrollView
         style={{ flex: 1 }}
@@ -310,6 +306,12 @@ export default function NewEgenkontrollScreen() {
           setPickerOpen(false);
           setProjectId(project ? getEntityId(project) : NEW_PROJECT);
         }}
+      />
+
+      <BottomBar
+        onLeftPress={() => navigation.navigate("Main")}
+        onRightPress={() => navigation.navigate("Menu")}
+        showAddButton={false}
       />
     </Screen>
   );

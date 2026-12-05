@@ -1,10 +1,6 @@
 import { StyleSheet } from "react-native";
 import { radius, size } from "../../../theme/tokens";
-import {
-  standardScreenContainer,
-  standardScreenHeader,
-  standardScreenHeaderPlaceholder,
-} from "../../../styles/screenLayout";
+import { standardScreenContainer } from "../../../styles/screenLayout";
 import { onDark } from "../../../theme/colorUtils";
 
 export const createStyles = (c) =>
@@ -12,29 +8,6 @@ export const createStyles = (c) =>
     container: {
       ...standardScreenContainer,
       backgroundColor: c.background,
-    },
-    header: {
-      ...standardScreenHeader,
-    },
-    placeholder: {
-      ...standardScreenHeaderPlaceholder,
-    },
-    backButton: {
-      padding: 16,
-      backgroundColor: c.surfaceMuted,
-      borderRadius: 9999,
-      borderWidth: 1,
-      borderColor: c.border,
-    },
-    backIcon: {
-      width: 20,
-      height: 20,
-    },
-    headerTitle: {
-      color: c.textPrimary,
-      fontSize: 17,
-      fontWeight: "600",
-      textAlign: "center",
     },
     contentScroll: {
       flex: 1,
@@ -141,31 +114,6 @@ export const createStyles = (c) =>
     exportSelector: {
       width: "100%",
       marginBottom: 8,
-    },
-    /* "Summera" in the header — a level-4 setting: outlined, not filled, so
-       the day's blue button stays the only solid blue on the screen. */
-    headerSelectButton: {
-      height: 44,
-      minWidth: 72,
-      paddingHorizontal: 16,
-      borderRadius: 999,
-      alignItems: "center",
-      justifyContent: "center",
-      borderWidth: size.border,
-      borderColor: c.border,
-      backgroundColor: c.surface,
-    },
-    headerSelectButtonActive: {
-      borderColor: "#0785F4",
-      backgroundColor: onDark(c, c.accentSoft, "#E8F1FB"),
-    },
-    headerSelectText: {
-      fontSize: 15,
-      fontWeight: "600",
-      color: onDark(c, c.textPrimary, "#0785F4"),
-    },
-    headerSelectTextActive: {
-      color: "#0785F4",
     },
     /* Hint shown above the calendar while in select mode */
     selectModeHint: {
@@ -937,11 +885,6 @@ export const createStyles = (c) =>
       lineHeight: 18,
       paddingHorizontal: 8,
     },
-    loadingContainer: {
-      flex: 1,
-      justifyContent: "center",
-      alignItems: "center",
-    },
     emptyMonthText: {
       color: c.textMuted,
       textAlign: "center",
@@ -1005,14 +948,6 @@ export const createStyles = (c) =>
     },
     exportButtonTextActive: {
       fontWeight: "600",
-    },
-    exportMainButton: {
-      width: "100%",
-      height: size.control,
-      backgroundColor: "#0091FF",
-      borderRadius: radius.control,
-      alignItems: "center",
-      justifyContent: "center",
     },
     datePickerCard: {
       backgroundColor: c.surface,
@@ -1183,11 +1118,6 @@ export const createStyles = (c) =>
     },
     exportMainButtonDisabled: {
       opacity: 0.7,
-    },
-    exportMainButtonText: {
-      fontSize: 18,
-      color: "#FFFFFF",
-      fontWeight: "600",
     },
     monthOption: {
       paddingHorizontal: 16,

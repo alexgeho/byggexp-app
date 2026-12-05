@@ -1,8 +1,5 @@
 import { StyleSheet } from "react-native";
-import {
-  standardScreenContainer,
-  standardScreenHeader,
-} from "../../styles/screenLayout";
+import { standardScreenContainer } from "../../styles/screenLayout";
 
 export function createStyles(theme) {
   const c = theme.content;
@@ -28,30 +25,6 @@ export function createStyles(theme) {
     },
     scrollContent: {
       paddingBottom: 140,
-    },
-
-    header: {
-      ...standardScreenHeader,
-      // Left-align with a gap so the title sits clear of the back button
-      // (instead of space-between crowding it against the arrow).
-      justifyContent: "flex-start",
-      gap: 16,
-    },
-
-    headerCentered: {
-      justifyContent: "space-between",
-      gap: 0,
-    },
-
-    title: {
-      // Figma: DM Sans 600, 17px.
-      fontSize: 17,
-      fontFamily: theme.text.fontFamily.semiBold,
-      color: c.textPrimary,
-    },
-
-    placeholder: {
-      width: 44,
     },
 
     themeContainer: {

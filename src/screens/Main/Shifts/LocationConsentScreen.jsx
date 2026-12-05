@@ -1,11 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   Image,
   Linking,
   Platform,
-  Pressable,
   ScrollView,
   Text,
   View,
@@ -15,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { Screen } from "../../../components/common/Screen/Screen";
+import { Button } from "../../../components/common/ui/Button";
 import { createStyles } from "./LocationConsentScreen.styles";
 import { useTheme } from "../../../theme/ThemeContext";
 import {
@@ -218,30 +217,13 @@ export default function LocationConsentScreen() {
       </ScrollView>
 
       <View style={styles.footer}>
-        <Pressable
-          style={[
-            styles.primaryButton,
-            { backgroundColor: theme.colors.primary },
-            requesting && styles.buttonDisabled,
-          ]}
+        <Button
+          title={t("locationConsent.enable", {
+            defaultValue: "Continue",
+          })}
           onPress={handleEnable}
-          disabled={requesting}
-        >
-          {requesting ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
-          ) : (
-            <Text
-              style={[
-                styles.primaryButtonText,
-                { fontFamily: theme.text.fontFamily.semiBold },
-              ]}
-            >
-              {t("locationConsent.enable", {
-                defaultValue: "Continue",
-              })}
-            </Text>
-          )}
-        </Pressable>
+          loading={requesting}
+        />
       </View>
     </Screen>
   );

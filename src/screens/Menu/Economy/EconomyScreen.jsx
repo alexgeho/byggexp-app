@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, View, Text, TouchableOpacity } from "react-native";
-import Icon from "react-native-vector-icons/Feather";
+import { Alert } from "react-native";
 import {
   useFocusEffect,
   useNavigation,
@@ -12,7 +11,8 @@ import { EntityListScreen } from "../../../components/common/EntityListScreen/En
 import { PillRow } from "../../../components/common/ui/Pills";
 import { formatYmd } from "../../../utils/dateLocale";
 import { sortByNewest } from "../../../utils/sortByNewest";
-import { createStyles, statusToneColors } from "./EconomyScreen.styles";
+import { statusToneColors } from "./EconomyScreen.styles";
+import { ListCard } from "../../../components/common/ListCard/ListCard";
 import { downloadAndShareDocument } from "../../../utils/documentPreview";
 import { API_BASE_URL } from "../../../config/env";
 import { useTheme } from "../../../theme/ThemeContext";
@@ -32,6 +32,13 @@ const INVOICE_STATUS_TONE = {
   overdue: "bad",
   cancelled: "draft",
 };
+// A status's tone → the shared Badge colour (the pills above use the same).
+const BADGE_TONE = {
+  draft: "neutral",
+  sent: "accent",
+  ok: "success",
+  bad: "danger",
+};
 const OFFER_FILTER_ORDER = ["draft", "sent", "accepted", "rejected"];
 const INVOICE_FILTER_ORDER = ["draft", "sent", "paid", "overdue", "cancelled"];
 
@@ -40,7 +47,6 @@ export default function EconomyScreen() {
   const navigation = useNavigation();
   const { t } = useTranslation();
   const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme.content), [theme.content]);
 
   // Offers and invoices are separate entities with their own routes; the route
   // fixes which one this screen is. There is no in-screen switch any more.
@@ -352,55 +358,30 @@ export default function EconomyScreen() {
       : item.dueDate
         ? `${t("economy.due")} ${formatYmd(item.dueDate)}`
         : "";
-    // Pushed to the company's Fortnox (own line, so the amount keeps its
-    // place); errors are the admin's business, not shown here.
+    // Pushed to the company's Fortnox; errors are the admin's business,
+    // not shown here.
     const inFortnox = !isOffers && item.fortnoxStatus === "sent";
 
+    // The list card of the app (owner 05.12): customer + status badge, the
+    // amount and date in the accent line, the number under it. A tap opens
+    // the document's action sheet.
     return (
-      <TouchableOpacity
+      <ListCard
         key={id}
-        style={styles.card}
-        activeOpacity={0.85}
         onPress={() => setActionItem(item)}
-      >
-        {/* Two lines: who it is on top, when and how much under it. */}
-        <View style={styles.cardInfo}>
-          <View style={styles.cardLine}>
-            <Text style={styles.cardNo}>
-              {isOffers ? t("economy.offerNo") : t("economy.invoiceNo")} #
-              {number}
-            </Text>
-            <Text style={styles.cardCustomer} numberOfLines={1}>
-              {customer}
-            </Text>
-          </View>
-          <View style={styles.cardLine}>
-            <Text style={styles.cardMeta} numberOfLines={1}>
-              {dateLabel}
-            </Text>
-            <Text style={[styles.cardAmount, styles[`amount_${tone}`]]}>
-              {formatMoney(amount, { whole: true })}
-            </Text>
-          </View>
-          {inFortnox ? (
-            <Text style={styles.cardMeta} numberOfLines={1}>
-              {t("economy.sentToFortnox")}
-            </Text>
-          ) : null}
-        </View>
-
-        {/* Overflow menu: a vertical ⋮ in the card's top-right corner, where
-            Material puts it, inside a full 48dp target. The badge and the
-            amount keep clear of it. */}
-        <TouchableOpacity
-          style={styles.cardMore}
-          onPress={() => setActionItem(item)}
-          accessibilityRole="button"
-          accessibilityLabel={t("common.more", "Mer")}
-        >
-          <Icon name="more-vertical" size={26} color="#9AA6B2" />
-        </TouchableOpacity>
-      </TouchableOpacity>
+        title={customer}
+        badgeLabel={t(`economy.${statusNs}.${status}`, status)}
+        badgeTone={BADGE_TONE[tone]}
+        line2={[formatMoney(amount, { whole: true }), dateLabel]
+          .filter(Boolean)
+          .join(" · ")}
+        line3={[
+          `${isOffers ? t("economy.offerNo") : t("economy.invoiceNo")} #${number}`,
+          inFortnox && t("economy.sentToFortnox"),
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      />
     );
   };
 

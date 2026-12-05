@@ -1,8 +1,5 @@
 import { StyleSheet } from "react-native";
-import {
-  standardScreenContainer,
-  standardScreenHeader,
-} from "../../../styles/screenLayout";
+import { standardScreenContainer } from "../../../styles/screenLayout";
 import { layout } from "../../../theme/spacing";
 
 export const createStyles = (c) =>
@@ -10,21 +7,6 @@ export const createStyles = (c) =>
     container: {
       ...standardScreenContainer,
       backgroundColor: c.background,
-    },
-    header: {
-      ...standardScreenHeader,
-    },
-    monthLabel: {
-      flex: 1,
-      marginHorizontal: 12,
-      textAlign: "center",
-      color: c.textPrimary,
-      fontSize: 17,
-      fontFamily: "DMSans-SemiBold",
-    },
-    // As wide as the back button, so the title is centred on the screen.
-    headerSide: {
-      width: 44,
     },
     viewRow: {
       paddingVertical: 10,
@@ -54,11 +36,5 @@ export const createStyles = (c) =>
       backgroundColor: c.surface,
       borderRadius: 16,
       overflow: "hidden",
-    },
-    centered: {
-      flex: 1,
-      alignItems: "center",
-      justifyContent: "center",
-      padding: 24,
     },
   });

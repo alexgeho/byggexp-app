@@ -3,17 +3,16 @@ import {
   Platform,
   StyleSheet,
   Text,
-  TouchableOpacity,
   useWindowDimensions,
   View,
 } from "react-native";
 import { Picker } from "@react-native-picker/picker";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "../../../theme/ThemeContext";
-import { radius, size } from "../../../theme/tokens";
 import { getDateLocale } from "../../../utils/dateLocale";
 import { getMonthDateRange } from "../../../utils/shifts";
 import { BottomSheet } from "../BottomSheet/BottomSheet";
+import { Button } from "../ui/Button";
 
 const MONTHS = Array.from({ length: 12 }, (_, index) =>
   String(index + 1).padStart(2, "0"),
@@ -152,9 +151,7 @@ export function PeriodWheels({ from, to, onChange }) {
 // the day"). `from` and `to` are day keys (YYYY-MM-DD); with nothing chosen
 // yet the sheet opens on the current month, first day to last.
 export function PeriodSheet({ visible, from, to, onChange, onApply, onClose }) {
-  const { theme } = useTheme();
   const { t } = useTranslation();
-  const styles = useMemo(() => createStyles(theme.content), [theme.content]);
   const fromDay = DAY_KEY.test(from || "")
     ? from
     : getMonthDateRange(thisMonth()).from;
@@ -175,14 +172,11 @@ export function PeriodSheet({ visible, from, to, onChange, onApply, onClose }) {
     >
       <PeriodWheels from={fromDay} to={toDay} onChange={emit} />
 
-      <TouchableOpacity
+      <Button
         testID="period-apply"
-        style={styles.apply}
+        title={t("shifts.applyPeriod")}
         onPress={onApply}
-        activeOpacity={0.85}
-      >
-        <Text style={styles.applyText}>{t("shifts.applyPeriod")}</Text>
-      </TouchableOpacity>
+      />
     </BottomSheet>
   );
 }
@@ -235,18 +229,5 @@ const createStyles = (c) =>
     wheelItem: {
       color: c.textPrimary,
       fontSize: 16,
-    },
-    apply: {
-      width: "100%",
-      height: size.control,
-      backgroundColor: "#0091FF",
-      borderRadius: radius.control,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    applyText: {
-      fontSize: 18,
-      color: "#FFFFFF",
-      fontWeight: "600",
     },
   });

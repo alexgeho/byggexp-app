@@ -1,11 +1,12 @@
 import React, { useCallback, useContext, useMemo, useState } from "react";
-import { Alert, Text, TouchableOpacity, View } from "react-native";
+import { Alert, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import AuthContext from "../../contexts/AuthContext";
 import { useTheme } from "../../theme/ThemeContext";
 import { projectService, toolService } from "../../services";
 import { EntityListScreen } from "../../components/common/EntityListScreen/EntityListScreen";
+import { HeaderTextButton } from "../../components/common/ScreenHeader/HeaderTextButton";
 import {
   ToolListCard,
   getEffectiveToolStatus,
@@ -186,15 +187,13 @@ export default function ToolsScreen() {
         }
         addScreen={canManageTools(user?.role) ? "CreateTool" : undefined}
         headerRight={
-          <TouchableOpacity
-            style={styles.scanButton}
+          <HeaderTextButton
+            title={t("tools.scan")}
             onPress={() => {
               setScanError("");
               setScannerOpen(true);
             }}
-          >
-            <Text style={styles.scanButtonText}>{t("tools.scan")}</Text>
-          </TouchableOpacity>
+          />
         }
         beforeList={
           <View style={styles.searchContainer}>

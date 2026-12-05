@@ -5,42 +5,22 @@ import { layout } from "../../theme/spacing";
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0B1723",
-  },
-  actionsRow: {
-    width: "100%",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 12,
-    paddingBottom: 12,
   },
   content: {
     flex: 1,
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
     // Clearance for the floating home · share · menu bar.
     paddingBottom: layout.listBottom,
   },
-  fileName: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    lineHeight: 22,
-    textAlign: "center",
-    marginBottom: 12,
-    paddingHorizontal: 44,
-  },
   previewCard: {
     flex: 1,
-    backgroundColor: "rgba(255,255,255,0.08)",
-    borderRadius: 24,
+    borderRadius: 16,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.12)",
   },
   imagePreview: {
     width: "100%",
     height: "100%",
-    backgroundColor: "#0B1723",
   },
   webview: {
     flex: 1,
@@ -59,12 +39,10 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   unsupportedTitle: {
-    color: "#FFFFFF",
     fontSize: 20,
     marginBottom: 8,
   },
   unsupportedText: {
-    color: "rgba(255,255,255,0.78)",
     fontSize: 15,
     lineHeight: 22,
     textAlign: "center",

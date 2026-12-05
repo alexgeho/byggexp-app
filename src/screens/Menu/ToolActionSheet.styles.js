@@ -1,5 +1,4 @@
 import { StyleSheet } from "react-native";
-import { radius, size } from "../../theme/tokens";
 
 import { onDark } from "../../theme/colorUtils";
 
@@ -29,25 +28,8 @@ export const createStyles = (c) =>
       fontFamily: "Courier",
     },
     actions: { flexDirection: "row", gap: 12 },
-    primaryBtn: {
-      flex: 2,
-      height: size.control,
-      borderRadius: radius.control,
-      backgroundColor: "#0785F4",
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    primaryText: { color: "#fff", fontSize: 15, fontWeight: "700" },
-    secondaryBtn: {
-      flex: 1,
-      height: size.control,
-      borderRadius: radius.control,
-      borderWidth: 1,
-      borderColor: onDark(c, c.border, "#D8E0E8"),
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    secondaryText: { color: "#0785F4", fontSize: 15, fontWeight: "600" },
+    primaryBtn: { flex: 2 },
+    secondaryBtn: { flex: 1 },
     historyBox: { maxHeight: 200 },
     historyEmpty: { color: onDark(c, c.textMuted, "#94A3B8"), fontSize: 14 },
     historyItem: {
@@ -64,17 +46,5 @@ export const createStyles = (c) =>
       color: onDark(c, c.textMuted, "#94A3B8"),
       fontSize: 12,
       marginTop: 2,
-    },
-    closeBtn: {
-      height: 48,
-      borderRadius: 14,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: onDark(c, c.surfaceMuted, "#F1F5F9"),
-    },
-    closeText: {
-      color: onDark(c, c.textPrimary, "#5F7588"),
-      fontSize: 15,
-      fontWeight: "600",
     },
   });

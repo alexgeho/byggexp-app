@@ -24,10 +24,8 @@ import AuthContext from "../../contexts/AuthContext";
 import { useFeedback } from "../../contexts/FeedbackContext";
 import { useTheme } from "../../theme/ThemeContext";
 import { projectService, toolService, userService } from "../../services";
-import { BackButton } from "../../components/common/BackButton/BackButton";
+import { ScreenHeader } from "../../components/common/ScreenHeader/ScreenHeader";
 import { BottomBar } from "../../components/common/BottomBar/BottomBar";
-import FloatingActionButton from "../../components/common/FloatingActionButton/FloatingActionButton";
-import { standardScreenHeaderPlaceholder } from "../../styles/screenLayout";
 import { createStyles } from "./CreateEmployeeScreen.styles";
 import {
   canManageEmployees,
@@ -432,23 +430,14 @@ export default function CreateEmployeeScreen() {
     return (
       <View style={styles.screen}>
         <View style={styles.pageContainer}>
-          <View style={styles.header}>
-            <BackButton
-              onPress={() => navigation.goBack()}
-              iconSource={require("../../assets/Arrow-left.png")}
-            />
-            <Text
-              style={[
-                styles.headerTitle,
-                { fontFamily: theme.text.fontFamily.semiBold },
-              ]}
-            >
-              {isEditing
+          <ScreenHeader
+            title={
+              isEditing
                 ? t("createEmployee.editTitle")
-                : t("createEmployee.addTitle")}
-            </Text>
-            <View style={standardScreenHeaderPlaceholder} />
-          </View>
+                : t("createEmployee.addTitle")
+            }
+            onBack={() => navigation.goBack()}
+          />
           <View style={styles.accessDeniedContainer}>
             <Text style={styles.accessDeniedText}>{t("access.denied")}</Text>
           </View>
@@ -460,34 +449,18 @@ export default function CreateEmployeeScreen() {
   return (
     <View style={styles.screen}>
       <View style={styles.pageContainer}>
-        <View style={styles.header}>
-          <BackButton
-            onPress={() => navigation.goBack()}
-            iconSource={require("../../assets/Arrow-left.png")}
-          />
-          <Text
-            style={[
-              styles.headerTitle,
-              { fontFamily: theme.text.fontFamily.semiBold },
-            ]}
-          >
-            {isEditing
+        <ScreenHeader
+          title={
+            isEditing
               ? t("createEmployee.editTitle")
-              : t("createEmployee.addTitle")}
-          </Text>
-          <FloatingActionButton
-            accessibilityLabel={t("common.save")}
-            onPress={handleSaveEmployee}
-            disabled={saving || loadingEmployee}
-            renderContent={() =>
-              saving ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
-              ) : (
-                <Icon name="check" size={24} color="#FFFFFF" />
-              )
-            }
-          />
-        </View>
+              : t("createEmployee.addTitle")
+          }
+          onBack={() => navigation.goBack()}
+          onSave={handleSaveEmployee}
+          saving={saving}
+          saveDisabled={loadingEmployee}
+          saveLabel={t("common.save")}
+        />
 
         <ScrollView
           style={styles.contentScroll}
@@ -652,24 +625,11 @@ export default function CreateEmployeeScreen() {
           style={[styles.pickerModalContainer, { paddingTop: insets.top + 8 }]}
           edges={["bottom"]}
         >
-          <View style={styles.pickerModalHeader}>
-            <BackButton
-              backgroundColor={theme.content.surfaceMuted}
-              tint="light"
-              borderColor="#FFFFFF50"
-              onPress={() => setShowRoleModal(false)}
-              iconSource={require("../../assets/Arrow-left.png")}
-            />
-            <Text
-              style={[
-                styles.pickerModalTitle,
-                { fontFamily: theme.text.fontFamily.semiBold },
-              ]}
-            >
-              {t("createEmployee.selectRole")}
-            </Text>
-            <View style={standardScreenHeaderPlaceholder} />
-          </View>
+          <ScreenHeader
+            title={t("createEmployee.selectRole")}
+            onBack={() => setShowRoleModal(false)}
+            style={styles.pickerModalHeader}
+          />
 
           <ScrollView contentContainerStyle={styles.pickerListContent}>
             {roleOptions.map((option, index) => {
@@ -714,24 +674,11 @@ export default function CreateEmployeeScreen() {
           style={[styles.pickerModalContainer, { paddingTop: insets.top + 8 }]}
           edges={["bottom"]}
         >
-          <View style={styles.pickerModalHeader}>
-            <BackButton
-              backgroundColor={theme.content.surfaceMuted}
-              tint="light"
-              borderColor="#FFFFFF50"
-              onPress={() => setShowLanguageModal(false)}
-              iconSource={require("../../assets/Arrow-left.png")}
-            />
-            <Text
-              style={[
-                styles.pickerModalTitle,
-                { fontFamily: theme.text.fontFamily.semiBold },
-              ]}
-            >
-              {t("createEmployee.selectLanguage", "Välj språk")}
-            </Text>
-            <View style={standardScreenHeaderPlaceholder} />
-          </View>
+          <ScreenHeader
+            title={t("createEmployee.selectLanguage", "Välj språk")}
+            onBack={() => setShowLanguageModal(false)}
+            style={styles.pickerModalHeader}
+          />
 
           <ScrollView>
             <LanguageList

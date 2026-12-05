@@ -5,9 +5,8 @@ import { useTranslation } from "react-i18next";
 
 import { articleService } from "../../../services/article.service";
 import { EntityListScreen } from "../../../components/common/EntityListScreen/EntityListScreen";
-import { ListCard } from "../../../components/common/ListCard/ListCard";
+import { ArticleListCard } from "../../../components/common/ArticleListCard/ArticleListCard";
 import { getEntityId } from "../../../utils/entityId";
-import { formatMoney } from "../../../utils/format";
 
 export default function ArticlesScreen() {
   const { t } = useTranslation();
@@ -67,23 +66,7 @@ export default function ArticlesScreen() {
       onDelete={handleDelete}
       emptyText={t("articleForm.emptyList")}
       addScreen="CreateArticle"
-      renderCard={(article) => (
-        <ListCard
-          title={article.name || t("common.noName")}
-          line2={
-            article.priceExclMoms != null
-              ? `${formatMoney(article.priceExclMoms)} / ${article.unit || "st"}`
-              : ""
-          }
-          line3={[
-            article.articleNumber,
-            article.unit || "st",
-            `${article.momsPercent ?? 25}%`,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        />
-      )}
+      renderCard={(article) => <ArticleListCard article={article} />}
     />
   );
 }

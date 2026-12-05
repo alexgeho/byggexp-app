@@ -22,7 +22,7 @@ import { MenuButton } from "../../components/common/MenuButton/MenuButton";
 import AuthContext from "../../contexts/AuthContext";
 import { userService } from "../../services";
 import { BottomBar } from "../../components/common/BottomBar/BottomBar";
-import { BackButton } from "../../components/common/BackButton/BackButton";
+import { ScreenHeader } from "../../components/common/ScreenHeader/ScreenHeader";
 import { createStyles } from "./MenuScreen.styles";
 import useHiddenReportFields from "../../hooks/useHiddenReportFields";
 import { resolveUploadUrl } from "../../utils/shifts";
@@ -623,27 +623,10 @@ export default function MenuScreen() {
 
   return (
     <View style={styles.container}>
-      {/* HEADER */}
-      <View style={styles.header}>
-        <BackButton
-          backgroundColor={"rgb(253 253 253)"}
-          tint={"light"}
-          borderColor="#FFFFFF50"
-          onPress={() => navigation.goBack()}
-          iconSource={require("../../assets/Arrow-left.png")}
-        />
-
-        {/* TITLE */}
-        <Text
-          style={[
-            styles.headerTitle,
-            { fontFamily: theme.text.fontFamily["semiBold"] },
-          ]}
-        >
-          {t("menu.title")}
-        </Text>
-        <View style={styles.placeholder} />
-      </View>
+      <ScreenHeader
+        title={t("menu.title")}
+        onBack={() => navigation.goBack()}
+      />
 
       {/* AVATAR SECTION*/}
       {user && (

@@ -1,7 +1,8 @@
 import React from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { View } from "react-native";
 import { PhotoDateGrid } from "../../../components/common/PhotoDateGrid/PhotoDateGrid";
 import { PeriodTabs } from "../../../components/common/PeriodTabs/PeriodTabs";
+import { EmptyState, Loader } from "../../../components/common/ui";
 import { PersonListItem } from "../../../components/common/PersonListItem/PersonListItem";
 import { getWorkerStatusBadge } from "../../../utils/workerStatusBadge";
 import { useTheme } from "../../../theme/ThemeContext";
@@ -52,17 +53,17 @@ export function ProjectPhotosTab({
   if (loading) {
     return (
       <View style={styles.tabLoading}>
-        <ActivityIndicator color={primaryColor} />
+        <Loader inline />
       </View>
     );
   }
 
   if (!photoSections || !photoSections.length) {
     return (
-      <View style={styles.emptyState}>
-        <Text style={styles.emptyStateTitle}>{t("project.noPhotosTitle")}</Text>
-        <Text style={styles.emptyStateText}>{t("project.noPhotosText")}</Text>
-      </View>
+      <EmptyState
+        title={t("project.noPhotosTitle")}
+        subtitle={t("project.noPhotosText")}
+      />
     );
   }
 
@@ -89,12 +90,10 @@ export function ProjectWorkersTab({
   const { theme } = useTheme();
   if (!workers.length) {
     return (
-      <View style={styles.emptyState}>
-        <Text style={styles.emptyStateTitle}>
-          {t("project.noWorkersTitle")}
-        </Text>
-        <Text style={styles.emptyStateText}>{t("project.noWorkersText")}</Text>
-      </View>
+      <EmptyState
+        title={t("project.noWorkersTitle")}
+        subtitle={t("project.noWorkersText")}
+      />
     );
   }
 

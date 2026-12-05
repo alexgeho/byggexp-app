@@ -1,8 +1,5 @@
 import { StyleSheet } from "react-native";
-import {
-  standardScreenContainer,
-  standardScreenHeader,
-} from "../../../styles/screenLayout";
+import { standardScreenContainer } from "../../../styles/screenLayout";
 import { onDark } from "../../../theme/colorUtils";
 import { radius, size } from "../../../theme/tokens";
 import {
@@ -29,53 +26,12 @@ export const createStyles = (c) =>
       paddingBottom: 140,
       gap: 12,
     },
-    loadingContainer: {
-      flex: 1,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: c.background,
-    },
-    loadingText: {
-      marginTop: 12,
-      color: c.textMuted,
-    },
     accessDeniedContainer: {
       flex: 1,
       alignItems: "center",
       justifyContent: "center",
       padding: 24,
       backgroundColor: c.background,
-    },
-    accessDeniedText: {
-      fontSize: 22,
-      fontWeight: "700",
-      color: c.textPrimary,
-      marginBottom: 8,
-    },
-    accessDeniedSubtext: {
-      fontSize: 15,
-      color: c.textMuted,
-      textAlign: "center",
-      marginBottom: 24,
-    },
-    backButton: {
-      backgroundColor: "#0091FF",
-      paddingVertical: 12,
-      paddingHorizontal: 24,
-      borderRadius: radius.control,
-    },
-    backButtonText: {
-      color: "#ffffff",
-      fontSize: 16,
-      fontWeight: "600",
-    },
-    header: {
-      ...standardScreenHeader,
-    },
-    headerTitle: {
-      color: c.textPrimary,
-      fontSize: 17,
-      fontWeight: "600",
     },
     sectionLabel: {
       marginBottom: 8,
@@ -250,23 +206,6 @@ export const createStyles = (c) =>
       fontSize: 16,
       fontWeight: "600",
     },
-    createButton: {
-      height: size.control,
-      marginTop: 12,
-      marginBottom: 16,
-      borderRadius: radius.control,
-      backgroundColor: "#0091FF",
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    createButtonDisabled: {
-      opacity: 0.7,
-    },
-    createButtonText: {
-      color: "#FFFFFF",
-      fontSize: 16,
-      fontWeight: "700",
-    },
     scheduleRow: {
       minHeight: 62,
       paddingHorizontal: 16,
@@ -333,23 +272,6 @@ export const createStyles = (c) =>
       alignItems: "center",
       justifyContent: "space-between",
       gap: 12,
-    },
-    sheetSearchBar: {
-      height: size.control,
-      borderRadius: radius.control,
-      backgroundColor: c.surface,
-      flexDirection: "row",
-      alignItems: "center",
-      paddingHorizontal: 14,
-      gap: 10,
-      marginTop: 10,
-      borderWidth: 1,
-      borderColor: c.border,
-    },
-    sheetSearchInput: {
-      flex: 1,
-      color: c.textPrimary,
-      fontSize: 15,
     },
     sheetLoadingContainer: {
       alignItems: "center",
@@ -513,19 +435,5 @@ export const createStyles = (c) =>
       color: c.textPrimary,
       fontSize: 16,
       fontWeight: "500",
-    },
-    sheetDoneButton: {
-      height: size.control,
-      borderRadius: radius.control,
-      backgroundColor: "#0091FF",
-      alignItems: "center",
-      justifyContent: "center",
-      flexDirection: "row",
-      gap: 8,
-    },
-    sheetDoneButtonText: {
-      color: "#FFFFFF",
-      fontSize: 16,
-      fontWeight: "600",
     },
   });

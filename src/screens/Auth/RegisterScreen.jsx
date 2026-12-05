@@ -7,12 +7,12 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
-  ActivityIndicator,
 } from "react-native";
 import { styles } from "./RegisterScreen.styles";
 import { LinearGradient } from "expo-linear-gradient";
 import Icon from "react-native-vector-icons/Feather";
 import { useTranslation } from "react-i18next";
+import { Button } from "../../components/common/ui/Button";
 import AuthContext from "../../contexts/AuthContext";
 import { useTheme } from "../../theme/ThemeContext";
 import { useFeedback } from "../../contexts/FeedbackContext";
@@ -144,18 +144,12 @@ export default function RegisterScreen({ navigation }) {
               />
             </View>
 
-            <TouchableOpacity
+            <Button
+              style={styles.button}
+              title={t("auth.signUp")}
               onPress={handleSignup}
-              disabled={isLoading}
-              activeOpacity={0.85}
-              style={[styles.button, isLoading && styles.buttonDisabled]}
-            >
-              {isLoading ? (
-                <ActivityIndicator color="#ffffff" />
-              ) : (
-                <Text style={styles.buttonText}>{t("auth.signUp")}</Text>
-              )}
-            </TouchableOpacity>
+              loading={isLoading}
+            />
 
             <TouchableOpacity
               onPress={() => navigation.navigate("Login")}

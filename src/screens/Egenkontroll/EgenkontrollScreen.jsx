@@ -619,13 +619,8 @@ export default function EgenkontrollScreen() {
         <BottomBar
           onLeftPress={() => navigation.navigate("Main")}
           onRightPress={() => navigation.navigate("Menu")}
-          renderAddContent={() =>
-            pending === "pdf" ? (
-              <ActivityIndicator color="#FFFFFF" />
-            ) : (
-              <Icon name="share" size={26} color="#FFFFFF" />
-            )
-          }
+          actionIcon="share"
+          actionLoading={pending === "pdf"}
           onAddPress={sharePdf}
           addAccessibilityLabel={t("common.shareDocument")}
         />

@@ -9,6 +9,8 @@ import {
 import Icon from "react-native-vector-icons/Feather";
 import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
 import { Badge } from "../../../components/common/ui/Badge";
+import { Loader } from "../../../components/common/ui/Loader";
+import { Button } from "../../../components/common/ui/Button";
 import { PillRow } from "../../../components/common/ui/Pills";
 import { DayInputRow, DayPerDiemRow, DayStepRow } from "./DayPayRows";
 import { PeriodTabs } from "../../../components/common/PeriodTabs/PeriodTabs";
@@ -213,24 +215,13 @@ export function ExportSheet({
         ]}
       />
 
-      <TouchableOpacity
-        style={[
-          styles.exportMainButton,
-          exporting && styles.exportMainButtonDisabled,
-        ]}
+      {/* Just «Exportera»: the period is the one on the page
+          (owner 05.12: no duplicates). */}
+      <Button
+        title={t("shifts.exportRun")}
         onPress={onExport}
-        disabled={exporting}
-      >
-        {exporting ? (
-          <ActivityIndicator color="#FFFFFF" />
-        ) : (
-          <Text style={styles.exportMainButtonText}>
-            {/* Just «Exportera»: the period is the one on the page
-                (owner 05.12: no duplicates). */}
-            {t("shifts.exportRun")}
-          </Text>
-        )}
-      </TouchableOpacity>
+        loading={exporting}
+      />
     </BottomSheet>
   );
 }
@@ -845,7 +836,7 @@ export function PeriodSummary({ summary, styles, t, semiBoldFontFamily }) {
   if (!summary) {
     return (
       <View style={styles.dayEntryCard}>
-        <ActivityIndicator />
+        <Loader inline />
       </View>
     );
   }
@@ -1411,21 +1402,12 @@ export function DayHoursEntry({
       {absence ? null : (
         <Text style={styles.dayEntryEmpty}>{t("shifts.noShiftsDay")}</Text>
       )}
-      <TouchableOpacity
-        style={styles.dayEntryPrimary}
+      <Button
+        icon="plus"
+        title={t("shifts.addHours")}
         onPress={onEdit}
-        activeOpacity={0.85}
         testID="shifts-add-hours"
-      >
-        <Text
-          style={[
-            styles.dayEntryPrimaryText,
-            { fontFamily: semiBoldFontFamily },
-          ]}
-        >
-          {`＋ ${t("shifts.addHours")}`}
-        </Text>
-      </TouchableOpacity>
+      />
       {absenceRow}
     </View>
   );

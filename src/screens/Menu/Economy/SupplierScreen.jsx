@@ -20,11 +20,10 @@ import {
   FieldRow,
 } from "../../../components/common/FieldRow/FieldRow";
 import {
-  Button,
-  FormFooter,
   FormHeader,
   FormScreen,
 } from "../../../components/common/ui";
+import { formBottomClearance } from "../../../components/common/ui/FormScreen";
 import { layout } from "../../../theme/spacing";
 import { getApiErrorMessage } from "../../../utils/apiError";
 
@@ -148,14 +147,6 @@ export default function SupplierScreen() {
           ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
-
-      <FormFooter>
-        <Button
-          title={existing ? t("common.save") : t("suppliers.add")}
-          onPress={handleSave}
-          loading={saving}
-        />
-      </FormFooter>
     </FormScreen>
   );
 }
@@ -168,7 +159,7 @@ function createStyles(theme) {
     content: {
       paddingHorizontal: layout.formGutter,
       paddingTop: layout.headerToContent,
-      paddingBottom: 40,
+      paddingBottom: formBottomClearance,
       gap: layout.betweenCards * 2,
     },
     deleteButton: {

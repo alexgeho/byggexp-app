@@ -25,18 +25,7 @@ export const createStyles = (c) =>
       lineHeight: 22,
     },
     replayButton: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 8,
       marginTop: 16,
-      paddingVertical: 12,
-      paddingHorizontal: 18,
-      borderRadius: 999,
-    },
-    replayButtonText: {
-      color: c.onAccent,
-      fontSize: 15,
     },
     groupCard: {
       width: "100%",

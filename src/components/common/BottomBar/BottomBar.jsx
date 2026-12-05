@@ -1,6 +1,7 @@
 import React from "react";
 
 import {
+  ActivityIndicator,
   Platform,
   Pressable,
   StyleSheet,
@@ -9,6 +10,7 @@ import {
   View,
 } from "react-native";
 import Icon from "react-native-vector-icons/Feather";
+import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import Svg, { Defs, Rect, RadialGradient, Stop } from "react-native-svg";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
@@ -27,6 +29,26 @@ import { createStyles } from "./BottomBar.styles";
 import { FooterHomeIcon, FooterMenuIcon } from "./BottomBarIcons";
 
 const ACTIVE_ICON_COLOR = "#052D50";
+
+// ONE glyph size inside the big round bottom button, whatever the glyph
+// (plus, share, camera, check…) — owner 05.12. Pass `actionIcon` instead of
+// drawing your own icon, so it can't drift again.
+export const FAB_ICON_SIZE = 33;
+
+// The glyph for the round button: a Feather name, or "mci:<name>" for a
+// MaterialCommunityIcons one.
+export function FabIcon({ name = "plus", color = "#FFFFFF" }) {
+  if (name.startsWith("mci:")) {
+    return (
+      <MaterialCommunityIcons
+        name={name.slice(4)}
+        size={FAB_ICON_SIZE}
+        color={color}
+      />
+    );
+  }
+  return <Icon name={name} size={FAB_ICON_SIZE} color={color} />;
+}
 
 // Glass pill layers matching the round back button: a base sheen, a top
 // highlight and a thin inner ring, in light and dark palettes.
@@ -72,6 +94,10 @@ export function BottomBar({
   onAddPress,
   showAddButton = true,
   renderAddContent,
+  // Glyph of the round button (Feather name or "mci:<name>"), drawn at the
+  // one FAB_ICON_SIZE. `actionLoading` swaps it for a spinner.
+  actionIcon,
+  actionLoading = false,
   addDisabled = false,
   showBackground = true,
   showText = false,
@@ -373,10 +399,12 @@ export function BottomBar({
           accessibilityRole="button"
           accessibilityLabel={addAccessibilityLabel || t("a11y.add")}
         >
-          {actionContent ? (
+          {actionLoading ? (
+            <ActivityIndicator size="small" color="#FFFFFF" />
+          ) : actionContent ? (
             actionContent()
           ) : (
-            <Icon name="plus" size={33} color="#FFFFFF" />
+            <FabIcon name={actionIcon || "plus"} />
           )}
         </TouchableOpacity>
       )}

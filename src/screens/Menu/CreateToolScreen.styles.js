@@ -1,8 +1,5 @@
 import { StyleSheet } from "react-native";
-import {
-  standardScreenContainer,
-  standardScreenHeader,
-} from "../../styles/screenLayout";
+import { standardScreenContainer } from "../../styles/screenLayout";
 import { onDark } from "../../theme/colorUtils";
 import {
   fieldLabelType,
@@ -20,16 +17,6 @@ export const createStyles = (c) =>
       ...standardScreenContainer,
       backgroundColor: c.background,
       paddingBottom: 0,
-    },
-    header: {
-      ...standardScreenHeader,
-    },
-    headerTitle: {
-      color: c.textPrimary,
-      fontSize: 17,
-      fontWeight: "600",
-      textAlign: "center",
-      flex: 1,
     },
     contentScroll: {
       flex: 1,

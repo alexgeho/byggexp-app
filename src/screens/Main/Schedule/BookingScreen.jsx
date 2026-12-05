@@ -591,7 +591,9 @@ export default function BookingScreen() {
   );
 
   return (
-    <FormScreen style={styles.safe} edges={["top"]}>
+    // No BottomBar: its actions sit in the pinned FormFooter, and the ✓ +
+    // «Spara» pair stays until the owner says otherwise (owner 17.11).
+    <FormScreen style={styles.safe} edges={["top"]} bottomBar={false}>
       <FormHeader
         title={
           moving

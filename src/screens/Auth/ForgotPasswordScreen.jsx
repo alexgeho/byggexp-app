@@ -7,12 +7,12 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
-  ActivityIndicator,
 } from "react-native";
 import { styles } from "./ForgotPasswordScreen.styles";
 import { LinearGradient } from "expo-linear-gradient";
 import Icon from "react-native-vector-icons/Feather";
 import { useTranslation } from "react-i18next";
+import { Button } from "../../components/common/ui/Button";
 import AuthContext from "../../contexts/AuthContext";
 import { useFeedback } from "../../contexts/FeedbackContext";
 import { useTheme } from "../../theme/ThemeContext";
@@ -78,15 +78,11 @@ export default function ForgotPasswordScreen({ navigation }) {
               </Text>
               <Text style={styles.hint}>{t("forgotPassword.hint")}</Text>
 
-              <TouchableOpacity
-                onPress={() => navigation.navigate("Login")}
-                activeOpacity={0.85}
+              <Button
                 style={styles.button}
-              >
-                <Text style={styles.buttonText}>
-                  {t("forgotPassword.backToLogin")}
-                </Text>
-              </TouchableOpacity>
+                title={t("forgotPassword.backToLogin")}
+                onPress={() => navigation.navigate("Login")}
+              />
             </View>
           ) : (
             <View style={styles.card}>
@@ -132,20 +128,12 @@ export default function ForgotPasswordScreen({ navigation }) {
                 />
               </View>
 
-              <TouchableOpacity
+              <Button
+                style={styles.button}
+                title={t("forgotPassword.submit")}
                 onPress={handleSubmit}
-                disabled={loading}
-                activeOpacity={0.85}
-                style={[styles.button, loading && styles.buttonDisabled]}
-              >
-                {loading ? (
-                  <ActivityIndicator color="#ffffff" />
-                ) : (
-                  <Text style={styles.buttonText}>
-                    {t("forgotPassword.submit")}
-                  </Text>
-                )}
-              </TouchableOpacity>
+                loading={loading}
+              />
 
               <TouchableOpacity
                 onPress={() => navigation.navigate("Login")}

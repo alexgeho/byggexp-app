@@ -5,11 +5,11 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
-import Icon from "react-native-vector-icons/Feather";
+import { Image, ScrollView, Text, View } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { BackButton } from "../../../components/common/BackButton/BackButton";
+import { ScreenHeader } from "../../../components/common/ScreenHeader/ScreenHeader";
 import { BottomBar } from "../../../components/common/BottomBar/BottomBar";
 import AuthContext from "../../../contexts/AuthContext";
 import { useTheme } from "../../../theme/ThemeContext";
@@ -95,36 +95,23 @@ export default function ChatProfileScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <BackButton
-          backgroundColor={theme.content.surfaceMuted}
-          tint="light"
-          borderColor="#FFFFFF50"
-          onPress={() => navigation.goBack()}
-          iconSource={require("../../../assets/Arrow-left.png")}
-        />
-        <Text
-          style={[
-            styles.headerTitle,
-            { fontFamily: theme.text.fontFamily.semiBold },
-          ]}
-        >
-          {t("profile.title")}
-        </Text>
-        {isAdmin && personId ? (
-          <TouchableOpacity
-            style={styles.editButton}
-            activeOpacity={0.85}
-            onPress={() =>
-              navigation.navigate("Employee", { employeeId: personId })
-            }
-          >
-            <Icon name="edit-2" size={18} color="#0785F4" />
-          </TouchableOpacity>
-        ) : (
-          <View style={styles.editButton} />
-        )}
-      </View>
+      <ScreenHeader
+        title={t("profile.title")}
+        onBack={() => navigation.goBack()}
+        right={
+          isAdmin && personId ? (
+            // A round header button looks like the back button (BackButton
+            // with a glyph), the same as every round header action.
+            <BackButton
+              icon="edit-2"
+              accessibilityLabel={t("common.edit")}
+              onPress={() =>
+                navigation.navigate("Employee", { employeeId: personId })
+              }
+            />
+          ) : null
+        }
+      />
 
       <ScrollView
         style={styles.scroll}

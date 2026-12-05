@@ -12,7 +12,6 @@ import React, {
   useState,
 } from "react";
 import { ActivityIndicator, Alert, ScrollView, Text, View } from "react-native";
-import Icon from "react-native-vector-icons/Feather";
 import { createStyles } from "./ProjectScreen.styles";
 import {
   ProjectPhotosTab,
@@ -32,6 +31,8 @@ import {
   FieldInput,
   KeyValueRow,
   Button,
+  EmptyState,
+  Loader,
 } from "../../../components/common/ui";
 import AuthContext from "../../../contexts/AuthContext";
 import { AddToolsSheet, AddWorkersSheet } from "./ProjectAddSheets";
@@ -511,12 +512,21 @@ export const ProjectScreen = () => {
     }
   };
 
+  // Loading keeps the header and the bottom bar (owner 05.12).
   if (loading) {
     return (
-      <View style={styles.centeredContainer}>
-        <ActivityIndicator size="large" color="#0785F4" />
-        <Text style={styles.statusText}>{t("project.loading")}</Text>
-      </View>
+      <Screen
+        title={project?.name || t("project.fallbackName")}
+        onBack={() => navigation.goBack()}
+        style={styles.screenExtra}
+      >
+        <Loader />
+        <BottomBar
+          onLeftPress={() => navigation.navigate("Main")}
+          onRightPress={() => navigation.navigate("Menu")}
+          showAddButton={false}
+        />
+      </Screen>
     );
   }
 
@@ -538,12 +548,7 @@ export const ProjectScreen = () => {
         contentContainerStyle={styles.scrollContent}
       >
         {error ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyStateTitle}>
-              {t("project.loadErrorTitle")}
-            </Text>
-            <Text style={styles.emptyStateText}>{error}</Text>
-          </View>
+          <EmptyState title={t("project.loadErrorTitle")} subtitle={error} />
         ) : null}
 
         {modal === "Tasks" &&
@@ -576,14 +581,10 @@ export const ProjectScreen = () => {
               );
             })
           ) : (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyStateTitle}>
-                {t("project.noTasksTitle")}
-              </Text>
-              <Text style={styles.emptyStateText}>
-                {t("project.noTasksText")}
-              </Text>
-            </View>
+            <EmptyState
+              title={t("project.noTasksTitle")}
+              subtitle={t("project.noTasksText")}
+            />
           ))}
 
         {modal === "Documents" &&
@@ -596,14 +597,10 @@ export const ProjectScreen = () => {
               />
             ))
           ) : (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyStateTitle}>
-                {t("project.noFilesTitle")}
-              </Text>
-              <Text style={styles.emptyStateText}>
-                {t("project.noFilesText")}
-              </Text>
-            </View>
+            <EmptyState
+              title={t("project.noFilesTitle")}
+              subtitle={t("project.noFilesText")}
+            />
           ))}
 
         {modal === "Workers" ? (
@@ -628,14 +625,10 @@ export const ProjectScreen = () => {
               <ToolListCard key={tool._id || tool.id} tool={tool} />
             ))
           ) : (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyStateTitle}>
-                {t("project.noToolsTitle")}
-              </Text>
-              <Text style={styles.emptyStateText}>
-                {t("project.noToolsText")}
-              </Text>
-            </View>
+            <EmptyState
+              title={t("project.noToolsTitle")}
+              subtitle={t("project.noToolsText")}
+            />
           ))}
 
         {modal === "Material" &&
@@ -686,11 +679,7 @@ export const ProjectScreen = () => {
               );
             })
           ) : (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyStateTitle}>
-                {t("materialOrders.empty")}
-              </Text>
-            </View>
+            <EmptyState title={t("materialOrders.empty")} />
           ))}
 
         {modal === "Photos" ? (
@@ -873,13 +862,7 @@ export const ProjectScreen = () => {
           });
         }}
         addDisabled={uploadingDocuments}
-        renderAddContent={() =>
-          uploadingDocuments ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Icon name="plus" size={33} color="#FFFFFF" />
-          )
-        }
+        actionLoading={uploadingDocuments}
       />
 
       <AddWorkersSheet

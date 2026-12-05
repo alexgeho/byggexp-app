@@ -1,8 +1,5 @@
 import { StyleSheet } from "react-native";
-import {
-  standardScreenContainer,
-  standardScreenHeader,
-} from "../../styles/screenLayout";
+import { standardScreenContainer } from "../../styles/screenLayout";
 
 // Extracted from ToolsScreen.jsx — themed style factory (c = theme.content).
 export const createStyles = (c) =>
@@ -15,31 +12,6 @@ export const createStyles = (c) =>
       ...standardScreenContainer,
       backgroundColor: c.background,
       paddingBottom: 0,
-    },
-    header: {
-      ...standardScreenHeader,
-    },
-    headerTitle: {
-      color: c.textPrimary,
-      fontSize: 17,
-      fontWeight: "600",
-      textAlign: "center",
-      flex: 1,
-    },
-    scanButton: {
-      height: 44,
-      minWidth: 72,
-      paddingHorizontal: 14,
-      borderRadius: 999,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: "#0785F4",
-      // Admin-style primary button glow for depth.
-    },
-    scanButtonText: {
-      color: "#fff",
-      fontSize: 14,
-      fontWeight: "700",
     },
     searchContainer: {
       // No margin of its own: the list already leaves one gap under the
@@ -91,21 +63,5 @@ export const createStyles = (c) =>
       fontSize: 12,
       fontWeight: "600",
       marginTop: 4,
-    },
-    emptyState: {
-      paddingVertical: 48,
-      paddingHorizontal: 24,
-      alignItems: "center",
-    },
-    emptyTitle: {
-      fontSize: 18,
-      fontWeight: "600",
-      color: c.textPrimary,
-      marginBottom: 8,
-    },
-    emptySubtitle: {
-      fontSize: 14,
-      color: c.textMuted,
-      textAlign: "center",
     },
   });

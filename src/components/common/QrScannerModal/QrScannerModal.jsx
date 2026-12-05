@@ -1,17 +1,10 @@
 import React, { useCallback, useMemo, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  Linking,
-  Modal,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Linking, Modal, StyleSheet, Text, View } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useTranslation } from "react-i18next";
 
 import { BackButton } from "../BackButton/BackButton";
+import { Button, EmptyState, Loader } from "../ui";
 import { createStyles } from "./QrScannerModal.styles";
 import { useTheme } from "../../../theme/ThemeContext";
 
@@ -84,10 +77,12 @@ export function QrScannerModal({
   );
 
   const renderBody = () => {
+    // Loading keeps the header (and its back button) on screen.
     if (!permission) {
       return (
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color="#0785F4" />
+        <View style={styles.centerScreen}>
+          {renderHeader(false)}
+          <Loader />
         </View>
       );
     }
@@ -97,24 +92,22 @@ export function QrScannerModal({
         <View style={styles.centerScreen}>
           {renderHeader(false)}
           <View style={styles.center}>
-            <Text style={styles.permTitle}>
-              {t("camera.cameraAccessTitle")}
-            </Text>
-            <Text style={styles.permText}>{t("toolScan.permText")}</Text>
-            <TouchableOpacity
-              style={styles.permBtn}
+            <EmptyState
+              title={t("camera.cameraAccessTitle")}
+              subtitle={t("toolScan.permText")}
+            />
+            <Button
+              title={
+                permission.canAskAgain
+                  ? t("toolScan.allowCamera")
+                  : t("camera.openSettings")
+              }
               onPress={
                 permission.canAskAgain
                   ? requestPermission
                   : () => Linking.openSettings()
               }
-            >
-              <Text style={styles.permBtnText}>
-                {permission.canAskAgain
-                  ? t("toolScan.allowCamera")
-                  : t("camera.openSettings")}
-              </Text>
-            </TouchableOpacity>
+            />
           </View>
         </View>
       );

@@ -2,7 +2,6 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { getDateLocale, formatYmd } from "../../../utils/dateLocale";
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   ScrollView,
   Text,
@@ -12,14 +11,14 @@ import {
 } from "react-native";
 import Icon from "react-native-vector-icons/Feather";
 import { useTranslation } from "react-i18next";
-import { BackButton } from "../../../components/common/BackButton/BackButton";
+import { ScreenHeader } from "../../../components/common/ScreenHeader/ScreenHeader";
 import { BottomBar } from "../../../components/common/BottomBar/BottomBar";
 import { useTheme } from "../../../theme/ThemeContext";
 import AuthContext from "../../../contexts/AuthContext";
 import { useFeedback } from "../../../contexts/FeedbackContext";
 import { projectService, taskService } from "../../../services";
-import { HeaderCheckButton } from "../../../components/common/ui/HeaderCheckButton";
 import { PeriodTabs } from "../../../components/common/PeriodTabs/PeriodTabs";
+import { EmptyState, Loader } from "../../../components/common/ui";
 import { DocumentListItem } from "../../../components/common/DocumentListItem/DocumentListItem";
 import { PersonListItem } from "../../../components/common/PersonListItem/PersonListItem";
 import { getWorkerStatusBadge } from "../../../utils/workerStatusBadge";
@@ -440,51 +439,33 @@ export default function TaskScreen() {
   if (loadingTask && !currentTask) {
     return (
       <View style={styles.container}>
-        <View style={styles.header}>
-          <BackButton
-            backgroundColor={theme.content.surfaceMuted}
-            tint="light"
-            borderColor="#FFFFFF50"
-            onPress={() => navigation.goBack()}
-            iconSource={require("../../../assets/Arrow-left.png")}
-          />
-          <Text numberOfLines={1} style={styles.headerTitle}>
-            {t("task.fallbackTitle")}
-          </Text>
-          <View style={styles.placeholder} />
-        </View>
-        <View
-          style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
-        >
-          <ActivityIndicator size="large" color="#0091FF" />
-        </View>
+        <ScreenHeader
+          title={t("task.fallbackTitle")}
+          onBack={() => navigation.goBack()}
+        />
+        <Loader />
+        <BottomBar
+          onLeftPress={() => navigation.navigate("Main")}
+          onRightPress={() => navigation.navigate("Menu")}
+          showAddButton={false}
+        />
       </View>
     );
   }
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <BackButton
-          backgroundColor={theme.content.surfaceMuted}
-          tint="light"
-          borderColor="#FFFFFF50"
-          onPress={() => navigation.goBack()}
-          iconSource={require("../../../assets/Arrow-left.png")}
-        />
-        <Text numberOfLines={1} style={styles.headerTitle}>
-          {t("task.fallbackTitle")}
-        </Text>
-        {canEditTask && tab === "Edit" && draftChanged ? (
-          <HeaderCheckButton
-            onPress={handleSaveTask}
-            loading={savingTask}
-            accessibilityLabel={t("common.save")}
-          />
-        ) : (
-          <View style={styles.placeholder} />
-        )}
-      </View>
+      <ScreenHeader
+        title={t("task.fallbackTitle")}
+        onBack={() => navigation.goBack()}
+        onSave={
+          canEditTask && tab === "Edit" && draftChanged
+            ? handleSaveTask
+            : undefined
+        }
+        saving={savingTask}
+        saveLabel={t("common.save")}
+      />
 
       {/* THE segmented switch of the app; scrolls if a language's labels
           do not fit one row (pills never wrap or cut). */}
@@ -702,12 +683,10 @@ export default function TaskScreen() {
               />
             ))
           ) : (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyStateTitle}>
-                {t("task.noDocsTitle")}
-              </Text>
-              <Text style={styles.emptyStateText}>{t("task.noDocsText")}</Text>
-            </View>
+            <EmptyState
+              title={t("task.noDocsTitle")}
+              subtitle={t("task.noDocsText")}
+            />
           )
         ) : null}
 
@@ -734,14 +713,10 @@ export default function TaskScreen() {
               />
             ))
           ) : (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyStateTitle}>
-                {t("project.noWorkersTitle")}
-              </Text>
-              <Text style={styles.emptyStateText}>
-                {t("task.noWorkersText")}
-              </Text>
-            </View>
+            <EmptyState
+              title={t("project.noWorkersTitle")}
+              subtitle={t("task.noWorkersText")}
+            />
           )
         ) : null}
       </ScrollView>
@@ -793,16 +768,13 @@ export default function TaskScreen() {
           tab === "Edit" ? handleToggleCompletion : handleAddDocuments
         }
         addDisabled={uploadingDocuments || updatingStatus}
-        renderAddContent={() =>
-          uploadingDocuments || updatingStatus ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : tab === "Edit" && currentTask?.status === "completed" ? (
-            <Icon name="rotate-ccw" size={33} color="#FFFFFF" />
-          ) : tab === "Edit" ? (
-            <Icon name="check" size={33} color="#FFFFFF" />
-          ) : (
-            <Icon name="plus" size={22} color="#FFFFFF" />
-          )
+        actionLoading={uploadingDocuments || updatingStatus}
+        actionIcon={
+          tab === "Edit" && currentTask?.status === "completed"
+            ? "rotate-ccw"
+            : tab === "Edit"
+              ? "check"
+              : "plus"
         }
       />
     </View>
