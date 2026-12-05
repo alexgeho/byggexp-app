@@ -31,6 +31,7 @@ export const Button = ({
   size = "md",
   style,
   testID,
+  accessibilityLabel, // needed when the button is an icon only (no title)
 }) => {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
@@ -49,6 +50,7 @@ export const Button = ({
       disabled={isDisabled}
       activeOpacity={0.85}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel || title}
       testID={testID}
       style={[
         styles.base,
@@ -68,17 +70,25 @@ export const Button = ({
       ) : (
         <>
           {icon ? (
-            <Icon name={icon} size={18} color={fg} style={styles.icon} />
+            // Icon only (no title, owner 05.12): a larger glyph, centred.
+            <Icon
+              name={icon}
+              size={title ? 18 : 22}
+              color={fg}
+              style={title ? styles.icon : null}
+            />
           ) : null}
           {/* A long word in a narrow button shrinks a little instead of being cut. */}
-          <Text
-            style={[styles.text, { color: fg }]}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.75}
-          >
-            {title}
-          </Text>
+          {title ? (
+            <Text
+              style={[styles.text, { color: fg }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+            >
+              {title}
+            </Text>
+          ) : null}
         </>
       )}
     </TouchableOpacity>

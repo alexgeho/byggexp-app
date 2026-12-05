@@ -59,21 +59,27 @@ const getWorkStatusLabel = (workPresence, t) => {
 };
 
 // The profile's actions are the shared Button (outline; delete = danger).
+// `iconOnly` (owner 05.12): the three profile actions show just the icon; the
+// label stays as the accessibility name.
 function ActionButton({
   icon,
   label,
   onPress,
   tone = "primary",
   disabled = false,
+  loading = false,
+  iconOnly = false,
   styles,
 }) {
   return (
     <Button
       variant={tone === "danger" ? "danger" : "outline"}
       icon={icon}
-      title={label}
+      title={iconOnly ? undefined : label}
+      accessibilityLabel={label}
       onPress={onPress}
       disabled={disabled}
+      loading={loading}
       style={styles.actionButton}
     />
   );
@@ -341,19 +347,17 @@ export default function EmployeeProfileScreen() {
               <ActionButton
                 styles={styles}
                 icon="message-circle"
-                label={
-                  chatLoading
-                    ? t("employeeProfile.opening")
-                    : t("employeeProfile.message")
-                }
+                iconOnly
+                label={t("employeeProfile.message")}
                 onPress={handleMessage}
-                disabled={chatLoading}
+                loading={chatLoading}
               />
             ) : null}
             {canEdit ? (
               <ActionButton
                 styles={styles}
                 icon="edit-2"
+                iconOnly
                 label={t("employeeProfile.edit")}
                 onPress={() =>
                   navigation.navigate("CreateEmployee", {
@@ -366,13 +370,10 @@ export default function EmployeeProfileScreen() {
               <ActionButton
                 styles={styles}
                 icon="trash-2"
-                label={
-                  deleteLoading
-                    ? t("employeeProfile.deleting")
-                    : t("employeeProfile.delete")
-                }
+                iconOnly
+                label={t("employeeProfile.delete")}
                 onPress={handleDelete}
-                disabled={deleteLoading}
+                loading={deleteLoading}
                 tone="danger"
               />
             ) : null}
