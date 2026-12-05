@@ -51,17 +51,19 @@ const PersonListItemComponent = ({
       )}
 
       <View style={styles.rowBody}>
-        <Text
-          style={[styles.rowName, selected && styles.rowTextOnSel]}
-          numberOfLines={1}
-        >
-          {person.name || "—"}
-          {timeAgo ? (
-            <Text style={[styles.rowTime, selected && styles.rowTimeOnSel]}>
-              {`  •  ${timeAgo}`}
-            </Text>
-          ) : null}
-        </Text>
+        <View style={styles.nameRow}>
+          <Text
+            style={[styles.rowName, selected && styles.rowTextOnSel]}
+            numberOfLines={1}
+          >
+            {person.name || "—"}
+            {timeAgo ? (
+              <Text style={[styles.rowTime, selected && styles.rowTimeOnSel]}>
+                {`  •  ${timeAgo}`}
+              </Text>
+            ) : null}
+          </Text>
+        </View>
         {subtitle ? (
           <View style={styles.previewRow}>
             <Text
@@ -117,10 +119,11 @@ const createStyles = (c) =>
       backgroundColor: c.card,
       borderWidth: 1,
       borderColor: c.surface,
-      borderRadius: radius.lg,
-      // Figma: card padding 10 all sides, 10px gap between cards.
-      paddingVertical: spacing.sm + 2,
-      paddingHorizontal: spacing.sm + 2,
+      borderRadius: radius.card,
+      // Owner 05.12: a person card is as tall as an order card (ListCard) —
+      // the same padding 20, line gap 8, 28px name row (the badge's height)
+      // and 14px lines.
+      padding: 20,
       marginBottom: spacing.sm + 2,
     },
     rowRight: {
@@ -136,9 +139,11 @@ const createStyles = (c) =>
     rowBody: {
       flex: 1,
       alignSelf: "flex-start",
-      // Tight line spacing: name stays anchored to the top (aligned with the
-      // badge's top edge); profession + project sit just under it.
-      gap: 4,
+      // Same rhythm as ListCard: name row, then the two lines, 8 apart.
+      gap: 8,
+    },
+    nameRow: {
+      minHeight: 28,
     },
     rowName: {
       color: c.textPrimary,
@@ -155,7 +160,7 @@ const createStyles = (c) =>
     },
     rowPreview: {
       color: c.textMuted,
-      fontSize: fontSize.footnote,
+      fontSize: fontSize.body,
       fontWeight: "500",
     },
     // Unread chat row (Figma): the preview turns navy and a dot follows it.
@@ -179,7 +184,7 @@ const createStyles = (c) =>
     },
     rowMeta: {
       color: c.placeholder,
-      fontSize: fontSize.caption,
+      fontSize: fontSize.body,
       fontWeight: "500",
     },
     rowTextOnSel: {

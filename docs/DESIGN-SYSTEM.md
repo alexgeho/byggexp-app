@@ -316,3 +316,6 @@ New client, New invoice, New offer (+ строки счёта, итоги, ни�
   - Меню документа счёта/счёта поставщика — один `DocumentActionSheet`.
   - Строки дня «Manuella timmar» и «Kommentar» — `DayManualHoursRow` / `DayNoteRow`, одни в Arbetspass и Körjournal.
   - Экспорт/«поделиться» — значок Feather `share`, подпись `common.shareDocument`; на экране одного документа или периода это круглая кнопка нижней панели; скачивание — один `downloadAndShareFile`, открытие документа — один `openDocument` (в приложении).
+
+### Карточка человека = высота карточки заказа (владелец 05.12)
+- PersonListItem (сотрудники, выбор людей, чаты) берёт метрики ListCard: отступ 20, промежутки строк 8, строка имени 28 (высота бейджа), строки 14 pt, радиус radius.card. Сотрудник и заказ в списках одной высоты.
