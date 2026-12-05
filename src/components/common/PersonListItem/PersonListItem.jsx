@@ -28,7 +28,9 @@ const PersonListItemComponent = ({
 }) => {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
-  const avatar = <Avatar name={person.name} uri={person.avatarUrl} size={44} />;
+  const avatar = (
+    <Avatar name={person.name} uri={person.avatarUrl} size={AVATAR_SIZE} />
+  );
   // Unread chat: Figma marks it with a darker, bolder preview + a small dot
   // after the text — not a numbered badge.
   const isUnread = !selectable && !selected && unread > 0;
@@ -43,77 +45,80 @@ const PersonListItemComponent = ({
       accessibilityLabel={person.name || undefined}
       accessibilityState={selectable ? { selected } : undefined}
     >
-      {onAvatarPress ? (
-        <TouchableOpacity activeOpacity={0.85} onPress={onAvatarPress}>
-          {avatar}
-        </TouchableOpacity>
-      ) : (
-        avatar
-      )}
-
-      <View style={styles.rowBody}>
-        <View style={styles.nameRow}>
-          <Text
-            style={[styles.rowName, selected && styles.rowTextOnSel]}
-            numberOfLines={1}
-          >
-            {shortPersonName(person.name) || "—"}
-            {timeAgo ? (
-              <Text style={[styles.rowTime, selected && styles.rowTimeOnSel]}>
-                {`  •  ${timeAgo}`}
-              </Text>
-            ) : null}
-          </Text>
-          {/* The status badge sits in the name row, so the two lines under it
-              use the card's full width (owner 05.12). Selection is shown by
-              the whole card turning blue (rowSelected). */}
-          {statusBadge ? (
-            <Badge
-              label={statusBadge.label}
-              backgroundColor={statusBadge.backgroundColor}
-              color={statusBadge.color}
-            />
-          ) : null}
-        </View>
-        {subtitle ? (
-          <View style={styles.previewRow}>
-            <Text
-              style={[
-                styles.rowPreview,
-                styles.previewText,
-                selected && styles.rowTextOnSel,
-                isUnread && styles.rowPreviewUnread,
-              ]}
-              numberOfLines={1}
-            >
-              {subtitle}
+      {/* Owner 05.12: the name starts at the card's left edge, the badge on
+          its right; the avatar sits under the name, beside the two lines.
+          Selection is shown by the whole card turning blue (rowSelected). */}
+      <View style={styles.nameRow}>
+        <Text
+          style={[styles.rowName, selected && styles.rowTextOnSel]}
+          numberOfLines={1}
+        >
+          {shortPersonName(person.name) || "—"}
+          {timeAgo ? (
+            <Text style={[styles.rowTime, selected && styles.rowTimeOnSel]}>
+              {`  •  ${timeAgo}`}
             </Text>
-            {isUnread ? <View style={styles.unreadDot} /> : null}
-          </View>
-        ) : null}
-        {meta ? (
-          <Text
-            style={[styles.rowMeta, selected && styles.rowTextOnSel]}
-            numberOfLines={1}
-          >
-            {meta}
-          </Text>
+          ) : null}
+        </Text>
+        {statusBadge ? (
+          <Badge
+            label={statusBadge.label}
+            backgroundColor={statusBadge.backgroundColor}
+            color={statusBadge.color}
+          />
         ) : null}
       </View>
 
+      <View style={styles.bottomRow}>
+        {onAvatarPress ? (
+          <TouchableOpacity activeOpacity={0.85} onPress={onAvatarPress}>
+            {avatar}
+          </TouchableOpacity>
+        ) : (
+          avatar
+        )}
+        <View style={styles.rowBody}>
+          {subtitle ? (
+            <View style={styles.previewRow}>
+              <Text
+                style={[
+                  styles.rowPreview,
+                  styles.previewText,
+                  selected && styles.rowTextOnSel,
+                  isUnread && styles.rowPreviewUnread,
+                ]}
+                numberOfLines={1}
+              >
+                {subtitle}
+              </Text>
+              {isUnread ? <View style={styles.unreadDot} /> : null}
+            </View>
+          ) : null}
+          {meta ? (
+            <Text
+              style={[styles.rowMeta, selected && styles.rowTextOnSel]}
+              numberOfLines={1}
+            >
+              {meta}
+            </Text>
+          ) : null}
+        </View>
+      </View>
     </TouchableOpacity>
   );
 };
+
+// Two 14pt lines with the 8 gap are ~42 high: the avatar fills that height.
+const AVATAR_SIZE = 40;
 
 export const PersonListItem = React.memo(PersonListItemComponent);
 
 const createStyles = (c) =>
   StyleSheet.create({
     row: {
-      flexDirection: "row",
-      alignItems: "center",
-      // Figma: 16px between the avatar and the text column.
-      gap: spacing.lg,
+      // Name row on top, then avatar + two lines (owner 05.12); 8 between, as
+      // in ListCard.
+      gap: 8,
       // Figma card: #F8F8F8 fill with a white border (dark theme keeps surface).
       backgroundColor: c.card,
       borderWidth: 1,
@@ -131,9 +136,13 @@ const createStyles = (c) =>
     },
     rowBody: {
       flex: 1,
-      alignSelf: "flex-start",
-      // Same rhythm as ListCard: name row, then the two lines, 8 apart.
+      // Same rhythm as ListCard: the two lines, 8 apart.
       gap: 8,
+    },
+    bottomRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
     },
     nameRow: {
       minHeight: 28,
