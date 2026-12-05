@@ -22,6 +22,14 @@ import {
 
 const asArray = (value) => (Array.isArray(value) ? value : []);
 
+// People whose checklist was seen complete during this app session. Checking
+// it costs an admin nine list requests (projects, team, tasks, tools, company,
+// offers, invoices, clients, articles) on every return to Home — for a card
+// that stays hidden once everything is done. After that, skip the checks
+// until the app restarts.
+const completedThisSession = new Set();
+const sessionKey = (role, userId) => (userId ? `${role}:${userId}` : null);
+
 // "Report your time" is done once this person has hours on the clock, from
 // ANY source — stamped, planned or typed in by hand. /shifts/history answers
 // with a month summary object (month totals + a day list), not an array, so
@@ -102,6 +110,14 @@ export function useOnboardingProgress({
 
         if (!enabled) {
           setState((prev) => ({ ...prev, loading: false }));
+          return () => {
+            active = false;
+          };
+        }
+
+        // Already complete: the card is hidden and stays hidden, nothing to
+        // ask the server.
+        if (completedThisSession.has(sessionKey(role, userId))) {
           return () => {
             active = false;
           };
@@ -220,9 +236,16 @@ export function useOnboardingProgress({
           active = false;
         };
       },
-      [enabled, isWorker, userId, selectedProjectId],
+      [enabled, isWorker, role, userId, selectedProjectId],
     ),
   );
+
+  const rememberComplete = (allDone) => {
+    const key = sessionKey(role, userId);
+    if (allDone && key && !state.loading && !state.dismissed) {
+      completedThisSession.add(key);
+    }
+  };
 
   // Worker: single fixed 4-step flow.
   if (isWorker) {
@@ -239,6 +262,7 @@ export function useOnboardingProgress({
     ];
     const completed = steps.filter((s) => s.done).length;
     const allDone = completed === steps.length;
+    rememberComplete(allDone);
     return {
       loading: state.loading,
       dismissed: state.dismissed,
@@ -336,6 +360,7 @@ export function useOnboardingProgress({
     ...billing.filter((step) => step.key !== "customize"),
   ].every((step) => step.done);
   const allDone = otherTrack ? everyStepDone : trackDone;
+  rememberComplete(allDone);
 
   return {
     loading: state.loading,

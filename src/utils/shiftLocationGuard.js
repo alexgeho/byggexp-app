@@ -2,7 +2,7 @@ import * as Device from "expo-device";
 import { isInternalProject } from "./internalProject";
 import * as Location from "expo-location";
 
-import projectService from "../services/project.service";
+import { projectService } from "../services/project.service";
 import { shiftService } from "../services";
 import { shiftLocationPolicy } from "../config/shiftLocationPolicy";
 import {
@@ -244,15 +244,6 @@ export const resolveProjectGeofenceRegion = async ({
     longitude: resolved.projectCoordinate.longitude,
     radius: getProjectMaxDistanceMeters(project),
   };
-};
-
-export const isWithinProjectLocation = async (options) => {
-  const locationCheck = await getShiftLocationCheck(options);
-
-  return (
-    !locationCheck.enforced ||
-    locationCheck.distanceMeters <= locationCheck.maxDistanceMeters
-  );
 };
 
 export const assertShiftScheduleAllowsStart = (project) => {

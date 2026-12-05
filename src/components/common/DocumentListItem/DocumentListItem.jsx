@@ -9,7 +9,7 @@ import { onDark } from "../../../theme/colorUtils";
 import { formatYmd } from "../../../utils/dateLocale";
 import { getDocumentTypeMeta } from "../../../utils/documentPreview";
 
-export const formatFileSize = (value) => {
+const formatFileSize = (value) => {
   const size = Number(value);
   if (!Number.isFinite(size) || size <= 0) {
     return null;

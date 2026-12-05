@@ -12,7 +12,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useFocusEffect } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Icon from "react-native-vector-icons/Feather";
 
@@ -79,25 +78,28 @@ export function NotesPreview({
   // Note whose bell sheet is open.
   const [reminderNote, setReminderNote] = useState(null);
 
+  // After the first load a reload keeps the notes on screen instead of
+  // blanking the card to a spinner on every return to Home.
+  const hasLoadedRef = useRef(false);
+
   const load = useCallback(async () => {
     try {
-      setLoading(true);
+      if (!hasLoadedRef.current) {
+        setLoading(true);
+      }
       const data = await notesService.getAll();
       setNotes(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error("Failed to load notes preview:", error);
       setNotes([]);
     } finally {
+      hasLoadedRef.current = true;
       setLoading(false);
     }
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      load();
-    }, [load]),
-  );
-
+  // Home reloads every card on each focus through refreshKey, so the card
+  // doesn't ask on focus itself as well (that sent each request twice).
   useEffect(() => {
     void load();
   }, [load, refreshKey]);

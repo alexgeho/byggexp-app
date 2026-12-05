@@ -36,12 +36,6 @@ export const createStyles = (c) =>
       fontSize: 24,
       textAlign: "center",
     },
-    heroText: {
-      color: c.textMuted,
-      fontSize: 15,
-      lineHeight: 22,
-      textAlign: "center",
-    },
     formCard: {
       width: "100%",
       backgroundColor: c.surface,

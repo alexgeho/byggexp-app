@@ -1,4 +1,4 @@
-export const TOOL_STATUS = {
+const TOOL_STATUS = {
   AVAILABLE: "available",
   BROKEN: "broken",
   IN_REPAIR: "in_repair",

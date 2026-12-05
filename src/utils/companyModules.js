@@ -11,8 +11,6 @@ const emit = () => listeners.forEach((fn) => fn(state));
 export const isModuleEnabled = (key) =>
   !key || !state.enabled || state.enabled.includes(key);
 
-export const getCompanyPlan = () => state.plan;
-
 // Always-on modules (mirrors backend CORE_MODULES).
 const CORE = [
   "dashboard",

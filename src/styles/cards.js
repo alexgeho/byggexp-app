@@ -17,7 +17,7 @@ const pair = (dark, darkFg, darkBg, lightFg, lightBg) => ({
   backgroundColor: dark ? darkBg : lightBg,
 });
 
-export const createCardStyles = (c = lightContent) => {
+const createCardStyles = (c = lightContent) => {
   const dark = c.scheme === "dark";
   return StyleSheet.create({
     card: {

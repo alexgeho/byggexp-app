@@ -1,5 +1,3 @@
-import { iconBadgeBackgroundAlpha } from "./settings";
-
 export function hexToRgba(hex, alpha = 1) {
   if (!hex || typeof hex !== "string") {
     return hex;
@@ -31,10 +29,6 @@ export function hexToRgba(hex, alpha = 1) {
   const b = parseInt(expanded.slice(4, 6), 16);
 
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
-
-export function iconBadgeBackground(color) {
-  return hexToRgba(color, iconBadgeBackgroundAlpha);
 }
 
 // Flatten a translucent colour onto an opaque backdrop, giving the same look

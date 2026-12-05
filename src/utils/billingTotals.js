@@ -4,13 +4,13 @@
 
 const round2 = (value) => Math.round((Number(value) || 0) * 100) / 100;
 
-export const DEFAULT_VAT_RATE = 25;
-export const ROT_RATE = 0.3;
-export const ROT_MAX = 50000;
+const DEFAULT_VAT_RATE = 25;
+const ROT_RATE = 0.3;
+const ROT_MAX = 50000;
 
 // Skattereduktion kinds on an invoice — mirrors the backend's invoice-math
 // DEDUCTION_TYPES: rate × labour, capped at max kr.
-export const DEDUCTION_TYPES = {
+const DEDUCTION_TYPES = {
   rot: { rate: ROT_RATE, max: ROT_MAX },
   rut: { rate: 0.5, max: 75000 },
   green15: { rate: 0.15, max: 50000 },

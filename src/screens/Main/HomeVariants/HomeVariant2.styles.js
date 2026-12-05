@@ -23,12 +23,6 @@ export function createStyles({
       paddingHorizontal: horizontalPadding,
       flex: 1,
     },
-    header: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      paddingHorizontal: 30,
-    },
     scrollView: {
       flex: 1,
     },

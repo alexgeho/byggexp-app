@@ -1,4 +1,10 @@
-import React, { useCallback, useContext, useEffect, useState } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   ActivityIndicator,
   ScrollView,
@@ -7,7 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Icon from "react-native-vector-icons/Feather";
 
@@ -59,9 +65,15 @@ export function TasksPreview({ colorMode = "dark", onClose, refreshKey = 0 }) {
   // Task whose bell sheet is open.
   const [reminderTask, setReminderTask] = useState(null);
 
+  // The project whose tasks are on the card. A reload for the same project
+  // keeps them on screen; the spinner is for a card with nothing to show yet.
+  const loadedProjectRef = useRef(undefined);
+
   const load = useCallback(async () => {
     try {
-      setLoading(true);
+      if (loadedProjectRef.current !== projectId) {
+        setLoading(true);
+      }
       const data = await taskService.getAll();
       const scoped = (Array.isArray(data) ? data : [])
         .filter(
@@ -86,6 +98,7 @@ export function TasksPreview({ colorMode = "dark", onClose, refreshKey = 0 }) {
       const withoutDate = scoped.filter((task) => !task.dueDate);
 
       setTasks([...withDate, ...withoutDate]);
+      loadedProjectRef.current = projectId;
     } catch (error) {
       console.error("Failed to load tasks preview:", error);
       setTasks([]);
@@ -94,12 +107,8 @@ export function TasksPreview({ colorMode = "dark", onClose, refreshKey = 0 }) {
     }
   }, [projectId]);
 
-  useFocusEffect(
-    useCallback(() => {
-      load();
-    }, [load]),
-  );
-
+  // Home reloads every card on each focus through refreshKey, so the card
+  // doesn't ask on focus itself as well (that sent each request twice).
   useEffect(() => {
     void load();
   }, [load, refreshKey]);

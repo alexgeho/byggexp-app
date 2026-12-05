@@ -86,14 +86,4 @@ export const createStyles = (c) =>
       paddingBottom: 12,
       gap: 8,
     },
-    secondaryButton: {
-      width: "100%",
-      height: 48,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    secondaryButtonText: {
-      color: c.textMuted,
-      fontSize: 15,
-    },
   });

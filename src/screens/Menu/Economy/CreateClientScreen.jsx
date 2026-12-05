@@ -1,4 +1,10 @@
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import {
   View,
   ScrollView,
@@ -94,17 +100,17 @@ export default function CreateClientScreen() {
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
-  const loadNextNumber = async () => {
+  const loadNextNumber = useCallback(async () => {
     try {
       const next = await clientService.getNextNumber();
-      set(
-        "customerNumber",
-        typeof next === "string" ? next : next?.number || "",
-      );
+      setForm((prev) => ({
+        ...prev,
+        customerNumber: typeof next === "string" ? next : next?.number || "",
+      }));
     } catch {
       /* best-effort */
     }
-  };
+  }, []);
 
   useEffect(() => {
     // An existing client keeps its own number, country and currency.
@@ -128,7 +134,7 @@ export default function CreateClientScreen() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [editingId, loadNextNumber]);
 
   const resetForm = async () => {
     setForm(EMPTY);

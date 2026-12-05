@@ -8,16 +8,6 @@ export function createStyles(theme) {
       ...standardScreenContainer,
       backgroundColor: c.background, // follows theme (light #F2F2F7 / dark #141414)
     },
-    sectionTitle: {
-      // Matches Figma: DM Sans Medium 17, color #8296A7.
-      color: c.textMuted,
-      fontSize: 17,
-      fontWeight: "500",
-      fontFamily: theme.text.fontFamily.medium,
-      marginBottom: 8,
-      marginTop: 8,
-      paddingHorizontal: 8,
-    },
     menuSection: {
       marginBottom: 16,
     },
@@ -41,9 +31,6 @@ export function createStyles(theme) {
       height: 20,
       tintColor: c.accent, // systemBlue chevron (theme accent)
     },
-    settingsSection: {
-      marginBottom: 24,
-    },
     scrollContent: {
       paddingBottom: 120,
     },
@@ -52,38 +39,6 @@ export function createStyles(theme) {
       backgroundColor: c.card, // list card, follows theme (light #FFF / dark #2C2C2E)
       borderRadius: 10, // iOS inset-grouped corner radius
       overflow: "hidden",
-    },
-    menuItem: {
-      flexDirection: "row",
-      alignItems: "center",
-      backgroundColor: c.surfaceMuted,
-      borderRadius: 16,
-      paddingVertical: 12,
-      paddingHorizontal: 16,
-      marginBottom: 8,
-    },
-    menuIconContainer: {
-      width: 24,
-      height: 24,
-      borderRadius: 8,
-      justifyContent: "center",
-      alignItems: "center",
-    },
-    menuIcon: {
-      width: 16,
-      height: 16,
-      tintColor: "#ffffff",
-    },
-    menuTitle: {
-      flex: 1,
-      marginLeft: 12,
-      color: c.textPrimary,
-      fontSize: 16,
-    },
-    arrowIcon: {
-      width: 16,
-      height: 16,
-      tintColor: c.textMuted,
     },
     userInfoContainer: {
       flexDirection: "row",

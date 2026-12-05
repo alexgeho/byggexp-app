@@ -18,7 +18,7 @@ import { addBreadcrumb, captureException, captureMessage } from "./sentry";
 // release/TestFlight builds strip console.log from os_log, so a cable debug
 // session (Console.app / pymobiledevice3 syslog) would see nothing. warn/error
 // survive. They stay gated behind debugLoggingEnabled.
-export const SHIFT_GEOFENCE_LOG_TAG = "[geofence]";
+const SHIFT_GEOFENCE_LOG_TAG = "[geofence]";
 
 const round = (value) =>
   typeof value === "number" && Number.isFinite(value) ? Math.round(value) : "?";

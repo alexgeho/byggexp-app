@@ -16,7 +16,7 @@ export const getISOWeekNumber = (date) => {
   return Math.ceil((days + 1) / 7);
 };
 
-export const getCalendarWeekNumber = (
+const getCalendarWeekNumber = (
   year,
   month,
   firstDayIndex,

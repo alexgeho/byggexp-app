@@ -8,7 +8,7 @@ const DSN = process.env.EXPO_PUBLIC_SENTRY_DSN;
 
 let initialized = false;
 
-export const isSentryEnabled = Boolean(DSN) && !__DEV__;
+const isSentryEnabled = Boolean(DSN) && !__DEV__;
 
 export const initSentry = () => {
   if (initialized || !isSentryEnabled) {

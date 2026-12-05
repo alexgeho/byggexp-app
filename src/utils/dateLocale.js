@@ -10,7 +10,7 @@ export const getDateLocale = () => i18n.language || "en";
 const pad2 = (n) => String(n).padStart(2, "0");
 export const isoDate = (date) =>
   `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
-export const isoDateTime = (date) =>
+const isoDateTime = (date) =>
   `${isoDate(date)} ${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
 
 // "2026-11-23", or "" for an empty / invalid value.

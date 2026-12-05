@@ -421,6 +421,8 @@ export default function CameraScreen() {
     handleExpensePhoto,
     promptOpenSettings,
     shift?.id,
+    showSuccess,
+    t,
     uploadAssets,
     uploading,
   ]);

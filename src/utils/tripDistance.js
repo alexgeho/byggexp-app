@@ -11,7 +11,7 @@ import { round1 } from "./parseDecimal";
 // A fix less precise than this says too little about where the car is.
 export const MAX_ACCURACY_M = 50;
 // A jump faster than this is the GPS, not the car.
-export const MAX_SPEED_MPS = 200 / 3.6;
+const MAX_SPEED_MPS = 200 / 3.6;
 
 const EARTH_RADIUS_M = 6371000;
 const toRadians = (deg) => (deg * Math.PI) / 180;
@@ -29,7 +29,7 @@ export const distanceMeters = (a, b) => {
 
 // expo-location LocationObject → the few numbers we use, or null when the fix
 // is unusable (no coordinates, unknown or poor accuracy, no time).
-export const toFix = (location) => {
+const toFix = (location) => {
   const coords = location?.coords;
   const latitude = Number(coords?.latitude);
   const longitude = Number(coords?.longitude);
@@ -44,7 +44,7 @@ export const toFix = (location) => {
 
 // Fixes that disagree with the last point but agree with each other this
 // many times in a row mean the last point was the outlier: re-anchor there.
-export const REANCHOR_AFTER = 3;
+const REANCHOR_AFTER = 3;
 
 const speedMps = (from, to) => {
   const seconds = (to.timestamp - from.timestamp) / 1000;

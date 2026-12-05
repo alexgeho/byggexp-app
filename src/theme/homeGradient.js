@@ -14,9 +14,3 @@ const HOME_GRADIENTS = {
 
 export const homeGradientFor = (themeName) =>
   HOME_GRADIENTS[themeName] || HOME_GRADIENTS.blue;
-
-// Light-background themes use dark text/icons on the home screen.
-export const isLightHomeTheme = (themeName) =>
-  themeName === "lightBlue" ||
-  themeName === "colorful" ||
-  themeName === "lightGray";

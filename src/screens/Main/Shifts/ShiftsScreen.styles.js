@@ -18,71 +18,8 @@ export const createStyles = (c) =>
     },
 
     /* Summary-first hero card (light, compact) */
-    hero: {
-      backgroundColor: c.surface,
-      borderRadius: 18,
-      paddingHorizontal: 18,
-      paddingVertical: 15,
-      marginBottom: 12,
-      borderWidth: 1,
-      borderColor: onDark(c, c.border, "#EAEDF1"),
-      flexDirection: "row",
-      alignItems: "flex-end",
-      justifyContent: "space-between",
-    },
-    heroMain: { flex: 1 },
-    heroSide: { alignItems: "flex-end", paddingLeft: 12, paddingBottom: 3 },
-    heroLabel: {
-      color: c.textMuted,
-      fontSize: 12.5,
-      fontFamily: "DMSans-Medium",
-    },
-    heroValue: {
-      color: c.textPrimary,
-      fontSize: 30,
-      letterSpacing: -0.5,
-      marginTop: 2,
-    },
-    heroSub: {
-      color: c.textMuted,
-      fontSize: 12.5,
-      fontFamily: "DMSans-Medium",
-      marginTop: 1,
-    },
-    heroStatsRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      marginTop: 12,
-      gap: 16,
-    },
-    heroStat: { flexDirection: "column" },
-    heroStatValue: {
-      color: c.textPrimary,
-      fontSize: 14,
-      fontFamily: "DMSans-SemiBold",
-    },
-    heroStatLabel: {
-      color: c.textMuted,
-      fontSize: 11,
-      fontFamily: "DMSans-Medium",
-      marginTop: 1,
-    },
-    heroStatDivider: {
-      width: 1,
-      height: 24,
-      backgroundColor: onDark(c, c.border, "#EAEDF1"),
-    },
 
     /* Hours-by source toggle (Planned / GPS / Manual) */
-    hoursByLabel: {
-      fontSize: 12,
-      fontWeight: "700",
-      color: c.textMuted,
-      letterSpacing: 0.4,
-      textTransform: "uppercase",
-      marginBottom: 8,
-      marginLeft: 2,
-    },
     /* Attention, top to bottom of importance (docs/DESIGN-SYSTEM.md §6):
        1 the chosen day's hours and its one blue button, 2 the week strip,
        3 month / week / totals, 4 settings — source toggle, period, filters,
@@ -360,16 +297,6 @@ export const createStyles = (c) =>
     weekDayHoursEmpty: {
       color: c.textMuted,
       fontWeight: "400",
-    },
-    dayBar: {
-      borderTopWidth: size.border,
-      borderTopColor: c.border,
-      paddingTop: 12,
-    },
-    dayBarTitle: {
-      color: c.textPrimary,
-      fontSize: 17,
-      fontWeight: "600",
     },
 
     /* Normal (blue) + övertid (orange, paler while it waits) as one bar */
@@ -676,30 +603,6 @@ export const createStyles = (c) =>
       color: onDark(c, c.textPrimary, "#0177DE"),
       fontSize: 15,
       fontWeight: "600",
-    },
-    headerSaveButton: {
-      width: 48,
-      height: 48,
-      borderRadius: 9999,
-      backgroundColor: "#0785F4",
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    manualHint: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 6,
-      marginTop: 10,
-      marginBottom: 2,
-    },
-    manualHintIcon: {
-      marginTop: 1,
-    },
-    manualHintText: {
-      fontFamily: "DMSans-Medium",
-      color: onDark(c, c.warning, "#B8760A"),
-      fontSize: 13,
     },
     pendingDot: {
       position: "absolute",

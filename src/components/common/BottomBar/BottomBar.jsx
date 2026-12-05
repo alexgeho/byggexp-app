@@ -37,7 +37,7 @@ export const FAB_ICON_SIZE = 33;
 
 // The glyph for the round button: a Feather name, or "mci:<name>" for a
 // MaterialCommunityIcons one.
-export function FabIcon({ name = "plus", color = "#FFFFFF" }) {
+function FabIcon({ name = "plus", color = "#FFFFFF" }) {
   if (name.startsWith("mci:")) {
     return (
       <MaterialCommunityIcons

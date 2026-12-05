@@ -29,7 +29,8 @@ import { standardScreenContainer } from "../../../styles/screenLayout";
 // Props:
 //   title        header text
 //   data         rows to render
-//   loading      shows a spinner instead of the list
+//   loading      shows a spinner instead of the list while it is still
+//                empty; rows already on screen stay during a reload
 //   keyExtractor (item, index) => string
 //   renderCard   (item) => element — just the card; the swipe wrapper is ours
 //   filters      [{ value, label }] — omit for no filter row
@@ -175,6 +176,14 @@ export function EntityListScreen({
     <EmptyState title={emptyText} subtitle={emptySubtitle} />
   );
 
+  // The spinner is for a list with nothing to show yet. A screen that reloads
+  // on every focus keeps its rows on screen while the fresh data comes in,
+  // instead of blanking to a spinner each time you come back from a card.
+  const hasRows = sections
+    ? sections.some((section) => section?.data?.length)
+    : Boolean(data?.length);
+  const showLoader = loading && !hasRows;
+
   return (
     <View style={styles.screen}>
       <View style={styles.pageContainer}>
@@ -197,7 +206,7 @@ export function EntityListScreen({
           <View style={styles.beforeListGap}>{beforeList}</View>
         ) : null}
 
-        {loading ? (
+        {showLoader ? (
           <Loader />
         ) : sections ? (
           <SectionList

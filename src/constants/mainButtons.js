@@ -165,15 +165,15 @@ export const HOME_PRESETS = {
 // starts from. The rest arrives with the answer, or from Customize.
 export const defaultEnabledButtons = ["shifts", "projects", "tasks"];
 
-export const defaultEnabledSections = ["shift-history", "notes"];
+const defaultEnabledSections = ["shift-history", "notes"];
 
 // Worker default: a lean home — Play + Camera round buttons (Camera is the
 // default secondary action), Shifts + Tasks square buttons, and the Project
 // Files block (shown only when a project is selected). Workers can enable the
 // rest from Customize.
-export const workerDefaultEnabledButtons = ["shifts", "tasks"];
+const workerDefaultEnabledButtons = ["shifts", "tasks"];
 
-export const workerDefaultEnabledSections = ["project-files", "notes"];
+const workerDefaultEnabledSections = ["project-files", "notes"];
 
 // Role-tailored first-launch defaults. Workers get the lean set above; every
 // other role (the admins) gets the full set. Kept here (not in storage) so the

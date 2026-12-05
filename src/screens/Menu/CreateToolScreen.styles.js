@@ -37,10 +37,6 @@ export const createStyles = (c) =>
       paddingHorizontal: 16,
       paddingVertical: 12,
     },
-    groupRowDivider: {
-      borderBottomWidth: 1,
-      borderBottomColor: c.divider,
-    },
     groupRowLast: {
       borderBottomWidth: 0,
     },

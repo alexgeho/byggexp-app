@@ -22,7 +22,7 @@ const buildTones = (c) => ({
   },
 });
 
-export const BADGE_HEIGHT = 28;
+const BADGE_HEIGHT = 28;
 const RADIUS = 12;
 
 export const Badge = ({

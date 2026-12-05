@@ -1,4 +1,4 @@
-import projectService from "../services/project.service";
+import { projectService } from "../services/project.service";
 
 const HOUSE_NUMBER_PATTERN =
   /\b(\d+[a-zA-Z]?(?:\/\d+[a-zA-Z]?)?(?:-\d+[a-zA-Z]?)?)\b/;
@@ -24,7 +24,7 @@ export const formatResolvedAddress = (address) => {
     .join(", ");
 };
 
-export const extractHouseNumberFromQuery = (query = "") => {
+const extractHouseNumberFromQuery = (query = "") => {
   const normalizedQuery = query.trim();
   if (!normalizedQuery) {
     return "";
@@ -41,7 +41,7 @@ export const extractHouseNumberFromQuery = (query = "") => {
   return matches[matches.length - 1];
 };
 
-export const labelIncludesHouseNumber = (label = "", houseNumber = "") => {
+const labelIncludesHouseNumber = (label = "", houseNumber = "") => {
   if (!label || !houseNumber) {
     return false;
   }

@@ -9,7 +9,7 @@ import { buildLogoSvg } from "./logoSvg";
 // upscaled. `width` drives the size; height derives from the logo's aspect ratio.
 // `color` recolours the mark so the same component works on light (blue) and
 // dark/coloured (white) backgrounds. Sharp at any size; ships over OTA.
-export const BYGGEXP_BLUE = "#0785F4";
+const BYGGEXP_BLUE = "#0785F4";
 
 const ASPECT = 12 / 94; // viewBox height / width
 

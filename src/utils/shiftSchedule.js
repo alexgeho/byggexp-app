@@ -22,7 +22,7 @@ export const formatMinutesAsTime = (totalMinutes) => {
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 };
 
-export const getZonedParts = (date, timeZone) => {
+const getZonedParts = (date, timeZone) => {
   const formatter = new Intl.DateTimeFormat("en-US", {
     timeZone,
     year: "numeric",
@@ -46,7 +46,7 @@ export const getZonedParts = (date, timeZone) => {
   };
 };
 
-export const getMinutesOfDayInTimezone = (date, timeZone) => {
+const getMinutesOfDayInTimezone = (date, timeZone) => {
   const parts = getZonedParts(date, timeZone);
   return parts.hour * 60 + parts.minute;
 };

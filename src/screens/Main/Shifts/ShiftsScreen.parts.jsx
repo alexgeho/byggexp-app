@@ -665,7 +665,7 @@ export function ShiftWeekPicker({
 
 // The day's hours as one bar: normal in blue, övertid in orange — paler
 // while the övertid still waits for a manager.
-export function HoursBar({
+function HoursBar({
   styles,
   totalMs,
   overtimeMs,

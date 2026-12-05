@@ -23,7 +23,7 @@ const DISMISSED_SECTIONS_KEY = "dismissed-home-sections";
 // The secondary round action on the home screen (next to Play). One of
 // "camera" | "hours" | "play". Configurable in Customize Home Screen.
 const SECONDARY_ACTION_KEY = "home-secondary-action";
-export const SECONDARY_ACTIONS = ["camera", "hours", "play"];
+const SECONDARY_ACTIONS = ["camera", "hours", "play"];
 export const DEFAULT_SECONDARY_ACTION = "camera";
 
 export async function getSecondaryAction() {
@@ -43,7 +43,7 @@ export async function saveSecondaryAction(action) {
 // secondary buttons). Stored as the hidden ids.
 const HIDDEN_CORE_KEY = "home-hidden-core";
 // "info" — the live badges on the home buttons (off = the minimal look, owner 04.12).
-export const CORE_PARTS = ["project", "timer", "actions", "info"];
+const CORE_PARTS = ["project", "timer", "actions", "info"];
 
 export async function getHiddenCore() {
   const data = await AsyncStorage.getItem(HIDDEN_CORE_KEY);

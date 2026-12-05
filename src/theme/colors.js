@@ -15,7 +15,7 @@ export const baseColors = {
   },
 };
 
-export const greenColors = {
+const greenColors = {
   background: "#f2f1f6",
 
   primary: "#759D3C",
@@ -45,7 +45,7 @@ export const greenColors = {
   bottomNav: "#4C9E3C",
 };
 
-export const lightColors = {
+const lightColors = {
   ...greenColors,
   background: "#f2f1f6",
   primary: "#0785F4",

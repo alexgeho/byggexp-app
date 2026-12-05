@@ -1,4 +1,10 @@
-import React, { useCallback, useContext, useEffect, useState } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   ActivityIndicator,
   ScrollView,
@@ -7,7 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Icon from "react-native-vector-icons/Feather";
 
@@ -42,9 +48,15 @@ export function MyWorkPreview({ colorMode = "dark", onClose, refreshKey = 0 }) {
   const [overdueTasks, setOverdueTasks] = useState([]);
   const [payingIds, setPayingIds] = useState([]);
 
+  // After the first load a reload keeps the rows on screen instead of
+  // blanking the card to a spinner on every return to Home.
+  const hasLoadedRef = useRef(false);
+
   const load = useCallback(async () => {
     try {
-      setLoading(true);
+      if (!hasLoadedRef.current) {
+        setLoading(true);
+      }
       const now = Date.now();
 
       const [invoices, tasks] = await Promise.all([
@@ -73,16 +85,13 @@ export function MyWorkPreview({ colorMode = "dark", onClose, refreshKey = 0 }) {
       setBills([]);
       setOverdueTasks([]);
     } finally {
+      hasLoadedRef.current = true;
       setLoading(false);
     }
   }, [canFinance]);
 
-  useFocusEffect(
-    useCallback(() => {
-      load();
-    }, [load]),
-  );
-
+  // Home reloads every card on each focus through refreshKey, so the card
+  // doesn't ask on focus itself as well (that sent each request twice).
   useEffect(() => {
     void load();
   }, [load, refreshKey]);

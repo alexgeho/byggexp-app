@@ -140,7 +140,9 @@ export function useHomeButtonStats({
 
       const today = new Date();
 
-      try {
+      // The two counts don't depend on each other — ask for both at once
+      // instead of waiting for the team before asking for the hours.
+      async function loadEmployees() {
         if (loadEmployeeStats) {
           const [employees, project] = await Promise.all([
             userService
@@ -164,7 +166,9 @@ export function useHomeButtonStats({
             countEmployeeStats(projectWorkers, normalizedProjectId),
           );
         }
+      }
 
+      async function loadShifts() {
         if (loadShiftStats) {
           const shiftHistory = await shiftService
             .getHistory({
@@ -186,6 +190,10 @@ export function useHomeButtonStats({
             monthLabel: `${formatDurationShort(monthDurationMs)} this month`,
           });
         }
+      }
+
+      try {
+        await Promise.all([loadEmployees(), loadShifts()]);
       } catch (error) {
         console.error("Failed to load home button stats:", error);
       }

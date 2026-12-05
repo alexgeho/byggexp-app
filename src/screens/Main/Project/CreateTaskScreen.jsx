@@ -57,6 +57,7 @@ import {
 } from "../../../utils/documentPreview";
 import { onDark } from "../../../theme/colorUtils";
 import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
+import { BOOKING_TASK_ADDED } from "../Schedule/BookingScreen";
 
 // Same values the admin form and the backend enum use.
 const PRIORITY_VALUES = ["low", "normal", "high"];
@@ -238,21 +239,25 @@ export default function CreateTaskScreen() {
     }
   }, [projects, selectedProjectId, projectName]);
 
+  // A worker assigns only to themselves; the others load the company's people
+  // once per role.
+  const userRole = user?.role;
   useEffect(() => {
-    if (!user?.role) {
+    if (userRole === "worker") {
+      setUsers(user ? [user] : []);
+    }
+  }, [userRole, user]);
+
+  useEffect(() => {
+    if (!userRole || userRole === "worker") {
       return;
     }
 
     const fetchUsers = async () => {
-      if (user.role === "worker") {
-        setUsers(user ? [user] : []);
-        return;
-      }
-
       try {
         setLoadingUsers(true);
         const data =
-          user.role === "superadmin"
+          userRole === "superadmin"
             ? await userService.getAll()
             : await userService.getMyCompanyUsers();
         const assignableUsers = data.filter((item) =>
@@ -269,7 +274,7 @@ export default function CreateTaskScreen() {
     };
 
     fetchUsers();
-  }, [user?.role]);
+  }, [userRole]);
 
   useEffect(() => {
     if (!route.params?.notificationSettings) {
@@ -332,7 +337,16 @@ export default function CreateTaskScreen() {
       setSelectedProject(null);
       setProjectName("");
     }
-  }, [isWorkerCreator, user, route.params?.taskDraft]);
+  }, [
+    isWorkerCreator,
+    isWorkerProjectTaskFlow,
+    user,
+    route.params?.taskDraft,
+    initialTaskDraft.selectedProjectId,
+    initialTaskDraft.projectName,
+    initialProjectId,
+    initialProjectName,
+  ]);
 
   const notificationsSummary = useMemo(
     () => getTaskNotificationSummary(notificationSettings),
@@ -617,7 +631,7 @@ export default function CreateTaskScreen() {
 
       // Opened from a calendar booking: back to it, with the task listed there.
       if (returnTarget === "booking") {
-        DeviceEventEmitter.emit("booking:taskAdded", {
+        DeviceEventEmitter.emit(BOOKING_TASK_ADDED, {
           id: createdTask?._id || createdTask?.id,
           title: taskTitle.trim(),
           due: dueDate ? dueDate.toISOString() : null,

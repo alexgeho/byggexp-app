@@ -2,13 +2,13 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ToolListCard } from "../ToolListCard/ToolListCard";
-import { PickerList, PickerSheet } from "../PickerSheet/PickerSheet";
+import { PickerSheet } from "../PickerSheet/PickerSheet";
 
 const idOf = (tool) => String(tool?._id || tool?.id || "");
 
 const searchOf = (tool) => [tool.name, tool.notes, tool.qrId];
 
-// Rows, search and selection shared by the sheet and the full-height list.
+// Rows, search and selection of the picker sheet.
 function useToolListProps({ tools, selectedIds, onSelect, emptyText }) {
   const { t } = useTranslation();
   const chosen = useMemo(
@@ -53,26 +53,6 @@ export function ToolPicker({
       title={title ?? t("createProject.attachInstruments")}
       onDone={onDone || onClose}
       loading={loading}
-      testID={testID}
-      {...listProps}
-    />
-  );
-}
-
-// The same list, full height, for a screen of its own (Lägg till verktyg).
-export function ToolPickerList({
-  loading,
-  style,
-  contentContainerStyle,
-  testID,
-  ...rest
-}) {
-  const listProps = useToolListProps(rest);
-  return (
-    <PickerList
-      loading={loading}
-      style={style}
-      contentContainerStyle={contentContainerStyle}
       testID={testID}
       {...listProps}
     />

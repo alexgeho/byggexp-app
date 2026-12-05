@@ -479,7 +479,7 @@ export default function ScheduleGrid({
 // touches. A custom period of up to two weeks is exactly its own days.
 // Hours down the left (week, two weeks, a custom period of up to two weeks)
 // or a row per week (month, a longer custom period).
-export const HOUR_GRID_MAX_DAYS = 14;
+const HOUR_GRID_MAX_DAYS = 14;
 export const isHourGrid = (view, range) =>
   view === "week" ||
   view === "twoWeeks" ||

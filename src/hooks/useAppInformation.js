@@ -2,8 +2,6 @@ import { useMemo } from "react";
 import Constants from "expo-constants";
 import * as Updates from "expo-updates";
 
-export const NOT_AVAILABLE = "N/A";
-
 // App version comes from the native binary (app.json version), the OTA line
 // identifies the JS bundle actually running: its channel plus a short update id
 // ("embedded" when running the bundle shipped inside the build, i.e. no OTA

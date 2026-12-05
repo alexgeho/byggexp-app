@@ -25,7 +25,7 @@ import {
 export const TRIP_GPS_SHIFT_STREAM_BUSY = "shift-stream-busy";
 
 // The explanation sheet is shown once, before the first trip.
-export const TRIP_GPS_INTRO_KEY = "tripGpsIntroSeenAt";
+const TRIP_GPS_INTRO_KEY = "tripGpsIntroSeenAt";
 
 const isAndroid = Platform.OS === "android";
 

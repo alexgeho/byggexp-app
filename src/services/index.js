@@ -19,16 +19,4 @@ export { articleService } from "./article.service";
 export { notesService } from "./notes.service";
 export { checklistService } from "./checklist.service";
 export { logUserActivity } from "./user-activity.service";
-
-export { default as authApi } from "./auth.service";
-export { default as userApi } from "./user.service";
-export { default as companyApi } from "./company.service";
-export { default as projectApi } from "./project.service";
-export { default as taskApi } from "./task.service";
-export { default as toolApi } from "./tool.service";
-export { default as bugReportApi } from "./bug-report.service";
-export { default as shiftApi } from "./shift.service";
-export { default as notificationsApi } from "./notifications.service";
-export { default as chatApi } from "./chat.service";
-export { default as userActivityApi } from "./user-activity.service";
 export { hoursService } from "./hours.service";

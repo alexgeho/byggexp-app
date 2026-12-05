@@ -7,12 +7,12 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Icon from "react-native-vector-icons/Feather";
 
 import { useTheme } from "../../../theme/ThemeContext";
-import shiftService from "../../../services/shift.service";
+import { shiftService } from "../../../services/shift.service";
 import { resolveUploadUrl } from "../../../utils/shifts";
 import { formatYmd } from "../../../utils/dateLocale";
 import { formatHoursMs } from "../../../utils/format";
@@ -70,12 +70,8 @@ export function ShiftHistoryPreview({
     }
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      loadShifts();
-    }, [loadShifts]),
-  );
-
+  // Home reloads every card on each focus through refreshKey, so the card
+  // doesn't ask on focus itself as well (that sent each request twice).
   useEffect(() => {
     void loadShifts();
   }, [loadShifts, refreshKey]);

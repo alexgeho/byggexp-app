@@ -57,7 +57,7 @@ jest.mock("expo-location", () => ({
 }));
 jest.mock("../../services/project.service", () => ({
   __esModule: true,
-  default: { searchAddressSuggestions: jest.fn(async () => []) },
+  projectService: { searchAddressSuggestions: jest.fn(async () => []) },
 }));
 
 const PROJECT_ID = "project-a";

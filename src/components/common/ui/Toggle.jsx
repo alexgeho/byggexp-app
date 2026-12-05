@@ -7,7 +7,7 @@ import { onDark } from "../../../theme/colorUtils";
 // rows (FieldRow toggle), notification settings, task reminders, "use the
 // address as the name". One look: iOS green when on, the same grey track when
 // off, white knob, in light and dark.
-export const TOGGLE_ON = "#34C759";
+const TOGGLE_ON = "#34C759";
 
 export function Toggle({ value, onValueChange, disabled, style, testID }) {
   const { theme } = useTheme();

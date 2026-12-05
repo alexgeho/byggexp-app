@@ -1,4 +1,10 @@
-import React, { useCallback, useContext, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Alert, StyleSheet } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -58,8 +64,17 @@ export default function EmployeesScreen() {
     [projects],
   );
 
+  // Which project filter the rows on screen belong to. Coming back to the
+  // list reloads it quietly behind the rows already shown; picking another
+  // project drops the old rows so the spinner shows instead of the previous
+  // project's people.
+  const loadedFilterRef = useRef(undefined);
+
   const loadEmployees = useCallback(async () => {
     try {
+      if (loadedFilterRef.current !== selectedProjectId) {
+        setEmployees([]);
+      }
       setLoading(true);
 
       const today = getTodayDateKey();
@@ -76,6 +91,7 @@ export default function EmployeesScreen() {
       ]);
 
       setEmployees(Array.isArray(employeesData) ? employeesData : []);
+      loadedFilterRef.current = selectedProjectId;
       setProjects(Array.isArray(projectsData) ? projectsData : []);
       // /shifts/list responds with { items: [...] }, not a bare array.
       const shiftItems = Array.isArray(todayShifts?.items)

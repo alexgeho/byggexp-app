@@ -20,25 +20,6 @@ export function createStyles(theme) {
       gap: theme.homeButton.gridGap,
     },
 
-    linesContainer: {
-      position: "absolute",
-      left: -35,
-      bottom: 10,
-      transform: [{ rotate: "45deg" }],
-      gap: 6,
-    },
-
-    linesContainerHidden: {
-      display: "none",
-    },
-
-    line: {
-      width: 80,
-      height: 1,
-      backgroundColor: theme.colors.border,
-      opacity: 0.3,
-    },
-
     button: {
       width: theme.homeButton.width,
       minHeight: theme.homeButton.height,

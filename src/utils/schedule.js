@@ -61,11 +61,6 @@ export const getWeekNumber = (date) => {
 export const getMonthKey = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 
-export const parseMonthKey = (monthKey) => {
-  const [year, month] = String(monthKey).split("-").map(Number);
-  return new Date(year, month - 1, 1);
-};
-
 export const formatMonthLabel = (date) =>
   new Intl.DateTimeFormat(getDateLocale(), {
     month: "long",
@@ -129,10 +124,10 @@ const toDateRange = (startValue, endValue) => {
 export const getTaskDates = (task) =>
   toDateRange(task?.startDate, task?.dueDate);
 
-export const getProjectDates = (project) =>
+const getProjectDates = (project) =>
   toDateRange(project?.beginningDate, project?.endDate);
 
-export const getWorkerIdsForProject = (project) =>
+const getWorkerIdsForProject = (project) =>
   (project?.workers || []).map(normalizeId).filter(Boolean);
 
 export const buildProjectMap = (projects = []) =>
@@ -190,22 +185,6 @@ export const buildEmployeeOptions = (projects = [], users = []) => {
     .map((option) => ({ ...option, name: option.name || "—" }))
     .sort((a, b) => a.name.localeCompare(b.name));
 };
-
-export const buildProjectOptions = (projects = []) =>
-  projects
-    .map((project) => {
-      const id = normalizeId(project);
-      if (!id) {
-        return null;
-      }
-      return {
-        id,
-        name: project.name || "—",
-        subtitle: project.status || project.location || "",
-      };
-    })
-    .filter(Boolean)
-    .sort((a, b) => a.name.localeCompare(b.name));
 
 // Task bars for one employee: tasks whose project lists that employee as a
 // worker. Each task becomes one row.

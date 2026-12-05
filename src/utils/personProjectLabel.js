@@ -18,7 +18,7 @@ export const buildProjectNameById = (projects = []) => {
 
 // A person's project ids, from their own projectIds AND any project whose
 // workers array lists them (covers both shapes the backend returns).
-export const getPersonProjectIds = (person, projects = []) => {
+const getPersonProjectIds = (person, projects = []) => {
   const ids = new Set();
   const personId = getEntityId(person);
 
@@ -53,7 +53,7 @@ export const getPersonProjectIds = (person, projects = []) => {
 
 const MAX_PROJECT_NAME_LENGTH = 35;
 
-export const truncateProjectName = (name) => {
+const truncateProjectName = (name) => {
   if (!name || name.length <= MAX_PROJECT_NAME_LENGTH) {
     return name;
   }

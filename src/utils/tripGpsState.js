@@ -28,14 +28,14 @@ export const TRIP_GPS_TASK = "byggexp-trip-gps";
 export const TRIP_GPS_STATE_KEY = "tripGpsState";
 // Ended trips waiting for their day report to be saved: [{id, shiftId,
 // shiftDate, simulated, trip}]. A trip belongs to the shift it started on.
-export const TRIP_GPS_FINISHED_KEY = "tripGpsFinishedList";
+const TRIP_GPS_FINISHED_KEY = "tripGpsFinishedList";
 // The geofence stream's task feeds a running trip (feedTripFixes) and
 // backgroundGeofence calls the hand-over hooks below (owner's yes 29.11).
 // false = fallback without the hooks: a GPS trip can't start on Android while
 // the geofence stream runs.
 export const SHIFT_STREAM_FEEDS_TRIPS = true;
 // A trip nobody ended (forgotten in the car) ends itself after this.
-export const MAX_TRIP_MS = 12 * 60 * 60 * 1000;
+const MAX_TRIP_MS = 12 * 60 * 60 * 1000;
 
 const isAndroid = Platform.OS === "android";
 
@@ -62,7 +62,7 @@ export const readTripState = async () => {
 const isStarted = (task) =>
   Location.hasStartedLocationUpdatesAsync(task).catch(() => false);
 
-export const tripStreamOptions = () => ({
+const tripStreamOptions = () => ({
   accuracy: Location.Accuracy.High,
   distanceInterval: 25,
   deferredUpdatesInterval: 0,
@@ -94,7 +94,7 @@ export const stopOwnTripStream = async () => {
 
 // --- Ended trips -----------------------------------------------------------
 
-export const readFinishedTrips = async () => {
+const readFinishedTrips = async () => {
   try {
     const raw = await AsyncStorage.getItem(TRIP_GPS_FINISHED_KEY);
     const list = raw ? JSON.parse(raw) : [];
@@ -175,7 +175,7 @@ const finishLocked = async (
 const expiredAt = (state) =>
   new Date(Date.parse(state.startedAt) + MAX_TRIP_MS);
 
-export const isTripExpired = (state, now = Date.now()) =>
+const isTripExpired = (state, now = Date.now()) =>
   now - Date.parse(state?.startedAt) > MAX_TRIP_MS;
 
 // A forgotten trip ends itself 12 h after it started.

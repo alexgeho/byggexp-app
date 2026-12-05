@@ -115,7 +115,7 @@ const thisMonth = () =>
 
 // Från and Till, each a day, a month and a year — the one period picker, used
 // by PeriodSheet and inline in the export sheet (owner 04.12).
-export function PeriodWheels({ from, to, onChange }) {
+function PeriodWheels({ from, to, onChange }) {
   const { theme } = useTheme();
   const { t } = useTranslation();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);

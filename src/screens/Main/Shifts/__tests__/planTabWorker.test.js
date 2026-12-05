@@ -42,7 +42,6 @@ jest.mock("../../../../components/common/BackButton/BackButton", () => ({
 }));
 
 const PROJECT = "6ab3927bb3d18f9b9059b4de";
-const H = 3600000;
 jest.mock("../../../../services", () => ({
   shiftService: {
     getMonths: jest.fn(async () => ["2026-09"]),

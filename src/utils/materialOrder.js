@@ -34,7 +34,7 @@ export const defaultSupplier = (suppliers = []) =>
 export const isOrderable = (article) =>
   article?.active !== false && Boolean(String(article?.supplier || "").trim());
 
-export const articleToRow = (article) => ({
+const articleToRow = (article) => ({
   articleId: article._id || article.id,
   articleNumber: article.articleNumber || "",
   name: article.name || "",
@@ -91,7 +91,7 @@ export const parseDateOnly = (value) => {
 };
 
 // YYYY-MM-DD in local time, so "tomorrow" is the worker's tomorrow.
-export const toDateOnly = (date) => {
+const toDateOnly = (date) => {
   const pad = (n) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 };

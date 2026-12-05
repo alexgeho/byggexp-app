@@ -481,6 +481,7 @@ export default function DayReportScreen() {
     }
   }, [
     expenseAmount,
+    expenseCurrency,
     expenseSupplier,
     receipt,
     savingExpense,

@@ -119,9 +119,8 @@ export default function CreateProjectScreen() {
   const [showStartDatePicker, setShowStartDatePicker] = useState(false);
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
   const defaultShiftSchedule = createDefaultShiftSchedule();
-  // Shift schedule is on by default (07:00–16:00); the in-sheet toggle was
-  // removed — the schedule is always configured, edited inline on the sheet.
-  const [shiftScheduleEnabled, setShiftScheduleEnabled] = useState(true);
+  // The shift schedule is always on (default 07:00–16:00); the in-sheet toggle
+  // was removed — the schedule is edited inline on the sheet.
   const [workDayStartTime, setWorkDayStartTime] = useState(() =>
     parseTimeStringToDate(defaultShiftSchedule.workDayStartTime),
   );
@@ -160,10 +159,6 @@ export default function CreateProjectScreen() {
   const locationSearchInputRef = useRef(null);
 
   useEffect(() => {
-    fetchUsersAndCompanies();
-  }, []);
-
-  useEffect(() => {
     Animated.timing(projectNameLabelAnim, {
       toValue: isProjectNameFocused || !!projectName ? 1 : 0,
       duration: 180,
@@ -194,7 +189,7 @@ export default function CreateProjectScreen() {
     setProjectName((current) => (current === location ? "" : current));
   }, [location]);
 
-  const fetchUsersAndCompanies = async () => {
+  const fetchUsersAndCompanies = useCallback(async () => {
     try {
       if (user?.role === "superadmin") {
         const [allCompanies, allUsers, toolsData] = await Promise.all([
@@ -229,7 +224,11 @@ export default function CreateProjectScreen() {
       );
       setLoading(false);
     }
-  };
+  }, [user?.role, t]);
+
+  useEffect(() => {
+    fetchUsersAndCompanies();
+  }, [fetchUsersAndCompanies]);
 
   const togglePendingWorkerSelection = (workerId) => {
     setPendingWorkers((prev) => {
@@ -328,16 +327,6 @@ export default function CreateProjectScreen() {
   const closeDatePickers = () => {
     setShowStartDatePicker(false);
     setShowEndDatePicker(false);
-  };
-
-  const pickGraceMinutes = (title, onSelect) => {
-    Alert.alert(title, undefined, [
-      ...SHIFT_GRACE_MINUTE_OPTIONS.map((minutes) => ({
-        text: t("createProject.minutesShort", { minutes }),
-        onPress: () => onSelect(minutes),
-      })),
-      { text: t("common.cancel"), style: "cancel" },
-    ]);
   };
 
   const setLocationLoadingState = (value) => {
@@ -457,7 +446,7 @@ export default function CreateProjectScreen() {
         "shiftSchedule",
         JSON.stringify(
           buildShiftSchedulePayload({
-            enabled: shiftScheduleEnabled,
+            enabled: true,
             workDayStartTime: parseTimeFromDate(workDayStartTime),
             workDayEndTime: parseTimeFromDate(workDayEndTime),
             startGraceMinutes,
@@ -932,9 +921,7 @@ export default function CreateProjectScreen() {
                     {t("createProject.workHoursShort", "Arbetspass")}
                   </Text>
                   <Text style={styles.dateValue}>
-                    {shiftScheduleEnabled
-                      ? `${parseTimeFromDate(workDayStartTime)}–${parseTimeFromDate(workDayEndTime)}`
-                      : t("common.off", "Av")}
+                    {`${parseTimeFromDate(workDayStartTime)}–${parseTimeFromDate(workDayEndTime)}`}
                   </Text>
                 </View>
               </View>
@@ -962,12 +949,7 @@ export default function CreateProjectScreen() {
                 keyboardShouldPersistTaps="handled"
               >
                 <View style={styles.groupCard}>
-                  <View
-                    style={[
-                      styles.scheduleInlineRow,
-                      !shiftScheduleEnabled && styles.groupRowDisabled,
-                    ]}
-                  >
+                  <View style={styles.scheduleInlineRow}>
                     <Text style={styles.scheduleInlineLabel}>
                       {t("createProject.workDayStarts")}
                     </Text>
@@ -975,19 +957,13 @@ export default function CreateProjectScreen() {
                       value={workDayStartTime}
                       mode="time"
                       display="compact"
-                      disabled={!shiftScheduleEnabled}
                       onChange={(_e, d) => d && setWorkDayStartTime(d)}
                     />
                   </View>
 
                   <View style={styles.rowSepIcon} />
 
-                  <View
-                    style={[
-                      styles.scheduleInlineRow,
-                      !shiftScheduleEnabled && styles.groupRowDisabled,
-                    ]}
-                  >
+                  <View style={styles.scheduleInlineRow}>
                     <Text style={styles.scheduleInlineLabel}>
                       {t("createProject.workDayEnds")}
                     </Text>
@@ -995,7 +971,6 @@ export default function CreateProjectScreen() {
                       value={workDayEndTime}
                       mode="time"
                       display="compact"
-                      disabled={!shiftScheduleEnabled}
                       onChange={(_e, d) => d && setWorkDayEndTime(d)}
                     />
                   </View>
@@ -1019,18 +994,12 @@ export default function CreateProjectScreen() {
 
                   <View style={styles.rowSepIcon} />
 
-                  <View
-                    style={[
-                      styles.scheduleInlineColRow,
-                      !shiftScheduleEnabled && styles.groupRowDisabled,
-                    ]}
-                  >
+                  <View style={styles.scheduleInlineColRow}>
                     <Text style={styles.scheduleInlineLabel}>
                       {t("createProject.startGrace")}
                     </Text>
                     <PillRow
                       style={styles.gracePillsScroll}
-                      disabled={!shiftScheduleEnabled}
                       value={startGraceMinutes}
                       onChange={setStartGraceMinutes}
                       options={SHIFT_GRACE_MINUTE_OPTIONS.map((m) => ({
@@ -1043,18 +1012,13 @@ export default function CreateProjectScreen() {
                   <View style={styles.rowSepIcon} />
 
                   <View
-                    style={[
-                      styles.scheduleInlineColRow,
-                      styles.groupRowLast,
-                      !shiftScheduleEnabled && styles.groupRowDisabled,
-                    ]}
+                    style={[styles.scheduleInlineColRow, styles.groupRowLast]}
                   >
                     <Text style={styles.scheduleInlineLabel}>
                       {t("createProject.endGrace")}
                     </Text>
                     <PillRow
                       style={styles.gracePillsScroll}
-                      disabled={!shiftScheduleEnabled}
                       value={endGraceMinutes}
                       onChange={setEndGraceMinutes}
                       options={SHIFT_GRACE_MINUTE_OPTIONS.map((m) => ({

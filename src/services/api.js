@@ -10,6 +10,7 @@ import {
 } from "../utils/storage";
 
 import { API_BASE_URL } from "../config/env";
+import { createDedupedGet } from "./dedupeGet";
 
 export { API_BASE_URL };
 
@@ -19,6 +20,10 @@ const api = axios.create({
     "Content-Type": "application/json",
   },
 });
+
+// Identical GETs fired at the same moment (several Home cards on focus) share
+// one request — see dedupeGet.js.
+api.get = createDedupedGet(api.get.bind(api), getToken);
 
 let unauthorizedHandler = null;
 let unauthorizedHandlingPromise = null;

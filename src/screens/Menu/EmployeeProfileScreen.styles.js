@@ -73,10 +73,6 @@ export const createStyles = (c) =>
       paddingVertical: 14,
       gap: 4,
     },
-    groupRowDivider: {
-      borderBottomWidth: 1,
-      borderBottomColor: c.divider,
-    },
     infoLabel: {
       fontSize: 12,
       color: c.textMuted,

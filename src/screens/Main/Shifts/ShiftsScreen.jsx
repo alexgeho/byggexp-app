@@ -1026,7 +1026,7 @@ export default function ShiftsScreen() {
       return { ...extras, km: dayExtras(day).km };
     }
     return extras;
-  }, [inlineExtras, dayMap, inlineManualDate, inlineSplit]);
+  }, [inlineExtras, dayMap, inlineManualDate]);
 
   const changeInlineExtra = useCallback(
     (key, delta) => {
@@ -1469,17 +1469,21 @@ export default function ShiftsScreen() {
       setExporting(false);
     }
   }, [
+    clearSelectedDates,
     closeExportSheet,
     currentMonthKey,
     exportPeriodApplied,
     exporting,
+    filterProjectId,
     getPeriodExportRange,
     hoursSource,
     selectedDates,
     selectedExportType,
     selectedMonth,
+    t,
     viewMode,
     weekDates,
+    workerIdsParam,
   ]);
 
   // Attest — a manager confirms the day's hours. Optimistic, because the row is

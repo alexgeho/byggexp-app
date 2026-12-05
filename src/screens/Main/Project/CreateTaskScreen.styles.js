@@ -33,14 +33,6 @@ export const createStyles = (c) =>
       padding: 24,
       backgroundColor: c.background,
     },
-    sectionLabel: {
-      marginBottom: 8,
-      marginTop: 8,
-      paddingHorizontal: 8,
-      color: c.textMuted,
-      fontSize: 13,
-      fontWeight: "600",
-    },
     // Same card as the shared FieldCard: white surface, one card radius, no
     // outline — a task form must not look different from a project form.
     groupCard: {
@@ -101,11 +93,6 @@ export const createStyles = (c) =>
     rowPlaceholder: {
       color: c.textMuted,
     },
-    rowHint: {
-      color: c.textMuted,
-      fontSize: 13,
-      lineHeight: 18,
-    },
     clearInlineButton: {
       width: 32,
       height: 32,
@@ -135,11 +122,6 @@ export const createStyles = (c) =>
       minHeight: 20,
       textAlignVertical: "top",
       paddingTop: 0,
-    },
-    textAreaLarge: {
-      minHeight: 100,
-      textAlignVertical: "top",
-      paddingTop: 6,
     },
     documentsGrid: {
       width: "100%",
@@ -255,96 +237,6 @@ export const createStyles = (c) =>
       fontWeight: "600",
       marginBottom: 8,
     },
-    sheetGroupCard: {
-      backgroundColor: onDark(c, c.surface, "rgba(255, 255, 255, 0.7)"),
-      borderRadius: radius.card,
-      overflow: "hidden",
-      borderWidth: 1,
-      borderColor: c.border,
-    },
-    notificationRow: {
-      minHeight: 68,
-      paddingHorizontal: 16,
-      paddingVertical: 12,
-      borderBottomWidth: 1,
-      borderBottomColor: c.divider,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: 12,
-    },
-    sheetLoadingContainer: {
-      alignItems: "center",
-      justifyContent: "center",
-      paddingVertical: 18,
-      gap: 8,
-    },
-    sheetLoadingText: {
-      color: c.textMuted,
-      fontSize: 13,
-    },
-    sheetEmptyText: {
-      color: c.textMuted,
-      fontSize: 13,
-      textAlign: "center",
-      paddingVertical: 18,
-    },
-    workerPickerList: {
-      gap: 8,
-      marginTop: 10,
-    },
-    workerPickerItem: {
-      minHeight: 62,
-      borderRadius: radius.card,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
-      backgroundColor: c.surface,
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 12,
-      borderWidth: 1,
-      borderColor: c.border,
-    },
-    workerAvatarPlaceholder: {
-      width: 42,
-      height: 42,
-      borderRadius: 21,
-      backgroundColor: onDark(c, c.inputSurface, "#D9E8F5"),
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    workerAvatarInitials: {
-      color: c.textPrimary,
-      fontSize: 13,
-      fontWeight: "600",
-    },
-    workerPickerText: {
-      flex: 1,
-    },
-    workerName: {
-      color: c.textPrimary,
-      fontSize: 15,
-      fontWeight: "600",
-      marginBottom: 2,
-    },
-    workerRole: {
-      color: c.textMuted,
-      fontSize: 13,
-    },
-    workerCheckbox: {
-      width: 24,
-      height: 24,
-      borderRadius: 7,
-      borderWidth: 1.5,
-      borderColor: onDark(c, c.divider, "rgba(5, 45, 80, 0.18)"),
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: c.surface,
-    },
-    workerCheckboxSelected: {
-      backgroundColor: "#0091FF",
-      borderColor: "#0091FF",
-    },
     messageBox: {
       backgroundColor: onDark(c, c.surface, "rgba(255, 255, 255, 0.7)"),
       borderRadius: radius.card,
@@ -355,12 +247,6 @@ export const createStyles = (c) =>
     },
     notificationMessageInput: {
       minHeight: 44,
-    },
-    repeatDescription: {
-      color: c.textMuted,
-      fontSize: 13,
-      lineHeight: 18,
-      marginBottom: 8,
     },
     repeatCard: {
       backgroundColor: onDark(c, c.surface, "rgba(255, 255, 255, 0.7)"),
@@ -384,16 +270,10 @@ export const createStyles = (c) =>
       fontWeight: "600",
       marginBottom: 4,
     },
-    repeatOptionTitleDisabled: {
-      color: c.textMuted,
-    },
     repeatOptionHint: {
       color: c.textMuted,
       fontSize: 12,
       lineHeight: 17,
-    },
-    repeatOptionHintDisabled: {
-      color: onDark(c, c.textMuted, "rgba(105, 129, 150, 0.8)"),
     },
     radioOuter: {
       width: 22,
@@ -406,9 +286,6 @@ export const createStyles = (c) =>
     },
     radioOuterSelected: {
       borderColor: "#0091FF",
-    },
-    radioOuterDisabled: {
-      opacity: 0.55,
     },
     radioInner: {
       width: 10,

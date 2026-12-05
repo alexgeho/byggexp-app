@@ -31,11 +31,6 @@ export const styles = StyleSheet.create({
     lineHeight: 32,
     fontWeight: "700",
   },
-  error: {
-    color: "#c62828",
-    marginBottom: 16,
-    fontSize: 13,
-  },
   label: {
     color: "#052d50",
     fontSize: 12,

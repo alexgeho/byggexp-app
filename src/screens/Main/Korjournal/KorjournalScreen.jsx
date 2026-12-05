@@ -495,14 +495,6 @@ const createStyles = (theme) => {
   const c = theme.content;
   return StyleSheet.create({
     content: { paddingBottom: 140, gap: 12 },
-    headerButton: {
-      width: 44,
-      height: 44,
-      borderRadius: 22,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: c.surface,
-    },
     loader: { marginTop: 24 },
     card: { backgroundColor: c.surface, borderRadius: 16, overflow: "hidden" },
     row: {

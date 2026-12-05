@@ -40,7 +40,10 @@ export default function ProjectFilesSection({
   const carouselRef = useRef(null);
   const projectId =
     project?._id || project?.id || projectData?._id || projectData?.id;
-  const files = projectData?.documents || [];
+  const files = useMemo(
+    () => projectData?.documents || [],
+    [projectData?.documents],
+  );
 
   useEffect(() => {
     setProjectData(project || null);

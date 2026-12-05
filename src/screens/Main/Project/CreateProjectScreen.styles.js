@@ -34,14 +34,6 @@ export const createStyles = (c) =>
       paddingBottom: 140,
       gap: 12,
     },
-    formSectionTitle: {
-      color: c.textSecondary,
-      fontSize: 13,
-      fontWeight: "600",
-      marginBottom: 8,
-      marginTop: 8,
-      paddingHorizontal: 8,
-    },
     groupCard: {
       width: "100%",
       backgroundColor: c.surface,
@@ -82,10 +74,6 @@ export const createStyles = (c) =>
       borderRadius: 0,
       marginBottom: 0,
     },
-    groupRowDivider: {
-      borderBottomWidth: 1,
-      borderBottomColor: c.divider,
-    },
     // iOS inset separators: a hairline child line (not a row border), so it can
     // start at the label without widening the row / clipping trailing controls.
     rowSep: {
@@ -100,17 +88,6 @@ export const createStyles = (c) =>
     },
     groupRowLast: {
       borderBottomWidth: 0,
-    },
-    groupRowDisabled: {
-      opacity: 0.45,
-    },
-    groupedSelectableRow: {
-      backgroundColor: "transparent",
-      borderRadius: 0,
-      marginBottom: 0,
-      minHeight: 62,
-      borderBottomWidth: 0,
-      paddingHorizontal: 16,
     },
     groupedDateRow: {
       width: "100%",
@@ -386,11 +363,6 @@ export const createStyles = (c) =>
       textAlignVertical: "top",
       color: c.textPrimary,
     },
-    modalButtons: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      marginTop: 16,
-    },
     accessDeniedContainer: {
       flex: 1,
       justifyContent: "center",
@@ -529,10 +501,5 @@ export const createStyles = (c) =>
     },
     activationAreaSliderWrap: {
       width: "100%",
-    },
-    activationAreaSlider: {
-      width: "100%",
-      height: 44,
-      marginTop: 2,
     },
   });

@@ -4,17 +4,13 @@ import { useTranslation } from "react-i18next";
 import { useTheme } from "../../../theme/ThemeContext";
 import { getWorkerStatusBadge } from "../../../utils/workerStatusBadge";
 import { PersonListItem } from "../PersonListItem/PersonListItem";
-import {
-  PickerList,
-  PickerSheet,
-  PickerTopRow,
-} from "../PickerSheet/PickerSheet";
+import { PickerSheet, PickerTopRow } from "../PickerSheet/PickerSheet";
 
 const idOf = (person) => String(person?._id || person?.id || "");
 
 const searchOf = (person) => [person.name, person.email, person.profession];
 
-// Rows, search and selection shared by the sheet and the full-height list.
+// Rows, search and selection of the picker sheet.
 function usePeopleListProps({
   people,
   multiple,
@@ -99,27 +95,6 @@ export function PeoplePicker({
       title={title ?? t("workers.selectTitle")}
       onDone={multiple ? onDone || onClose : undefined}
       loading={loading}
-      testID={testID}
-      {...listProps}
-    />
-  );
-}
-
-// The same list, full height, for a screen of its own (Lägg till arbetare).
-export function PeoplePickerList({
-  multiple = false,
-  loading,
-  style,
-  contentContainerStyle,
-  testID,
-  ...rest
-}) {
-  const listProps = usePeopleListProps({ multiple, ...rest });
-  return (
-    <PickerList
-      loading={loading}
-      style={style}
-      contentContainerStyle={contentContainerStyle}
       testID={testID}
       {...listProps}
     />

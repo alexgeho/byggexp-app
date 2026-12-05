@@ -121,7 +121,7 @@ export function shouldShowAccountStatus(status) {
 
 // Shift reasons that mean the worker's shift was auto-paused (went offline or
 // left the site) — still counts as "off duty" rather than "not at work".
-export const AUTO_PAUSED_REASONS = new Set([
+const AUTO_PAUSED_REASONS = new Set([
   "offline",
   "outside_project_area",
   "outside_project_area_notified",
@@ -129,7 +129,7 @@ export const AUTO_PAUSED_REASONS = new Set([
 
 // True when the person is currently on an active shift (optionally scoped to a
 // specific project).
-export function isPersonAtWork(person, selectedProjectId) {
+function isPersonAtWork(person, selectedProjectId) {
   if (person?.workStatus !== "working") {
     return false;
   }

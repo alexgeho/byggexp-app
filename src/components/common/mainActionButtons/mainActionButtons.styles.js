@@ -36,34 +36,9 @@ export const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.35)",
   },
 
-  iconAction: {
-    width: 40,
-    height: 40,
-    resizeMode: "contain",
-    tintColor: "#2F80ED",
-    opacity: 0.85,
-  },
-
   icon: {
     width: 124,
     height: 124,
     resizeMode: "contain",
-  },
-  hoursPencilOverlay: {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  hoursCircleInput: {
-    color: "#FFFFFF",
-    fontSize: 40,
-    fontWeight: "700",
-    textAlign: "center",
-    padding: 0,
-    minWidth: 40,
   },
 });

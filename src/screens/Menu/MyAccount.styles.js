@@ -7,17 +7,6 @@ import { onDark } from "../../theme/colorUtils";
 // Container + header now come from the shared <Screen> scaffold.
 export const createStyles = (c) =>
   StyleSheet.create({
-    centeredContainer: {
-      flex: 1,
-      justifyContent: "center",
-      alignItems: "center",
-      padding: 24,
-      backgroundColor: c.background,
-    },
-    statusText: {
-      marginTop: 12,
-      color: c.textMuted,
-    },
     scrollContainer: {
       flex: 1,
       width: "100%",
@@ -112,14 +101,6 @@ export const createStyles = (c) =>
       flexDirection: "row",
       gap: 12,
     },
-    areaCodeContainer: {
-      width: "35%",
-      padding: 12,
-      paddingLeft: 24,
-      paddingRight: 24,
-      backgroundColor: c.surface,
-      borderRadius: 12,
-    },
     phoneContainer: {
       flex: 1,
       padding: 12,
@@ -192,11 +173,6 @@ export const createStyles = (c) =>
       color: c.textPrimary,
       fontSize: 10,
       fontWeight: "700",
-    },
-    saveButtonText: {
-      color: "#ffffff",
-      fontSize: 15,
-      fontFamily: "DMSans-SemiBold",
     },
     dangerZone: {
       marginTop: 28,

@@ -29,7 +29,7 @@ export const GEOFENCE_OUTSIDE = "outside";
 export const GEOFENCE_UNKNOWN = "unknown";
 
 // A fix coarser than this cannot resolve a site-sized area at all.
-export const MAX_USABLE_ACCURACY_METERS = 150;
+const MAX_USABLE_ACCURACY_METERS = 150;
 
 // Extra distance required before a fix counts as "left the area".
 export const EXIT_HYSTERESIS_METERS = 60;
@@ -44,12 +44,12 @@ export const CONFIRMATIONS_REQUIRED = 2;
 // shift while the phone sits still. Because the speed is always measured
 // against the last GOOD position, a run of consecutive bad fixes is rejected
 // too, not just the first.
-export const MAX_PLAUSIBLE_SPEED_MPS = 40;
+const MAX_PLAUSIBLE_SPEED_MPS = 40;
 
 // Only large jumps are screened for speed; ordinary GPS jitter (tens to ~200 m
 // between fixes) is normal and must not be treated as teleporting. A jump has
 // to be at least this far before the speed check can reject it.
-export const MIN_TELEPORT_JUMP_METERS = 250;
+const MIN_TELEPORT_JUMP_METERS = 250;
 
 // Delay before each retry of a transition the backend refused or never
 // received. The last entry repeats once the list runs out.

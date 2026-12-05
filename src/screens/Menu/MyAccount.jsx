@@ -129,7 +129,7 @@ export const MyAccount = () => {
   // Subcontractors drive their own business — no körjournal from us.
   const showKorjournal = carSupported && activeRole !== "subcontractor";
 
-  const getRoleInfo = () => {
+  const roleInfo = useMemo(() => {
     switch (activeRole) {
       case "superadmin":
         return {
@@ -162,9 +162,7 @@ export const MyAccount = () => {
           color: "#9C27B0",
         };
     }
-  };
-
-  const roleInfo = useMemo(() => getRoleInfo(), [activeRole, t]);
+  }, [activeRole, t]);
 
   const applyProfileToForm = useCallback((userData) => {
     setForm({

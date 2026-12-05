@@ -120,7 +120,7 @@ export const isBackgroundGeofencingSupported = () =>
   shiftLocationPolicy.backgroundGeofencingEnabled &&
   Device.isDevice;
 
-export const hasBackgroundLocationPermission = async () => {
+const hasBackgroundLocationPermission = async () => {
   if (!isBackgroundGeofencingSupported()) {
     return false;
   }

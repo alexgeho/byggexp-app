@@ -22,79 +22,11 @@ export const createStyles = (c) =>
       paddingBottom: 140,
       gap: 24,
     },
-    groupCard: {
-      width: "100%",
-      backgroundColor: c.surface,
-      borderRadius: 10,
-      overflow: "hidden",
-      borderWidth: 0,
-    },
-    groupedField: {
-      paddingHorizontal: 16,
-      paddingVertical: 12,
-    },
-    groupRowDivider: {
-      borderBottomWidth: 1,
-      borderBottomColor: c.divider,
-    },
-    groupRowLast: {
-      borderBottomWidth: 0,
-    },
     // iOS inset separators (hairline child line, aligns to the label).
     rowSep: {
       height: StyleSheet.hairlineWidth,
       backgroundColor: c.divider,
       marginLeft: 16,
-    },
-    rowSepIcon: {
-      height: StyleSheet.hairlineWidth,
-      backgroundColor: c.divider,
-      marginLeft: 52,
-    },
-    fieldRowContent: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 12,
-      flex: 1,
-    },
-    fieldIconBadge: {
-      width: 24,
-      height: 24,
-      borderRadius: 5,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    fieldInputWrap: {
-      flex: 1,
-      gap: 2,
-    },
-    fieldLabel: {
-      fontSize: 13,
-      fontWeight: "600",
-      color: onDark(c, c.textSecondary, "#6C6C70"),
-    },
-    fieldInput: {
-      fontSize: 16,
-      color: c.textPrimary,
-      paddingVertical: 0,
-    },
-    fieldInputMultiline: {
-      minHeight: 96,
-      paddingTop: 4,
-    },
-    selectRow: {
-      minHeight: 56,
-      paddingHorizontal: 16,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-    },
-    selectValue: {
-      fontSize: 16,
-      color: c.textPrimary,
-    },
-    selectPlaceholder: {
-      color: onDark(c, c.placeholder, "rgba(5, 45, 80, 0.35)"),
     },
     formError: {
       color: "#c62828",

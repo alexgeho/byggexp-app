@@ -1,4 +1,4 @@
-import i18n from "i18next";
+import i18n, { changeLanguage, use as addPlugin } from "i18next";
 import { initReactI18next } from "react-i18next";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -20,7 +20,7 @@ const localeLoaders = {
   bs: () => require("./locales/bs.json"),
 };
 
-export const LANGUAGE_STORAGE_KEY = "app-language";
+const LANGUAGE_STORAGE_KEY = "app-language";
 
 // Languages offered in the in-app language switcher. Add a locale JSON +
 // an entry here to support a new language.
@@ -49,15 +49,15 @@ export const SUPPORTED_LANGUAGES = [
 
 // Fallback for text and for devices whose language we don't support.
 // English is the most complete set, so missing keys fall back to it.
-export const FALLBACK_LANGUAGE = "en";
+const FALLBACK_LANGUAGE = "en";
 
 // Language shown on the very first launch, before the user has picked one.
 // Always Swedish by design: the device language is intentionally ignored so
 // first-time users (and App Store reviewers) always start in Swedish; the
 // user's own choice is persisted and honoured on every later launch.
-export const DEFAULT_LANGUAGE = "sv";
+const DEFAULT_LANGUAGE = "sv";
 
-export function isSupportedLanguage(code) {
+function isSupportedLanguage(code) {
   return SUPPORTED_LANGUAGES.some((language) => language.code === code);
 }
 
@@ -76,7 +76,7 @@ function ensureLanguageLoaded(code) {
   }
 }
 
-i18n.use(initReactI18next).init({
+addPlugin(initReactI18next).init({
   // Boot with only the default locale; others are added on demand.
   resources: {
     [DEFAULT_LANGUAGE]: { translation: localeLoaders[DEFAULT_LANGUAGE]() },
@@ -94,7 +94,7 @@ export async function loadStoredLanguage() {
     const stored = await AsyncStorage.getItem(LANGUAGE_STORAGE_KEY);
     if (stored && isSupportedLanguage(stored) && stored !== i18n.language) {
       ensureLanguageLoaded(stored);
-      await i18n.changeLanguage(stored);
+      await changeLanguage(stored);
     }
   } catch (error) {
     console.warn("i18n: failed to load stored language", error);
@@ -121,7 +121,7 @@ export async function applyServerLanguage(language) {
           : "";
     if (code && isSupportedLanguage(code) && code !== i18n.language) {
       ensureLanguageLoaded(code);
-      await i18n.changeLanguage(code);
+      await changeLanguage(code);
     }
   } catch (error) {
     console.warn("i18n: failed to apply server language", error);
@@ -134,7 +134,7 @@ export async function setLanguage(code) {
     return;
   }
   ensureLanguageLoaded(code);
-  await i18n.changeLanguage(code);
+  await changeLanguage(code);
   try {
     await AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, code);
   } catch (error) {

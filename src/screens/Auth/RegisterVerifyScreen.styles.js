@@ -47,11 +47,6 @@ export const styles = StyleSheet.create({
     lineHeight: 19,
     textAlign: "center",
   },
-  info: {
-    color: "#2f80ed",
-    fontSize: 13,
-    marginTop: 16,
-  },
   button: {
     alignSelf: "stretch",
     marginTop: 24,

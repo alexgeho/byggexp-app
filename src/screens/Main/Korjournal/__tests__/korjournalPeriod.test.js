@@ -1,8 +1,9 @@
+import { korjournalPeriod } from "../korjournalPeriod";
+
+// Hoisted above the import by babel-jest.
 jest.mock("@react-native-async-storage/async-storage", () =>
   require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
 );
-
-import { korjournalPeriod } from "../korjournalPeriod";
 
 const thu = new Date(2026, 11, 3); // Thursday 2026-12-03
 

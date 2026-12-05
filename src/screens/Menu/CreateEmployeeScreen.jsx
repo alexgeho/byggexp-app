@@ -290,7 +290,7 @@ export default function CreateEmployeeScreen() {
     };
 
     loadEmployee();
-  }, [employeeId, isEditing]);
+  }, [employeeId, isEditing, t]);
 
   const toggleProjectSelection = (projectId) => {
     setSelectedProjectIds((previous) => {

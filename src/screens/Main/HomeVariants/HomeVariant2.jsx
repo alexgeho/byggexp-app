@@ -46,7 +46,7 @@ import { useShiftExitAutoComplete } from "../../../hooks/useShiftExitAutoComplet
 import { Timer } from "../../../components/common/Timer/Timer";
 import { HoursWheelPicker } from "../../../components/common/HoursWheelPicker/HoursWheelPicker";
 
-import shiftService from "../../../services/shift.service";
+import { shiftService } from "../../../services/shift.service";
 import { projectService } from "../../../services";
 import {
   assertShiftStartAllowed,
@@ -73,7 +73,7 @@ import { formatDecimal } from "../../../utils/parseDecimal";
 import { BottomBar } from "../../../components/common/BottomBar/BottomBar";
 
 import ProjectFilesSection from "../../../components/common/ProjectFilesSection/ProjectFilesSection";
-import NotesPreview from "../../../components/common/NotesPreview/NotesPreview";
+import { NotesPreview } from "../../../components/common/NotesPreview/NotesPreview";
 import MainButtonsGrid from "../../../components/common/NavButtonsGrid/MainButtonsGrid";
 import CustomizeHomeScreen from "../../Menu/CustomizeHomeScreen";
 import {
@@ -93,8 +93,8 @@ import {
   getHiddenCore,
   applyHomePreset,
 } from "../../../utils/homeButtonsStorage";
-import ShiftHistoryPreview from "../../../components/common/ShiftHistoryPreview/ShiftHistoryPreview";
-import TasksPreview from "../../../components/common/TasksPreview/TasksPreview";
+import { ShiftHistoryPreview } from "../../../components/common/ShiftHistoryPreview/ShiftHistoryPreview";
+import { TasksPreview } from "../../../components/common/TasksPreview/TasksPreview";
 import { isHomeButtonVisible } from "../../../utils/userRoles";
 import { HomeOnboarding } from "../../../components/common/HomeOnboarding/HomeOnboarding";
 import { MyWorkPreview } from "../../../components/common/MyWorkPreview/MyWorkPreview";

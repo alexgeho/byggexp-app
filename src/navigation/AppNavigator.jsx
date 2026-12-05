@@ -14,7 +14,6 @@ import {
   canCreateProjects as checkCanCreateProjects,
   canCreateTasks as checkCanCreateTasks,
   canManageTools as checkCanManageTools,
-  canManageWorkers as checkCanManageWorkers,
   canManageEmployees as checkCanManageEmployees,
 } from "../utils/userRoles";
 
@@ -50,7 +49,6 @@ export default function AppNavigator() {
   const canCreateProjects = checkCanCreateProjects(user?.role);
   const canCreateTasks = checkCanCreateTasks(user?.role);
   const canManageTools = checkCanManageTools(user?.role);
-  const canManageWorkers = checkCanManageWorkers(user?.role);
   const canManageEmployees = checkCanManageEmployees(user?.role);
   const navigationTheme = {
     ...DefaultTheme,
