@@ -118,7 +118,7 @@ Prova gratis i 14 dagar.
 
 - Körjournal: mät resor med GPS – en knapp startar och avslutar resan, km räknas automatiskt
 - Körjournal: egen vy med vecka/månad, km per dag och export till PDF eller Excel
-- Arbetspass: export som Tidsunderlag (PDF), Excel eller PDF för vald period
+- Arbetspass: export till PDF eller Excel för vald period
 - Datum visas överallt som år-månad-dag
 - Snabbare listor och enhetligare utseende i hela appen
 - Förbättringar och buggfixar
@@ -127,7 +127,7 @@ Prova gratis i 14 dagar.
 
 - Driving log: measure trips with GPS – one button starts and ends the trip, km are counted automatically
 - Driving log: its own view with week/month, km per day and export to PDF or Excel
-- Work shifts: export as a timesheet (PDF), Excel or PDF for the chosen period
+- Work shifts: export to PDF or Excel for the chosen period
 - Dates are shown as year-month-day everywhere
 - Faster lists and a more consistent look across the app
 - Improvements and bug fixes
