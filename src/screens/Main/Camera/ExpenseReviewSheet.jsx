@@ -16,7 +16,8 @@ import { expenseService, projectService } from "../../../services";
 import { createStyles } from "./ExpenseReviewSheet.styles";
 import { useTheme } from "../../../theme/ThemeContext";
 import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
-import { Pill, PillRow } from "../../../components/common/ui/Pills";
+import { PillRow } from "../../../components/common/ui/Pills";
+import { ordersNewestFirst } from "../../../utils/sortByNewest";
 
 const toNumber = (v) => {
   const n = parseFloat(String(v ?? "").replace(",", "."));
@@ -25,7 +26,6 @@ const toNumber = (v) => {
 
 // Light review of a scanned receipt before saving it as an utlägg. Project is
 // taken from the active shift; without a shift the worker picks one.
-const CURRENCIES = ["SEK", "EUR", "USD", "NOK", "DKK"];
 
 export default function ExpenseReviewSheet({
   visible,
@@ -47,7 +47,7 @@ export default function ExpenseReviewSheet({
   const [total, setTotal] = useState("");
   const [vat, setVat] = useState("");
   // Receipt currency as read by the scanner (a EUR/USD bill stays in EUR/USD);
-  // tap the chip to change it.
+  // shown in the field labels — no currency chip (owner 05.12).
   const [currency, setCurrency] = useState("SEK");
   const [category, setCategory] = useState("");
   const [projectId, setProjectId] = useState(null);
@@ -177,23 +177,9 @@ export default function ExpenseReviewSheet({
 
         <View style={styles.row}>
           <View style={styles.col}>
-            <View style={styles.labelRow}>
-              <Text style={styles.label}>
-                {t("camera.expense.total").replace("SEK", currency)}
-              </Text>
-              <Pill
-                label={currency}
-                style={styles.currencyChip}
-                onPress={() =>
-                  setCurrency(
-                    (c) =>
-                      CURRENCIES[
-                        (CURRENCIES.indexOf(c) + 1) % CURRENCIES.length
-                      ],
-                  )
-                }
-              />
-            </View>
+            <Text style={styles.label}>
+              {t("camera.expense.total").replace("SEK", currency)}
+            </Text>
             <TextInput
               style={styles.input}
               value={total}
@@ -235,7 +221,7 @@ export default function ExpenseReviewSheet({
           <PillRow
             value={projectId}
             onChange={setProjectId}
-            options={projects.map((p) => ({
+            options={ordersNewestFirst(projects).map((p) => ({
               value: p._id || p.id,
               label: p.name,
             }))}

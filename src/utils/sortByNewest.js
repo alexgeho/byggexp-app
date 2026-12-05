@@ -32,3 +32,12 @@ export const sortByNewest = (items, getComparableValues) =>
 
     return rightTimestamp - leftTimestamp;
   });
+
+// Orders in any choice (pills, picker): the last added first, on the left /
+// on top (owner 05.12) — same order as «Mina order».
+export const ordersNewestFirst = (orders) =>
+  sortByNewest(Array.isArray(orders) ? orders : [], (order) => [
+    order?.createdAt,
+    order?.updatedAt,
+    order?.beginningDate,
+  ]);

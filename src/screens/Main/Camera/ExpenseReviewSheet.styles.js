@@ -30,15 +30,6 @@ export const createStyles = (c, primary) =>
       fontSize: 15,
       color: onDark(c, c.textPrimary, "#052D50"),
     },
-    labelRow: {
-      flexDirection: "row",
-      alignItems: "flex-end",
-      justifyContent: "space-between",
-    },
-    // Placement only — the look is ui/Pill.
-    currencyChip: {
-      marginBottom: 6,
-    },
     label: {
       color: onDark(c, c.textSecondary, "#5F7588"),
       fontSize: 13,

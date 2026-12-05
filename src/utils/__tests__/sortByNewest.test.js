@@ -1,4 +1,8 @@
-import { resolveNewestTimestamp, sortByNewest } from "../sortByNewest";
+import {
+  ordersNewestFirst,
+  resolveNewestTimestamp,
+  sortByNewest,
+} from "../sortByNewest";
 
 describe("resolveNewestTimestamp", () => {
   it("returns the first parseable timestamp", () => {
@@ -62,5 +66,23 @@ describe("sortByNewest", () => {
     ];
     const sorted = sortByNewest(items, (item) => item.date);
     expect(sorted.map((item) => item.id)).toEqual(["dated", "none"]);
+  });
+});
+
+describe("ordersNewestFirst", () => {
+  it("puts the last added order first", () => {
+    const list = [
+      { name: "October", createdAt: "2026-10-01" },
+      { name: "December", createdAt: "2026-12-01" },
+      { name: "November", createdAt: "2026-11-01" },
+    ];
+    expect(ordersNewestFirst(list).map((o) => o.name)).toEqual([
+      "December",
+      "November",
+      "October",
+    ]);
+  });
+  it("copes with no list", () => {
+    expect(ordersNewestFirst(undefined)).toEqual([]);
   });
 });

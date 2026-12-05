@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 
 import AuthContext from "../../../contexts/AuthContext";
 import { projectService } from "../../../services";
+import { ordersNewestFirst } from "../../../utils/sortByNewest";
 import {
   isInternalProject,
   projectDisplayName,
@@ -80,7 +81,7 @@ export function ProjectPicker({
   }, [visible, selfLoading, load]);
 
   const items = useMemo(() => {
-    const list = (selfLoading ? loaded : projects) || [];
+    const list = ordersNewestFirst((selfLoading ? loaded : projects) || []);
     return filter ? list.filter(filter) : list;
   }, [selfLoading, loaded, projects, filter]);
 
