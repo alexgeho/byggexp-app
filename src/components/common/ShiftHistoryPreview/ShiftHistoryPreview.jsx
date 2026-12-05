@@ -14,44 +14,16 @@ import Icon from "react-native-vector-icons/Feather";
 import { useTheme } from "../../../theme/ThemeContext";
 import shiftService from "../../../services/shift.service";
 import { resolveUploadUrl } from "../../../utils/shifts";
+import { formatYmd } from "../../../utils/dateLocale";
+import { formatHoursMs } from "../../../utils/format";
 
 import { createStyles } from "./ShiftHistoryPreview.styles";
 
-// Hours shown as whole/half hours; the API stores milliseconds.
-function hoursFromMs(durationMs) {
-  if (!durationMs) {
-    return "";
-  }
-  return String(Math.round((durationMs / 3600000) * 10) / 10);
-}
-
-const SHORT_MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-
-// Compact date like "Aug 13" for the single-line date + project meta row.
+// The day as year-month-day (owner 23.11); a bare "2026-08-13" is read as a
+// local day, not UTC midnight.
 function formatShortDay(raw) {
-  if (!raw) {
-    return "";
-  }
-  const dt = /^\d{4}-\d{2}-\d{2}$/.test(raw)
-    ? new Date(`${raw}T00:00:00`)
-    : new Date(raw);
-  if (Number.isNaN(dt.getTime())) {
-    return "";
-  }
-  return `${SHORT_MONTHS[dt.getMonth()]} ${dt.getDate()}`;
+  if (!raw) return "";
+  return formatYmd(/^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T00:00:00` : raw);
 }
 
 // Read-only daily-report preview: a compact shift history. Tapping anywhere
@@ -209,7 +181,7 @@ export function ShiftHistoryPreview({
                     {shift.durationMs ? (
                       <View style={styles.hoursInputRow}>
                         <Text style={styles.hoursInputMuted}>
-                          {hoursFromMs(shift.durationMs)}
+                          {formatHoursMs(shift.durationMs, { unit: false })}
                         </Text>
                         <Text style={styles.hoursSuffixMuted}>
                           {t("shiftHistory.hoursSuffix")}

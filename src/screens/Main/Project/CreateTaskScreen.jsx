@@ -5,12 +5,12 @@ import {
   DeviceEventEmitter,
   Image,
   ScrollView,
-  Switch,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Toggle } from "../../../components/common/ui/Toggle";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Icon from "react-native-vector-icons/Feather";
@@ -41,13 +41,13 @@ import {
   SectionLabel,
   GroupCard,
   GroupRow,
-  DateTimeFieldModal,
   OptionPickerModal,
   ScheduleDateRow,
   getProjectId,
   getUserId,
   parseDraftDate,
 } from "./CreateTaskScreen.parts";
+import { DatePickerSheet } from "../../../components/common/DateField/DateField";
 import { PeoplePicker } from "../../../components/common/PeoplePicker/PeoplePicker";
 import { ProjectPicker } from "../../../components/common/ProjectPicker/ProjectPicker";
 import {
@@ -1130,14 +1130,16 @@ export default function CreateTaskScreen() {
             onClose={() => setShowRecurrencePicker(false)}
           />
 
-          <DateTimeFieldModal
+          <DatePickerSheet
+            mode="datetime"
             visible={showStartDatePicker}
             title={t("createTask.starts")}
             value={startDate}
             onChange={setStartDate}
             onClose={() => setShowStartDatePicker(false)}
           />
-          <DateTimeFieldModal
+          <DatePickerSheet
+            mode="datetime"
             visible={showDueDatePicker}
             title={t("createTask.ends")}
             value={dueDate}
@@ -1260,16 +1262,11 @@ export default function CreateTaskScreen() {
                 {t("createTask.remindUntilDoneHint")}
               </Text>
             </View>
-            <Switch
+            <Toggle
               value={Boolean(notificationSettings.remindUntilDone)}
               onValueChange={(value) =>
                 updateNotificationSettings({ remindUntilDone: value })
               }
-              trackColor={{
-                false: "#D9E3EC",
-                true: "#34C759",
-              }}
-              thumbColor="#FFFFFF"
             />
           </View>
 
@@ -1347,16 +1344,11 @@ export default function CreateTaskScreen() {
                   {t("createTask.escalateToBossHint")}
                 </Text>
               </View>
-              <Switch
+              <Toggle
                 value={Boolean(notificationSettings.escalateToBoss)}
                 onValueChange={(value) =>
                   updateNotificationSettings({ escalateToBoss: value })
                 }
-                trackColor={{
-                  false: "#D9E3EC",
-                  true: "#34C759",
-                }}
-                thumbColor="#FFFFFF"
               />
             </View>
           ) : null}

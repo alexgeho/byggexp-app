@@ -18,7 +18,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import DateTimePicker from "@react-native-community/datetimepicker";
 import Icon from "react-native-vector-icons/Feather";
 import { useTranslation } from "react-i18next";
 import { useNavigation, useRoute } from "@react-navigation/native";
@@ -49,17 +48,14 @@ import {
   SectionTitle,
 } from "../../../components/common/ui";
 import ArticlePickerModal from "../../Menu/Economy/ArticlePickerModal";
-import ClientPickerModal from "../../Menu/Economy/ClientPickerModal";
+import { ClientPicker } from "../../../components/common/ClientPicker/ClientPicker";
 import { PeoplePicker } from "../../../components/common/PeoplePicker/PeoplePicker";
 import { ProjectPicker } from "../../../components/common/ProjectPicker/ProjectPicker";
 import { layout } from "../../../theme/spacing";
 import { getApiErrorMessage } from "../../../utils/apiError";
 import { clientDisplayName } from "../../../utils/clientName";
-import {
-  getDateLocale,
-  formatYmd,
-  formatYmdTime,
-} from "../../../utils/dateLocale";
+import { formatYmdTime } from "../../../utils/dateLocale";
+import { DateField } from "../../../components/common/DateField/DateField";
 import { pickUploadAssets } from "../../../utils/uploadPicker";
 import { addDays, daysBetween, normalizeId } from "../../../utils/schedule";
 import {
@@ -148,7 +144,6 @@ export default function BookingScreen() {
   const [start, setStart] = useState(params.start || "08:00");
   const [end, setEnd] = useState(params.end || "10:00");
   const [weekdaysOnly, setWeekdaysOnly] = useState(!params.dateTo);
-  const [androidPicker, setAndroidPicker] = useState(null); // { field, mode }
 
   const [people, setPeople] = useState([]);
   const [workerIds, setWorkerIds] = useState(
@@ -580,45 +575,19 @@ export default function BookingScreen() {
       input(label, newClient[key], setC(key), extra)
     );
 
-  const dateText = (day) => formatYmd(day);
-  const timeRow = (field, label, day, time) => (
-    <View style={styles.timeRow}>
-      <Text style={styles.timeLabel}>{label}</Text>
-      {IS_IOS ? (
-        <View style={styles.timePickers}>
-          <DateTimePicker
-            value={day}
-            mode="date"
-            display="compact"
-            locale={getDateLocale()}
-            onChange={(_event, date) => applyPicked(field, "date", date)}
-          />
-          <DateTimePicker
-            value={withTime(day, time)}
-            mode="time"
-            display="compact"
-            locale={getDateLocale()}
-            minuteInterval={15}
-            onChange={(_event, date) => applyPicked(field, "time", date)}
-          />
-        </View>
-      ) : (
-        <View style={styles.timePickers}>
-          <TouchableOpacity
-            style={styles.timePill}
-            onPress={() => setAndroidPicker({ field, mode: "date" })}
-          >
-            <Text style={styles.timePillText}>{dateText(day)}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.timePill}
-            onPress={() => setAndroidPicker({ field, mode: "time" })}
-          >
-            <Text style={styles.timePillText}>{time}</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-    </View>
+  // Start / end: the app's one date field, with the time (15-min steps).
+  const timeRow = (field, label, day, time, isLast = false) => (
+    <DateField
+      label={label}
+      mode="datetime"
+      minuteInterval={15}
+      value={withTime(day, time)}
+      onChange={(date) => {
+        applyPicked(field, "date", date);
+        applyPicked(field, "time", date);
+      }}
+      isLast={isLast}
+    />
   );
 
   return (
@@ -649,7 +618,7 @@ export default function BookingScreen() {
             <View>
               <SectionTitle inset>{t("booking.moveTo")}</SectionTitle>
               <FieldCard>
-                {timeRow("from", t("booking.from"), fromDay, start)}
+                {timeRow("from", t("booking.from"), fromDay, start, true)}
               </FieldCard>
             </View>
           ) : (
@@ -744,7 +713,7 @@ export default function BookingScreen() {
                         </Text>
                         {task.due ? (
                           <Text style={styles.taskMeta} numberOfLines={1}>
-                            {new formatYmdTime(Date(task.due))}
+                            {formatYmdTime(task.due)}
                           </Text>
                         ) : null}
                       </View>
@@ -838,11 +807,9 @@ export default function BookingScreen() {
                 <SectionTitle inset>{t("booking.time")}</SectionTitle>
                 <FieldCard>
                   {timeRow("from", t("booking.from"), fromDay, start)}
-                  <View style={styles.separator} />
-                  {timeRow("to", t("booking.to"), toDay, end)}
+                  {timeRow("to", t("booking.to"), toDay, end, !multiDay)}
                   {multiDay ? (
                     <>
-                      <View style={styles.separator} />
                       <FieldRow
                         variant="toggle"
                         floating
@@ -891,23 +858,6 @@ export default function BookingScreen() {
           )}
         </ScrollView>
       </KeyboardAvoidingView>
-
-      {androidPicker ? (
-        <DateTimePicker
-          value={
-            androidPicker.field === "from"
-              ? withTime(fromDay, start)
-              : withTime(toDay, end)
-          }
-          mode={androidPicker.mode}
-          is24Hour
-          onChange={(_event, date) => {
-            const { field, mode } = androidPicker;
-            setAndroidPicker(null);
-            applyPicked(field, mode, date);
-          }}
-        />
-      ) : null}
 
       {/* Everything that can be done with this booking is on screen at once,
           no scrolling (owner 17.11): delete · copy · move above the main
@@ -969,10 +919,11 @@ export default function BookingScreen() {
         onSelect={pickOrder}
         noneLabel={t("billing.noProject")}
       />
-      <ClientPickerModal
+      <ClientPicker
         visible={picker === "client"}
         onClose={() => setPicker(null)}
         onSelect={pickClient}
+        selectedId={clientId}
       />
       <PeoplePicker
         visible={picker === "workers"}
@@ -1013,29 +964,6 @@ function createStyles(theme) {
       height: StyleSheet.hairlineWidth,
       backgroundColor: c.divider,
       marginLeft: 16,
-    },
-    // Label left, date and time right — like a Settings row.
-    timeRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      minHeight: 62,
-      paddingLeft: 16,
-      paddingRight: 8,
-    },
-    timeLabel: { fontSize: 14, color: c.textPrimary },
-    timePickers: { flexDirection: "row", alignItems: "center", gap: 8 },
-    timePill: {
-      height: 36,
-      justifyContent: "center",
-      paddingHorizontal: 12,
-      borderRadius: 8,
-      backgroundColor: c.inputSurface,
-    },
-    timePillText: {
-      fontSize: 16,
-      color: c.textPrimary,
-      fontVariant: ["tabular-nums"],
     },
     actionRow: {
       flexDirection: "row",

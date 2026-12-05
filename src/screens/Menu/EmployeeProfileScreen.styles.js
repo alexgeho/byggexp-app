@@ -226,17 +226,4 @@ export const createStyles = (c) =>
       fontSize: 14,
       textAlign: "center",
     },
-    toolPhoto: {
-      width: 48,
-      height: 48,
-      borderRadius: 12,
-    },
-    toolPhotoPlaceholder: {
-      width: 48,
-      height: 48,
-      borderRadius: 12,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: c.inputSurface,
-    },
   });

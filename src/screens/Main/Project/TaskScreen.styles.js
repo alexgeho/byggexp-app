@@ -89,35 +89,8 @@ export const createStyles = (c) =>
       color: c.textPrimary,
       fontSize: 16,
     },
-    statusBadge: {
-      alignSelf: "flex-start",
-      paddingHorizontal: 12,
-      height: 30,
-      borderRadius: 999,
-      justifyContent: "center",
-    },
-    statusBadge_open: {
-      backgroundColor: "rgba(7, 133, 244, 0.12)",
-    },
-    statusBadge_overdue: {
-      backgroundColor: "rgba(255, 59, 48, 0.12)",
-    },
-    statusBadge_completed: {
-      backgroundColor: "rgba(52, 199, 89, 0.14)",
-    },
-    statusBadgeText: {
-      fontSize: 13,
-      fontWeight: "700",
-    },
-    statusBadgeText_open: {
-      color: "#0785F4",
-    },
-    statusBadgeText_overdue: {
-      color: "#FF3B30",
-    },
-    statusBadgeText_completed: {
-      color: "#248A3D",
-    },
+    // The shared Badge, kept to its own width under the label.
+    statusBadge: { alignSelf: "flex-start" },
     multilineValue: {
       lineHeight: 22,
     },
@@ -147,80 +120,9 @@ export const createStyles = (c) =>
       color: c.textPrimary,
       fontSize: 14,
     },
-    documentItem: {
-      width: "100%",
-      backgroundColor: c.surfaceMuted,
-      borderRadius: 16,
-      gap: 16,
-      padding: 16,
-      borderWidth: 1,
-      borderColor: c.surface,
-      marginBottom: 16,
-      flexDirection: "row",
-      alignItems: "center",
-    },
-    documentPreviewContainer: {
-      width: 80,
-      height: 80,
-      borderRadius: 12,
-      overflow: "hidden",
-      backgroundColor: c.background,
-    },
-    documentPreviewImage: {
-      width: "100%",
-      height: "100%",
-    },
-    documentFilePreview: {
-      flex: 1,
-      alignItems: "center",
-      justifyContent: "center",
-      padding: 8,
-      gap: 8,
-    },
-    documentFileType: {
-      color: c.textPrimary,
-      fontSize: 11,
-      fontWeight: "700",
-    },
-    documentInfo: {
-      flex: 1,
-    },
-    documentName: {
-      color: c.textPrimary,
-      fontSize: 15,
-    },
-    documentArrowIcon: {
-      width: 10,
-      height: 20,
-      tintColor: c.textPrimary,
-    },
-    workerItem: {
-      width: "100%",
-      padding: 8,
-      borderRadius: 999,
-      flexDirection: "row",
-      alignItems: "center",
-      backgroundColor: c.surfaceMuted,
-      borderWidth: 1,
-      borderColor: c.surface,
-      gap: 16,
-      marginBottom: 12,
-    },
-    workerAvatar: {
-      width: 46,
-      height: 46,
-      borderRadius: 9999,
-    },
-    workerInfo: {
-      flex: 1,
-    },
-    workerName: {
-      color: c.textPrimary,
-    },
-    workerSubtitle: {
-      marginTop: 2,
-      color: c.textMuted,
-      fontSize: 12,
+    // Document cards (DocumentListItem) sit 12 apart, like every list.
+    listCard: {
+      marginBottom: layout.betweenCards,
     },
     emptyState: {
       width: "100%",

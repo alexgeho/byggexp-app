@@ -9,17 +9,6 @@ import { ListCard } from "../../components/common/ListCard/ListCard";
 import { formatYmd } from "../../utils/dateLocale";
 import { getEntityId } from "../../utils/entityId";
 
-const formatDate = (value) => {
-  if (!value) {
-    return "";
-  }
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return "";
-  }
-  return formatYmd(date);
-};
-
 // First non-empty line of the note body — the card's third line.
 const firstLine = (text) =>
   (text || "")
@@ -82,7 +71,7 @@ export default function NotesScreen() {
       renderCard={(note) => (
         <ListCard
           title={(note.title || "").trim() || t("notes.untitled")}
-          line2={formatDate(note.updatedAt || note.createdAt)}
+          line2={formatYmd(note.updatedAt || note.createdAt)}
           line3={firstLine(note.body)}
           onPress={() =>
             navigation.navigate("CreateNote", { noteId: getEntityId(note) })

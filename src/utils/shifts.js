@@ -1,5 +1,6 @@
 import { API_BASE_URL } from "../services/api";
 import i18n from "../i18n";
+import { formatHoursMs } from "./format";
 
 const MONTH_YEAR_OPTIONS = { month: "long", year: "numeric" };
 const DAY_DATE_OPTIONS = { month: "long", day: "numeric", year: "numeric" };
@@ -44,25 +45,12 @@ export const effectiveDurationMs = (shift = {}) =>
   shift.manualDurationMs ? shift.manualDurationMs : shift.durationMs || 0;
 
 // Worked time reads in hours, the way hours are reported and paid — "7,5 h",
-// not "7h 30m". Nobody on a site counts a day in minutes, and the decimal is
-// the same number that ends up on the payslip. Rounded to one decimal, so a
-// stray second never shows up as 7,4999.
-export const formatDuration = (durationMs = 0) => {
-  const hours = Math.round((durationMs / 3600000) * 10) / 10;
-  return `${String(hours).replace(".", ",")} h`;
-};
+// not "7h 30m" (one formatter: utils/format formatHours).
+export const formatDuration = (durationMs = 0) => formatHoursMs(durationMs);
 
-// Calendar cells are tiny, so the unit is dropped — the column is hours and
-// nothing else. Still decimal hours, never minutes.
-export const formatDurationShort = (durationMs = 0) => {
-  const hours = Math.round((durationMs / 3600000) * 10) / 10;
-  return String(hours).replace(".", ",");
-};
-
-// The month total at the top of the shifts screen. Same rule as everywhere
-// else: hours with one decimal, because that is the number that gets paid.
-export const formatDurationCompact = (durationMs = 0) =>
-  formatDuration(durationMs);
+// Calendar cells are tiny, so the unit is dropped — the column is hours.
+export const formatDurationShort = (durationMs = 0) =>
+  formatHoursMs(durationMs, { unit: false });
 
 export const formatShiftDayLabel = (dateString) => {
   if (!dateString) return "—";

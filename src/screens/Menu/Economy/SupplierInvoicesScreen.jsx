@@ -22,11 +22,11 @@ import {
 import { normalizeNotificationPreferences } from "../../../utils/notificationPreferences";
 import { EntityListScreen } from "../../../components/common/EntityListScreen/EntityListScreen";
 import { ListCard } from "../../../components/common/ListCard/ListCard";
-import { getDateLocale } from "../../../utils/dateLocale";
 import { sortByNewest } from "../../../utils/sortByNewest";
 import { useCardStyles } from "../../../styles/cards";
 import { useTheme } from "../../../theme/ThemeContext";
 import DocumentActionSheet from "./DocumentActionSheet";
+import { formatMoney } from "../../../utils/format";
 
 // The bills the company has to PAY (leverantörsfakturor) — the other side of
 // the invoices it sends out. This is where the "unpaid invoice" reminder lands:
@@ -195,11 +195,6 @@ export default function SupplierInvoicesScreen() {
           },
         ]);
 
-  const formatMoney = (value) =>
-    `${new Intl.NumberFormat(getDateLocale(), {
-      maximumFractionDigits: 0,
-    }).format(Number(value) || 0)} kr`;
-
   return (
     <>
       <EntityListScreen
@@ -261,7 +256,7 @@ export default function SupplierInvoicesScreen() {
                 fromFortnox(invoice) ? undefined : () => setActionItem(invoice)
               }
               line2={[
-                formatMoney(invoice.total),
+                formatMoney(invoice.total, { whole: true }),
                 invoice.invoiceNumber,
                 invoice.category,
               ]

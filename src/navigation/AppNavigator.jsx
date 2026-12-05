@@ -282,12 +282,6 @@ export default function AppNavigator() {
                 require("../screens/Menu/CreateNoteScreen").default
               }
             />
-            <Stack.Screen
-              name="ToolScan"
-              getComponent={() =>
-                require("../screens/Menu/ToolScanScreen").default
-              }
-            />
             {/* Offers and invoices are separate entities; both render the
                 same list screen, fixed to one of them by the route. "Economy"
                 stays as the legacy name older links still use. */}

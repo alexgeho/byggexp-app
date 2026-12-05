@@ -1,12 +1,6 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  ScrollView,
-  Switch,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, ScrollView, Text, View } from "react-native";
+import { Toggle } from "../../components/common/ui/Toggle";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { Screen } from "../../components/common/Screen/Screen";
@@ -20,7 +14,6 @@ import {
   normalizeNotificationPreferences,
   NOTIFICATION_PREFERENCE_ITEMS,
 } from "../../utils/notificationPreferences";
-import { onDark } from "../../theme/colorUtils";
 
 export default function NotificationsSettingsScreen() {
   const navigation = useNavigation();
@@ -190,23 +183,9 @@ export default function NotificationsSettingsScreen() {
                   </Text>
                 </View>
 
-                <Switch
+                <Toggle
                   value={item.value}
                   onValueChange={(value) => handleToggle(item.key, value)}
-                  trackColor={{
-                    false: onDark(
-                      theme.content,
-                      theme.content.divider,
-                      "rgba(5, 45, 80, 0.18)",
-                    ),
-                    true: "#34C759",
-                  }}
-                  thumbColor="#FFFFFF"
-                  ios_backgroundColor={onDark(
-                    theme.content,
-                    theme.content.divider,
-                    "rgba(5, 45, 80, 0.18)",
-                  )}
                 />
               </View>
             ))

@@ -53,17 +53,6 @@ const ACCESSORY_NEW = "notesQuickAddAccessory";
 
 const noteText = (note) => (note?.body || note?.title || "").trim();
 
-const formatDate = (value) => {
-  if (!value) {
-    return "";
-  }
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return "";
-  }
-  return formatYmd(date);
-};
-
 // Home-screen preview of the user's personal notes. Everything happens inline —
 // write a new note at the top, tap any recent note to edit it in place. No
 // internal list/detail screens.
@@ -301,7 +290,7 @@ export function NotesPreview({
       <View key={id} style={[extraStyles.itemRow, divider]}>
         <View style={extraStyles.item}>
           <Text style={styles.dateText}>
-            {formatDate(note.updatedAt || note.createdAt)}
+            {formatYmd(note.updatedAt || note.createdAt)}
           </Text>
           {editing ? (
             <View style={extraStyles.editRow}>

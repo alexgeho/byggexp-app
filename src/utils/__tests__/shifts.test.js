@@ -13,7 +13,6 @@ import {
   effectiveDurationMs,
   shortAddress,
   formatDurationShort,
-  formatDurationCompact,
   formatTimeRange,
   getCurrentMonthKey,
   getTodayDateKey,
@@ -158,14 +157,6 @@ describe("formatDurationShort", () => {
   it("shows at least one minute below an hour", () => {
     expect(formatDurationShort(45 * MIN)).toBe("0,8");
     expect(formatDurationShort(0)).toBe("0");
-  });
-});
-
-describe("formatDurationCompact", () => {
-  it("reads in decimal hours, like every other duration", () => {
-    expect(formatDurationCompact(2 * HOUR + 5 * MIN)).toBe("2,1 h");
-    expect(formatDurationCompact(HOUR)).toBe("1 h");
-    expect(formatDurationCompact(20 * MIN)).toBe("0,3 h");
   });
 });
 

@@ -7,6 +7,8 @@ export { Button } from "./Button";
 export { Avatar } from "./Avatar";
 export { HeaderCheckButton } from "./HeaderCheckButton";
 export { ChoiceChips } from "./ChoiceChips";
+export { Pill, PillRow, PILL_HEIGHT } from "./Pills";
+export { Toggle } from "./Toggle";
 export { FormHeader } from "./FormHeader";
 export { FormFooter } from "./FormFooter";
 export { FormScreen } from "./FormScreen";

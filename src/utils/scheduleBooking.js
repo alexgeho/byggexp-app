@@ -2,6 +2,7 @@
 // admin (SchedulePage / OrderQuickModal): a booking is a set of /assignments
 // rows — one worker, one project, one day, a start time and hours.
 import { addDays, colorForKey, normalizeId } from "./schedule";
+import { formatHours } from "./format";
 
 // What the web assumes for a booking saved without a start time.
 export const DEFAULT_START = "07:00";
@@ -124,8 +125,10 @@ export const buildClientBody = (client) => {
 const hoursLabel = (values) => {
   const unique = [...new Set(values)];
   return unique.length === 1
-    ? `${unique[0]} h`
-    : `${Math.min(...unique)}–${Math.max(...unique)} h`;
+    ? formatHours(unique[0])
+    : `${formatHours(Math.min(...unique), { unit: false })}–${formatHours(
+        Math.max(...unique),
+      )}`;
 };
 
 // Bars for one employee row: that worker's bookings, the consecutive days of

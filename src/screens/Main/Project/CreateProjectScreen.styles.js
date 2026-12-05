@@ -102,26 +102,6 @@ export const createStyles = (c) =>
     },
     // One line that scrolls sideways — pills never wrap (owner 04.12).
     gracePillsScroll: { marginTop: 10 },
-    gracePills: {
-      flexDirection: "row",
-      gap: 8,
-    },
-    gracePill: {
-      paddingHorizontal: 14,
-      paddingVertical: 8,
-      borderRadius: 999,
-      backgroundColor: c.inputSurface,
-    },
-    gracePillOn: {
-      backgroundColor: "#007AFF",
-    },
-    gracePillText: {
-      color: c.textPrimary,
-      fontSize: 15,
-    },
-    gracePillTextOn: {
-      color: "#FFFFFF",
-    },
     groupedField: {
       backgroundColor: "transparent",
       borderRadius: 0,
@@ -417,21 +397,6 @@ export const createStyles = (c) =>
     dateValue: {
       color: c.textPrimary,
       fontSize: 14,
-    },
-    datePickerSecondaryButton: {
-      alignSelf: "center",
-      minWidth: 120,
-      height: 44,
-      borderRadius: 14,
-      backgroundColor: "#0091FF",
-      alignItems: "center",
-      justifyContent: "center",
-      paddingHorizontal: 18,
-    },
-    datePickerSecondaryButtonText: {
-      color: "#FFFFFF",
-      fontSize: 15,
-      fontWeight: "600",
     },
     noteInput: {
       // A solid background (matching the card) forces a ColorDrawable that

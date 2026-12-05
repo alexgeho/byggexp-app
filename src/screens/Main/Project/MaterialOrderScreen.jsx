@@ -16,7 +16,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import DateTimePicker from "@react-native-community/datetimepicker";
 import Icon from "react-native-vector-icons/Feather";
 import { useTranslation } from "react-i18next";
 import { useNavigation, useRoute } from "@react-navigation/native";
@@ -43,8 +42,9 @@ import {
 } from "../../../components/common/ui";
 import { layout } from "../../../theme/spacing";
 import { getApiErrorMessage } from "../../../utils/apiError";
-import { getDateLocale, formatYmd } from "../../../utils/dateLocale";
-import { formatMoney } from "../../../utils/billingTotals";
+import { formatYmd } from "../../../utils/dateLocale";
+import { DateField } from "../../../components/common/DateField/DateField";
+import { formatMoney } from "../../../utils/format";
 import {
   addArticle,
   buildOrderPayload,
@@ -156,7 +156,6 @@ function MaterialOrderForm({ order, projectId, projectAddress, fromPush }) {
   const isAdmin = user?.role !== "worker";
   const seePrices = isAdmin;
   const editable = canEditOrder(order, user?._id || user?.id, isAdmin);
-  const money = (value) => formatMoney(value, getDateLocale());
 
   const [rows, setRows] = useState(() =>
     (order?.rows || []).map((row) => ({ ...row })),
@@ -181,7 +180,6 @@ function MaterialOrderForm({ order, projectId, projectAddress, fromPush }) {
   // Which grossist this order goes to — picked first, before any article.
   const [suppliers, setSuppliers] = useState(() => supplierChoices());
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [androidDateOpen, setAndroidDateOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -371,7 +369,7 @@ function MaterialOrderForm({ order, projectId, projectAddress, fromPush }) {
                           row.unit,
                           seePrices &&
                             row.unitPrice != null &&
-                            money(row.unitPrice * row.quantity),
+                            formatMoney(row.unitPrice * row.quantity),
                         ]
                           .filter(Boolean)
                           .join(" · ")}
@@ -414,7 +412,7 @@ function MaterialOrderForm({ order, projectId, projectAddress, fromPush }) {
                       {t("materialOrders.total")}
                     </Text>
                     <Text style={styles.totalValue}>
-                      {money(orderTotal(rows))}
+                      {formatMoney(orderTotal(rows))}
                     </Text>
                   </View>
                 ) : null}
@@ -456,29 +454,13 @@ function MaterialOrderForm({ order, projectId, projectAddress, fromPush }) {
               ) : (
                 <FieldRow value={projectAddress || "—"} />
               )}
-              {Platform.OS === "ios" ? (
-                <View style={styles.dateRow}>
-                  <Text style={styles.dateLabel}>
-                    {t("materialOrders.desiredDate")}
-                  </Text>
-                  <DateTimePicker
-                    value={desiredDate}
-                    mode="date"
-                    display="compact"
-                    locale={getDateLocale()}
-                    minimumDate={new Date()}
-                    onChange={(_event, date) => date && setDesiredDate(date)}
-                  />
-                </View>
-              ) : (
-                <FieldRow
-                  variant="select"
-                  label={t("materialOrders.desiredDate")}
-                  value={dateLabel}
-                  onPress={() => setAndroidDateOpen(true)}
-                  isLast
-                />
-              )}
+              <DateField
+                label={t("materialOrders.desiredDate")}
+                value={desiredDate}
+                minimumDate={new Date()}
+                onChange={setDesiredDate}
+                isLast
+              />
             </FieldCard>
           ) : (
             <FieldCard>
@@ -540,18 +522,6 @@ function MaterialOrderForm({ order, projectId, projectAddress, fromPush }) {
           ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
-
-      {androidDateOpen ? (
-        <DateTimePicker
-          value={desiredDate}
-          mode="date"
-          minimumDate={new Date()}
-          onChange={(_event, date) => {
-            setAndroidDateOpen(false);
-            if (date) setDesiredDate(date);
-          }}
-        />
-      ) : null}
 
       {editable && rows.length > 0 ? (
         <FormFooter>
@@ -640,16 +610,6 @@ function createStyles(theme) {
       fontVariant: ["tabular-nums"],
     },
     addAfterRows: { marginTop: layout.betweenCards },
-    // iOS: label left, compact date pill right — like a Settings row.
-    dateRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      minHeight: 62,
-      paddingLeft: 16,
-      paddingRight: 8,
-    },
-    dateLabel: { fontSize: 14, color: c.textPrimary },
     deleteButton: {
       flexDirection: "row",
       alignItems: "center",

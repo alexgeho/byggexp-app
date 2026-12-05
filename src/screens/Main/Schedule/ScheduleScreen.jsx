@@ -5,14 +5,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  ActivityIndicator,
-  Alert,
-} from "react-native";
+import { View, Text, ActivityIndicator, Alert } from "react-native";
 import Icon from "react-native-vector-icons/Feather";
 import { useTranslation } from "react-i18next";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
@@ -43,6 +36,7 @@ import {
   toDayKey,
 } from "../../../utils/scheduleBooking";
 import { PeriodSheet } from "../../../components/common/PeriodSheet/PeriodSheet";
+import { Pill, PillRow } from "../../../components/common/ui/Pills";
 import {
   PERIOD_VIEWS,
   PeriodTabs,
@@ -331,43 +325,37 @@ export default function ScheduleScreen() {
       </View>
 
       <View style={styles.peopleRow}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.peopleContent}
-        >
+        <PillRow>
           {people.map((person) => {
             const id = String(person.id);
             const hidden = hiddenPeople.includes(id);
             return (
-              <TouchableOpacity
+              <Pill
                 key={id}
-                style={[styles.personChip, hidden && styles.personChipOff]}
+                label={person.name}
                 onPress={() => togglePerson(id)}
-                activeOpacity={0.85}
-              >
-                <View
-                  style={[
-                    styles.personDot,
-                    hidden
-                      ? { borderColor: personColors[id] }
-                      : {
-                          borderColor: personColors[id],
-                          backgroundColor: personColors[id],
-                        },
-                  ]}
-                >
-                  {hidden ? null : (
-                    <Icon name="check" size={11} color="#FFFFFF" />
-                  )}
-                </View>
-                <Text numberOfLines={1} style={styles.personName}>
-                  {person.name}
-                </Text>
-              </TouchableOpacity>
+                style={[styles.personChip, hidden && styles.personChipOff]}
+                leading={
+                  <View
+                    style={[
+                      styles.personDot,
+                      hidden
+                        ? { borderColor: personColors[id] }
+                        : {
+                            borderColor: personColors[id],
+                            backgroundColor: personColors[id],
+                          },
+                    ]}
+                  >
+                    {hidden ? null : (
+                      <Icon name="check" size={11} color="#FFFFFF" />
+                    )}
+                  </View>
+                }
+              />
             );
           })}
-        </ScrollView>
+        </PillRow>
       </View>
 
       <View style={styles.timelineCard}>

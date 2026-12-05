@@ -13,7 +13,6 @@ import {
   Keyboard,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import DateTimePicker from "@react-native-community/datetimepicker";
 import { useTranslation } from "react-i18next";
 import Icon from "react-native-vector-icons/Feather";
 import { AppIcon } from "../../../components/common/AppIcon";
@@ -25,112 +24,10 @@ import { LocationMapPicker, getDeviceCoordinate } from "./LocationMapPicker";
 import { RadiusSlider } from "./RadiusSlider";
 import { useTheme } from "../../../theme/ThemeContext";
 import { onDark } from "../../../theme/colorUtils";
-import { getDateLocale } from "../../../utils/dateLocale";
-import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
 
 const useThemedStyles = () => {
   const { theme } = useTheme();
   return useMemo(() => createStyles(theme.content), [theme.content]);
-};
-
-const DATE_PICKER_DISPLAY = Platform.OS === "ios" ? "inline" : "calendar";
-const TIME_PICKER_DISPLAY = Platform.OS === "ios" ? "spinner" : "clock";
-
-// Project start / end date picker (one modal for both bounds).
-export const ProjectDatePickerModal = ({
-  showStart,
-  showEnd,
-  beginningDate,
-  endDate,
-  setBeginningDate,
-  setEndDate,
-  onClose,
-}) => {
-  const styles = useThemedStyles();
-  const { t } = useTranslation();
-  return (
-    <BottomSheet
-      visible={showStart || showEnd}
-      onClose={onClose}
-      title={
-        showStart ? t("createProject.startDate") : t("createProject.endDate")
-      }
-    >
-      <DateTimePicker
-        value={showStart ? beginningDate || new Date() : endDate || new Date()}
-        mode="date"
-        locale={getDateLocale()}
-        display={DATE_PICKER_DISPLAY}
-        onChange={(event, date) => {
-          if (!date) {
-            return;
-          }
-          if (showStart) {
-            setBeginningDate(date);
-          } else if (showEnd) {
-            setEndDate(date);
-          }
-        }}
-      />
-      <TouchableOpacity
-        style={styles.datePickerSecondaryButton}
-        onPress={onClose}
-      >
-        <Text style={styles.datePickerSecondaryButtonText}>
-          {t("common.done")}
-        </Text>
-      </TouchableOpacity>
-    </BottomSheet>
-  );
-};
-
-// Work-day start / end time picker (one modal for both bounds).
-export const WorkTimePickerModal = ({
-  showStart,
-  showEnd,
-  startTime,
-  endTime,
-  setStartTime,
-  setEndTime,
-  onClose,
-}) => {
-  const styles = useThemedStyles();
-  const { t } = useTranslation();
-  return (
-    <BottomSheet
-      visible={showStart || showEnd}
-      onClose={onClose}
-      title={
-        showStart
-          ? t("createProject.workDayStarts")
-          : t("createProject.workDayEnds")
-      }
-    >
-      <DateTimePicker
-        value={showStart ? startTime : endTime}
-        mode="time"
-        display={TIME_PICKER_DISPLAY}
-        onChange={(_event, date) => {
-          if (!date) {
-            return;
-          }
-          if (showStart) {
-            setStartTime(date);
-          } else {
-            setEndTime(date);
-          }
-        }}
-      />
-      <TouchableOpacity
-        style={styles.datePickerSecondaryButton}
-        onPress={onClose}
-      >
-        <Text style={styles.datePickerSecondaryButtonText}>
-          {t("common.done")}
-        </Text>
-      </TouchableOpacity>
-    </BottomSheet>
-  );
 };
 
 export const FieldIcon = ({ library = "feather", name, size = 20, color }) => {

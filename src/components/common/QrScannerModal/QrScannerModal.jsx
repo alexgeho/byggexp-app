@@ -12,14 +12,26 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 import { useTranslation } from "react-i18next";
 
 import { BackButton } from "../BackButton/BackButton";
-import { createStyles } from "../../../screens/Menu/ToolScanScreen.styles";
+import { createStyles } from "./QrScannerModal.styles";
 import { useTheme } from "../../../theme/ThemeContext";
 
-// Camera sheet that reads one QR code and hands the raw string back. Same
-// framing/permission flow as ToolScanScreen — that screen looks the scanned
-// tool up, this one just returns the code (used when registering a tool from
-// the label already stuck on it).
-export function QrScannerModal({ visible, onClose, onScanned, title, hint }) {
+// THE QR scanner of the app (owner 05.12: one component per kind) — reads
+// one QR code and hands the raw string to `onScanned`. Used to register a tool
+// from the label already stuck on it (CreateTool) and to look a tool up
+// (Tools → «Skanna»). `onScanned` may return a promise: while it runs the hint
+// says «Läser…»; if it resolves to `false` (not found) scanning resumes after a
+// short cooldown. `error` shows under the frame, `paused` stops reading (a sheet
+// is open over the camera), `children` render inside the scanner (that sheet).
+export function QrScannerModal({
+  visible,
+  onClose,
+  onScanned,
+  title,
+  hint,
+  error,
+  paused = false,
+  children,
+}) {
   const { t } = useTranslation();
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
@@ -28,16 +40,27 @@ export function QrScannerModal({ visible, onClose, onScanned, title, hint }) {
   const [scanning, setScanning] = useState(false);
 
   const handleScan = useCallback(
-    ({ data }) => {
+    async ({ data }) => {
       if (lockRef.current || !data) {
         return;
       }
       lockRef.current = true;
       setScanning(true);
-      onScanned(String(data).trim());
-      // Unlock for the next open; the modal closes on the caller's side.
-      lockRef.current = false;
+      let accepted = true;
+      try {
+        accepted = (await onScanned(String(data).trim())) !== false;
+      } catch (_error) {
+        accepted = false;
+      }
       setScanning(false);
+      if (accepted) {
+        lockRef.current = false;
+      } else {
+        // Allow a re-scan after a short cooldown.
+        setTimeout(() => {
+          lockRef.current = false;
+        }, 1500);
+      }
     },
     [onScanned],
   );
@@ -103,7 +126,7 @@ export function QrScannerModal({ visible, onClose, onScanned, title, hint }) {
           style={StyleSheet.absoluteFill}
           facing="back"
           barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
-          onBarcodeScanned={handleScan}
+          onBarcodeScanned={paused ? undefined : handleScan}
         />
         <View style={styles.overlay} pointerEvents="box-none">
           {renderHeader(true)}
@@ -112,8 +135,10 @@ export function QrScannerModal({ visible, onClose, onScanned, title, hint }) {
             <Text style={styles.hint}>
               {scanning ? t("toolScan.reading") : hint || t("toolScan.aimHint")}
             </Text>
+            {error ? <Text style={styles.error}>{error}</Text> : null}
           </View>
         </View>
+        {children}
       </View>
     );
   };

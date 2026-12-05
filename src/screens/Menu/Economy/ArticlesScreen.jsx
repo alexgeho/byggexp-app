@@ -7,6 +7,7 @@ import { articleService } from "../../../services/article.service";
 import { EntityListScreen } from "../../../components/common/EntityListScreen/EntityListScreen";
 import { ListCard } from "../../../components/common/ListCard/ListCard";
 import { getEntityId } from "../../../utils/entityId";
+import { formatMoney } from "../../../utils/format";
 
 export default function ArticlesScreen() {
   const { t } = useTranslation();
@@ -71,7 +72,7 @@ export default function ArticlesScreen() {
           title={article.name || t("common.noName")}
           line2={
             article.priceExclMoms != null
-              ? `${article.priceExclMoms} kr / ${article.unit || "st"}`
+              ? `${formatMoney(article.priceExclMoms)} / ${article.unit || "st"}`
               : ""
           }
           line3={[

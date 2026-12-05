@@ -75,21 +75,6 @@ export const createStyles = (c) =>
       fontSize: 15,
       fontWeight: "600",
     },
-    // One line that scrolls sideways — pills never wrap (owner 04.12).
-    projectList: { flexDirection: "row", gap: 8 },
-    projectChip: {
-      borderWidth: 1,
-      borderColor: onDark(c, c.border, "#D8E0E8"),
-      borderRadius: 999,
-      paddingHorizontal: 14,
-      paddingVertical: 8,
-    },
-    projectChipActive: { backgroundColor: "#0785F4", borderColor: "#0785F4" },
-    projectChipText: {
-      color: onDark(c, c.textPrimary, "#052D50"),
-      fontSize: 14,
-    },
-    projectChipTextActive: { color: "#fff", fontWeight: "600" },
     hint: { color: onDark(c, c.textMuted, "#94A3B8"), fontSize: 13 },
     error: { color: onDark(c, c.danger, "#DC2626"), marginTop: 12 },
     actions: { flexDirection: "row", gap: 12 },

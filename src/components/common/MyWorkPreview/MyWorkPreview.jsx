@@ -15,21 +15,13 @@ import { useTheme } from "../../../theme/ThemeContext";
 import AuthContext from "../../../contexts/AuthContext";
 import { supplierInvoiceService, taskService } from "../../../services";
 import { paymentsDue } from "../../../utils/paymentDue";
-import { formatMoney } from "../../../utils/billingTotals";
+import { formatMoney } from "../../../utils/format";
 import { formatYmd } from "../../../utils/dateLocale";
 // Reuse the shift-history preview styles for an identical look.
 import { createStyles } from "../ShiftHistoryPreview/ShiftHistoryPreview.styles";
 
 const DONE_STATUSES = new Set(["done", "completed", "closed"]);
 const ROW_LIMIT = 3;
-
-const formatDay = (value) => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return "";
-  }
-  return formatYmd(date);
-};
 
 // "Mitt arbete" — the app's version of the admin panel's Mitt-arbete surface,
 // squeezed into one home card: the bills that have to be PAID (supplier
@@ -160,7 +152,7 @@ export function MyWorkPreview({ colorMode = "dark", onClose, refreshKey = 0 }) {
                 defaultValue: "Förfallen {{days}} d",
               })
             : t("myWork.dueOn", {
-                date: formatDay(invoice.dueDate),
+                date: formatYmd(invoice.dueDate),
                 defaultValue: "Förfaller {{date}}",
               })}
         </Text>
@@ -173,7 +165,7 @@ export function MyWorkPreview({ colorMode = "dark", onClose, refreshKey = 0 }) {
             {invoice.supplierName || t("myWork.unknownSupplier")}
           </Text>
           <Text style={[styles.dateText, extraStyles.amount]}>
-            {formatMoney(invoice.total)}
+            {formatMoney(invoice.total, { whole: true })}
           </Text>
           <TouchableOpacity
             style={[extraStyles.checkbox, { borderColor: secondaryIconColor }]}
@@ -198,7 +190,7 @@ export function MyWorkPreview({ colorMode = "dark", onClose, refreshKey = 0 }) {
     >
       <Text style={styles.dateText}>
         {t("myWork.taskOverdue", {
-          date: formatDay(task.dueDate),
+          date: formatYmd(task.dueDate),
           defaultValue: "Försenad {{date}}",
         })}
       </Text>

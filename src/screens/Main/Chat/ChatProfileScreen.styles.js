@@ -1,14 +1,9 @@
-import { Dimensions, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import {
   standardScreenContainer,
   standardScreenHeader,
 } from "../../../styles/screenLayout";
 import { onDark } from "../../../theme/colorUtils";
-
-const PHOTO_GAP = 10;
-const PHOTO_THUMB = Math.floor(
-  (Dimensions.get("window").width - 12 * 2 - PHOTO_GAP * 2) / 3,
-);
 
 // Extracted from ChatProfileScreen.jsx — themed style factory (c = theme.content).
 export const createStyles = (c) =>
@@ -100,31 +95,5 @@ export const createStyles = (c) =>
     photosBlock: {
       marginTop: 20,
       gap: 12,
-    },
-    photosHeader: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-    },
-    photosDate: {
-      color: c.textMuted,
-      fontSize: 13,
-      fontWeight: "500",
-    },
-    photosCount: {
-      color: c.textMuted,
-      fontSize: 13,
-      fontWeight: "500",
-    },
-    photoGrid: {
-      flexDirection: "row",
-      flexWrap: "wrap",
-      gap: PHOTO_GAP,
-    },
-    photoThumb: {
-      width: PHOTO_THUMB,
-      height: PHOTO_THUMB,
-      borderRadius: 6,
-      backgroundColor: onDark(c, c.inputSurface, "#D9D9D9"),
     },
   });

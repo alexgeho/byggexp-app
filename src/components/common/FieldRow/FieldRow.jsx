@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
-import { View, Text, TextInput, TouchableOpacity, Switch } from "react-native";
+import { View, Text, TextInput, TouchableOpacity } from "react-native";
+import { Toggle } from "../ui/Toggle";
 import Icon from "react-native-vector-icons/Feather";
 
 import { AppIcon } from "../AppIcon";
@@ -137,11 +138,10 @@ export function FieldRow({
               {hint ? <Text style={styles.hint}>{hint}</Text> : null}
             </View>
           </View>
-          <Switch
+          <Toggle
             style={styles.switch}
             value={switchValue}
             onValueChange={onSwitchChange}
-            trackColor={{ true: "#34C759", false: "#D1D9E0" }}
           />
         </View>
         {sep}

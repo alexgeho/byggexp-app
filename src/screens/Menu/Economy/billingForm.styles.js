@@ -189,39 +189,6 @@ export const createStyles = (c) => {
     },
     addRowText: { color: INK, fontWeight: "600", fontSize: 15 },
 
-    /* ROT card */
-    toggleRow: {
-      backgroundColor: CARD,
-      borderRadius: radius.card,
-      paddingHorizontal: 16,
-      paddingVertical: 10,
-      minHeight: 66,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: 10,
-    },
-    toggleTitle: { fontSize: 15, fontWeight: "600", color: INK },
-    toggleSub: { fontSize: 13, fontWeight: "500", color: MUTED, marginTop: 2 },
-    toggleTrack: {
-      width: 51,
-      height: 31,
-      borderRadius: 100,
-      padding: 2,
-      justifyContent: "center",
-    },
-    toggleKnob: {
-      width: 27,
-      height: 27,
-      borderRadius: 100,
-      backgroundColor: "#FFFFFF",
-      shadowColor: "#000000",
-      shadowOpacity: 0.15,
-      shadowRadius: 4,
-      shadowOffset: { width: 0, height: 3 },
-      elevation: 2,
-    },
-
     /* Totals card (r20 white) */
     totals: {
       backgroundColor: CARD,
@@ -272,24 +239,6 @@ export const createStyles = (c) => {
     two: { flexDirection: "row", gap: 11 },
     half: { flex: 1 },
 
-    /* company / private toggle (client picker) */
-    typeToggle: {
-      flexDirection: "row",
-      backgroundColor: INPUT_BG,
-      borderRadius: radius.control,
-      padding: 4,
-      marginBottom: 12,
-    },
-    typeBtn: {
-      flex: 1,
-      paddingVertical: 9,
-      borderRadius: radius.control,
-      alignItems: "center",
-    },
-    typeBtnOn: { backgroundColor: CARD },
-    typeText: { fontSize: 14, fontWeight: "500", color: MUTED },
-    typeTextOn: { color: INK },
-
     /* article button + discount/VAT cells on an invoice row */
     articleBtn: {
       flexDirection: "row",
@@ -311,19 +260,6 @@ export const createStyles = (c) => {
       color: MUTED,
       marginTop: 1,
     },
-    vatRow: {
-      flexDirection: "row",
-      gap: 6,
-    },
-    vatChip: {
-      paddingHorizontal: 10,
-      paddingVertical: 6,
-      borderRadius: radius.control,
-      backgroundColor: INPUT_BG,
-    },
-    vatChipOn: { backgroundColor: PRIMARY },
-    vatChipText: { fontSize: 13, fontWeight: "500", color: MUTED },
-    vatChipTextOn: { color: "#FFFFFF" },
 
     /* client picker modal */
     modalOverlay: {
@@ -381,12 +317,5 @@ export const createStyles = (c) => {
     clientRowLast: { borderBottomWidth: 0 },
     clientName: { fontSize: 15, fontWeight: "600", color: INK },
     clientMeta: { fontSize: 13, fontWeight: "500", color: MUTED, marginTop: 2 },
-    newClientBtn: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 8,
-      paddingVertical: 14,
-    },
-    newClientText: { color: PRIMARY, fontWeight: "600", fontSize: 15 },
   });
 };

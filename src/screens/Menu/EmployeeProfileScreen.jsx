@@ -19,22 +19,17 @@ import { useTranslation } from "react-i18next";
 import Icon from "react-native-vector-icons/Feather";
 import { BackButton } from "../../components/common/BackButton/BackButton";
 import { BottomBar } from "../../components/common/BottomBar/BottomBar";
-import { ListCard } from "../../components/common/ListCard/ListCard";
+import { ProjectListCard } from "../../components/common/ProjectListCard/ProjectListCard";
+import { ToolListCard } from "../../components/common/ToolListCard/ToolListCard";
 import { FieldCard, FieldRow } from "../../components/common/FieldRow/FieldRow";
 import AuthContext from "../../contexts/AuthContext";
 import { useFeedback } from "../../contexts/FeedbackContext";
 import { chatService, userService } from "../../services";
-import { useCardStyles } from "../../styles/cards";
 import { standardScreenHeaderPlaceholder } from "../../styles/screenLayout";
 import { createStyles } from "./EmployeeProfileScreen.styles";
 import { useTheme } from "../../theme/ThemeContext";
 import { onDark } from "../../theme/colorUtils";
-import { getToolStatusMeta } from "../../constants/toolStatus";
 import { getRoleLabel } from "../../utils/userRoles";
-import {
-  formatProjectStatus,
-  getProjectStatusBadgeStyle,
-} from "../../utils/projectStatus";
 import { resolveUploadUrl } from "../../utils/shifts";
 
 const formatPhone = (areaCode, phoneNumber, t) => {
@@ -43,19 +38,6 @@ const formatPhone = (areaCode, phoneNumber, t) => {
   }
 
   return `+${areaCode} ${phoneNumber}`;
-};
-
-const formatDate = (value) => {
-  if (!value) {
-    return "";
-  }
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return "";
-  }
-
-  return formatYmdTime(date);
 };
 
 const getWorkStatusLabel = (workPresence, t) => {
@@ -74,13 +56,6 @@ const getWorkStatusLabel = (workPresence, t) => {
   }
 
   return t("employeeProfile.offDuty");
-};
-
-const TOOL_STATUS_BADGE_KEYS = {
-  available: "cardBadgeAvailable",
-  broken: "cardBadgeBroken",
-  in_repair: "cardBadgeInRepair",
-  occupied: "cardBadgeOccupied",
 };
 
 function ActionButton({
@@ -133,7 +108,6 @@ export default function EmployeeProfileScreen() {
   const route = useRoute();
   const { t } = useTranslation();
   const { theme } = useTheme();
-  const cardStyles = useCardStyles();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
   const { userId } = useContext(AuthContext);
   const { showSuccess } = useFeedback();
@@ -513,30 +487,16 @@ export default function EmployeeProfileScreen() {
           </View>
           {Array.isArray(employee.projects) && employee.projects.length > 0 ? (
             employee.projects.map((project) => (
-              <ListCard
+              <ProjectListCard
                 key={project.id}
+                project={project}
                 title={project.name || t("createTask.untitledProject")}
-                badgeLabel={t(
-                  `projects.status.${project.status}`,
-                  formatProjectStatus(project.status) ||
-                    t("employeeProfile.unknownStatus"),
-                )}
-                badgeStyle={getProjectStatusBadgeStyle(project.status)}
                 onPress={() =>
                   navigation.navigate("Project", {
                     id: project.id,
                   })
                 }
-              >
-                <Text style={cardStyles.cardPrimaryText}>
-                  {project.location || t("shiftHistory.noLocation")}
-                </Text>
-                <Text style={cardStyles.cardSecondaryText}>
-                  {project.roles?.length
-                    ? project.roles.join(", ")
-                    : t("employeeProfile.noRole")}
-                </Text>
-              </ListCard>
+              />
             ))
           ) : (
             <View style={styles.emptySection}>
@@ -553,47 +513,17 @@ export default function EmployeeProfileScreen() {
             </Text>
           </View>
           {Array.isArray(employee.tools) && employee.tools.length > 0 ? (
-            employee.tools.map((tool) => {
-              const photoUrl = tool.photoUrl
-                ? resolveUploadUrl(tool.photoUrl)
-                : null;
-              const statusMeta = getToolStatusMeta(tool.status);
-
-              return (
-                <ListCard
-                  key={tool.id}
-                  title={tool.name || t("createProject.unnamedInstrument")}
-                  badgeLabel={t(
-                    `tools.status.${statusMeta.value}`,
-                    statusMeta.label,
-                  )}
-                  badgeStyle={
-                    cardStyles[TOOL_STATUS_BADGE_KEYS[statusMeta.tone]] ||
-                    cardStyles.cardBadgeNeutral
-                  }
-                  leading={
-                    photoUrl ? (
-                      <Image
-                        source={{ uri: photoUrl }}
-                        style={styles.toolPhoto}
-                      />
-                    ) : (
-                      <View style={styles.toolPhotoPlaceholder}>
-                        <Icon
-                          name="tool"
-                          size={14}
-                          color={theme.content.placeholder}
-                        />
-                      </View>
-                    )
-                  }
-                >
-                  <Text style={cardStyles.cardPrimaryText}>
-                    {tool.notes || t("tools.noNotes")}
-                  </Text>
-                </ListCard>
-              );
-            })
+            employee.tools.map((tool) => (
+              // The profile lists the tools this person holds.
+              <ToolListCard
+                key={tool.id}
+                tool={{
+                  ...tool,
+                  name: tool.name || t("createProject.unnamedInstrument"),
+                  currentHolderId: tool.currentHolderId || employeeId,
+                }}
+              />
+            ))
           ) : (
             <View style={styles.emptySection}>
               <Text style={styles.emptySectionText}>
@@ -650,8 +580,8 @@ export default function EmployeeProfileScreen() {
                         `roles.${note.authorRole}`,
                         getRoleLabel(note.authorRole),
                       )}
-                      {formatDate(note.createdAt)
-                        ? `  ${formatDate(note.createdAt)}`
+                      {formatYmdTime(note.createdAt)
+                        ? `  ${formatYmdTime(note.createdAt)}`
                         : ""}
                     </Text>
                   </View>

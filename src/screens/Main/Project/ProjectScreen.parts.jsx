@@ -1,8 +1,6 @@
 import React from "react";
-import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
-import { Image as ExpoImage } from "expo-image";
-import Icon from "react-native-vector-icons/Feather";
-import { formatShiftDayLabel, resolveUploadUrl } from "../../../utils/shifts";
+import { ActivityIndicator, Text, View } from "react-native";
+import { PhotoDateGrid } from "../../../components/common/PhotoDateGrid/PhotoDateGrid";
 import { PeriodTabs } from "../../../components/common/PeriodTabs/PeriodTabs";
 import { PersonListItem } from "../../../components/common/PersonListItem/PersonListItem";
 import { getWorkerStatusBadge } from "../../../utils/workerStatusBadge";
@@ -68,40 +66,16 @@ export function ProjectPhotosTab({
     );
   }
 
-  return photoSections.map((section) => (
-    <View key={section.date} style={styles.photoSection}>
-      <View style={styles.photoSectionHeader}>
-        <Text style={styles.photoSectionDate}>
-          {formatShiftDayLabel(section.date)}
-        </Text>
-        <Text style={styles.photoSectionCount}>
-          {t("camera.photoCount", { count: section.count })}
-        </Text>
-      </View>
-      <View style={styles.photoGrid}>
-        {section.photos.map((photo, index) => (
-          <TouchableOpacity
-            key={`${photo.url}-${index}`}
-            activeOpacity={0.85}
-            onPress={() => onPreview(resolveUploadUrl(photo.url))}
-          >
-            <ExpoImage
-              source={resolveUploadUrl(photo.url)}
-              style={styles.photoThumb}
-              contentFit="cover"
-              cachePolicy="memory-disk"
-              transition={0}
-            />
-            {photo.isReceipt ? (
-              <View style={styles.receiptTag}>
-                <Icon name="file-text" size={12} color="#FFFFFF" />
-              </View>
-            ) : null}
-          </TouchableOpacity>
-        ))}
-      </View>
-    </View>
-  ));
+  return (
+    <PhotoDateGrid
+      sections={photoSections.map((section) => ({
+        date: section.date,
+        count: section.count,
+        items: section.photos,
+      }))}
+      onPressItem={(_photo, uri) => onPreview(uri)}
+    />
+  );
 }
 
 // Workers tab: the project's team as tappable person rows.

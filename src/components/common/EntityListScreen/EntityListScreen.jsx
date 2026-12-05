@@ -18,6 +18,7 @@ import { useTheme } from "../../../theme/ThemeContext";
 import { BackButton } from "../BackButton/BackButton";
 import { layout, space } from "../../../theme/spacing";
 import { BottomBar } from "../BottomBar/BottomBar";
+import { PillRow } from "../ui/Pills";
 import {
   standardScreenContainer,
   standardScreenHeader,
@@ -199,28 +200,12 @@ export function EntityListScreen({
         </View>
 
         {filters?.length ? (
-          <View style={styles.filterRow}>
-            {filters.map((filter) => {
-              const active = activeFilter === filter.value;
-              return (
-                <TouchableOpacity
-                  key={filter.value}
-                  style={[styles.filterChip, active && styles.filterChipActive]}
-                  onPress={() => onFilterChange(filter.value)}
-                  activeOpacity={0.85}
-                >
-                  <Text
-                    style={[
-                      styles.filterText,
-                      active && styles.filterTextActive,
-                    ]}
-                  >
-                    {filter.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+          <PillRow
+            options={filters}
+            value={activeFilter}
+            onChange={onFilterChange}
+            style={styles.filterRow}
+          />
         ) : null}
 
         {beforeList ? (
@@ -319,29 +304,7 @@ const createStyles = (c) =>
       width: 44,
     },
     filterRow: {
-      flexDirection: "row",
-      // Between two chips, the same gap as between two cards.
-      gap: ROW_GAP,
       marginBottom: ROW_GAP,
-    },
-    filterChip: {
-      paddingHorizontal: 16,
-      height: 36,
-      borderRadius: 999,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: c.surfaceMuted,
-    },
-    filterChipActive: {
-      backgroundColor: "#0785F4",
-    },
-    filterText: {
-      color: c.textPrimary,
-      fontSize: 14,
-    },
-    filterTextActive: {
-      color: "#FFFFFF",
-      fontWeight: "600",
     },
     loadingContainer: {
       flex: 1,

@@ -8,17 +8,50 @@ import {
   ActivityIndicator,
   Alert,
 } from "react-native";
-import Icon from "react-native-vector-icons/Feather";
 import { useTranslation } from "react-i18next";
+
 import { clientService } from "../../../services";
 import { clientDisplayName } from "../../../utils/clientName";
-import { createStyles, PRIMARY, MUTED, mutedInk } from "./billingForm.styles";
+import { formatDateOrNull } from "../../../utils/dateLocale";
 import { useTheme } from "../../../theme/ThemeContext";
-import { onDark } from "../../../theme/colorUtils";
-import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
+import { useCardStyles } from "../../../styles/cards";
+import { createStyles } from "../../../screens/Menu/Economy/billingForm.styles";
+import { BottomSheet } from "../BottomSheet/BottomSheet";
+import { ListCard } from "../ListCard/ListCard";
+import { PickerList, PickerTopRow } from "../PickerSheet/PickerSheet";
+import { PeriodTabs } from "../PeriodTabs/PeriodTabs";
 
-// The sheet's own gap spaces the blocks; drop the search bar's margin.
-const FLUSH = { marginBottom: 0 };
+const idOf = (client) => String(client?._id || client?.id || "");
+
+const searchOf = (client) => [
+  clientDisplayName(client),
+  client.customerNumber,
+  client.email,
+  client.phone,
+];
+
+// THE client card: the same one in Kunder and in the client picker.
+export function ClientListCard({ client, onPress, selected }) {
+  const { t } = useTranslation();
+  const cardStyles = useCardStyles();
+  const isPrivate = (client.clientType || "company") === "private";
+  const created = formatDateOrNull(client.createdAt);
+  return (
+    <ListCard
+      title={clientDisplayName(client) || t("common.noName")}
+      onPress={onPress}
+      selected={selected}
+      badgeLabel={t(isPrivate ? "clients.private" : "clients.company")}
+      badgeStyle={
+        isPrivate ? cardStyles.cardBadgeOccupied : cardStyles.cardBadgeAvailable
+      }
+      line2={created ? t("common.createdLabel", { date: created }) : ""}
+      line3={[client.customerNumber, client.email, client.phone]
+        .filter(Boolean)
+        .join(" · ")}
+    />
+  );
+}
 
 const NEW_CLIENT = {
   clientType: "company",
@@ -36,13 +69,16 @@ const NEW_CLIENT = {
   city: "",
 };
 
-export default function ClientPickerModal({ visible, onClose, onSelect }) {
+// THE client picker of the app (owner 05.12: one picker, the same as orders,
+// people and tools): a sheet with the shared PickerList (search once the
+// list is long) and the Kunder card. «＋ Ny kund» on top opens the short new-
+// client form in the same sheet; saving picks the new client.
+export function ClientPicker({ visible, onClose, onSelect, selectedId }) {
   const { t } = useTranslation();
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
   const [clients, setClients] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [search, setSearch] = useState("");
   const [creating, setCreating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(NEW_CLIENT);
@@ -64,24 +100,11 @@ export default function ClientPickerModal({ visible, onClose, onSelect }) {
 
   useEffect(() => {
     if (visible) {
-      setSearch("");
       setCreating(false);
       setForm(NEW_CLIENT);
       load();
     }
   }, [visible, load]);
-
-  const filtered = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    if (!query) return clients;
-    return clients.filter((client) =>
-      [clientDisplayName(client), client.customerNumber, client.email]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase()
-        .includes(query),
-    );
-  }, [clients, search]);
 
   const setField = (key, value) =>
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -165,23 +188,16 @@ export default function ClientPickerModal({ visible, onClose, onSelect }) {
           <Text style={[styles.label, { marginBottom: 6 }]}>
             {t("billing.clientType")}
           </Text>
-          <View style={styles.typeToggle}>
-            <TouchableOpacity
-              style={[styles.typeBtn, isCompany && styles.typeBtnOn]}
-              onPress={() => setField("clientType", "company")}
-            >
-              <Text style={[styles.typeText, isCompany && styles.typeTextOn]}>
-                {t("billing.typeCompany")}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.typeBtn, !isCompany && styles.typeBtnOn]}
-              onPress={() => setField("clientType", "private")}
-            >
-              <Text style={[styles.typeText, !isCompany && styles.typeTextOn]}>
-                {t("billing.typePrivate")}
-              </Text>
-            </TouchableOpacity>
+          <View style={{ marginBottom: 12 }}>
+            <PeriodTabs
+              value={form.clientType}
+              onChange={(value) => setField("clientType", value)}
+              testIDPrefix="client-type"
+              options={[
+                { value: "company", label: t("billing.typeCompany") },
+                { value: "private", label: t("billing.typePrivate") },
+              ]}
+            />
           </View>
 
           {isCompany ? (
@@ -253,85 +269,34 @@ export default function ClientPickerModal({ visible, onClose, onSelect }) {
           </View>
         </ScrollView>
       ) : (
-        <>
-          <View style={[styles.searchBar, FLUSH]}>
-            <Icon name="search" size={18} color={mutedInk(theme.content)} />
-            <TextInput
-              style={styles.searchInput}
-              value={search}
-              onChangeText={setSearch}
-              placeholder={t("billing.searchClient")}
-              placeholderTextColor={onDark(
-                theme.content,
-                theme.content.placeholder,
-                "#9fb0c4",
-              )}
+        <PickerList
+          items={clients}
+          keyOf={idOf}
+          searchOf={searchOf}
+          searchPlaceholder={t("billing.searchClient")}
+          emptyText={t("billing.noClients")}
+          loading={loading}
+          resetKey={visible}
+          extraData={selectedId}
+          topRow={
+            <PickerTopRow
+              label={`＋ ${t("billing.newClient")}`}
+              onPress={() => setCreating(true)}
             />
-          </View>
-
-          <TouchableOpacity
-            style={styles.newClientBtn}
-            onPress={() => setCreating(true)}
-          >
-            <Icon name="plus-circle" size={20} color={PRIMARY} />
-            <Text style={styles.newClientText}>{t("billing.newClient")}</Text>
-          </TouchableOpacity>
-
-          {loading ? (
-            <ActivityIndicator
-              color={PRIMARY}
-              style={{ paddingVertical: 30 }}
+          }
+          renderRow={(client) => (
+            <ClientListCard
+              client={client}
+              selected={
+                Boolean(selectedId) && idOf(client) === String(selectedId)
+              }
+              onPress={() => onSelect(client)}
             />
-          ) : (
-            <ScrollView keyboardShouldPersistTaps="handled">
-              {filtered.length === 0 ? (
-                <Text
-                  style={{
-                    color: MUTED,
-                    textAlign: "center",
-                    paddingVertical: 24,
-                  }}
-                >
-                  {t("billing.noClients")}
-                </Text>
-              ) : (
-                filtered.map((client, index) => (
-                  <TouchableOpacity
-                    key={client._id || client.id}
-                    // No rule under the last row — the sheet's edge is the
-                    // end of the list.
-                    style={[
-                      styles.clientRow,
-                      index === filtered.length - 1 && styles.clientRowLast,
-                    ]}
-                    onPress={() => onSelect(client)}
-                  >
-                    <Text style={styles.clientName}>
-                      {clientDisplayName(client) || t("economy.noCustomer")}
-                    </Text>
-                    {(client.customerNumber || client.email) && (
-                      <Text style={styles.clientMeta}>
-                        {[client.customerNumber, client.email]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </Text>
-                    )}
-                  </TouchableOpacity>
-                ))
-              )}
-            </ScrollView>
           )}
-
-          <TouchableOpacity
-            style={[styles.newClientBtn, { justifyContent: "center" }]}
-            onPress={onClose}
-          >
-            <Text style={{ color: MUTED, fontWeight: "700" }}>
-              {t("common.cancel")}
-            </Text>
-          </TouchableOpacity>
-        </>
+        />
       )}
     </BottomSheet>
   );
 }
+
+export default ClientPicker;

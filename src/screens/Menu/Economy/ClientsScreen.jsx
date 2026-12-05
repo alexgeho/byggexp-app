@@ -1,4 +1,3 @@
-import { formatDateOrNull } from "../../../utils/dateLocale";
 import React, { useCallback, useMemo, useState } from "react";
 import { Alert } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
@@ -6,21 +5,15 @@ import { useTranslation } from "react-i18next";
 
 import { clientService } from "../../../services/client.service";
 import { EntityListScreen } from "../../../components/common/EntityListScreen/EntityListScreen";
-import { ListCard } from "../../../components/common/ListCard/ListCard";
-import { useCardStyles } from "../../../styles/cards";
+import { ClientListCard } from "../../../components/common/ClientPicker/ClientPicker";
 import { getEntityId } from "../../../utils/entityId";
 
 // Kundtyp filter, "all" first so the list opens on every client.
 const FILTERS = ["all", "company", "private"];
 
-const clientName = (client) =>
-  client?.companyName ||
-  [client?.firstName, client?.lastName].filter(Boolean).join(" ");
-
 export default function ClientsScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation();
-  const cardStyles = useCardStyles();
 
   const [clients, setClients] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -91,31 +84,12 @@ export default function ClientsScreen() {
       onDelete={handleDelete}
       emptyText={t("clientForm.emptyList")}
       addScreen="CreateClient"
-      renderCard={(client) => {
-        const isPrivate = (client.clientType || "company") === "private";
-        return (
-          <ListCard
-            title={clientName(client) || t("common.noName")}
-            onPress={() => navigation.navigate("CreateClient", { client })}
-            badgeLabel={t(isPrivate ? "clients.private" : "clients.company")}
-            badgeStyle={
-              isPrivate
-                ? cardStyles.cardBadgeOccupied
-                : cardStyles.cardBadgeAvailable
-            }
-            line2={
-              formatDateOrNull(client.createdAt)
-                ? t("common.createdLabel", {
-                    date: formatDateOrNull(client.createdAt),
-                  })
-                : ""
-            }
-            line3={[client.customerNumber, client.email, client.phone]
-              .filter(Boolean)
-              .join(" · ")}
-          />
-        );
-      }}
+      renderCard={(client) => (
+        <ClientListCard
+          client={client}
+          onPress={() => navigation.navigate("CreateClient", { client })}
+        />
+      )}
     />
   );
 }

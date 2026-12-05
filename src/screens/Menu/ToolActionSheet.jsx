@@ -13,6 +13,9 @@ import { useTranslation } from "react-i18next";
 import AuthContext from "../../contexts/AuthContext";
 import { toolService } from "../../services";
 import { BottomSheet } from "../../components/common/BottomSheet/BottomSheet";
+import { Badge } from "../../components/common/ui/Badge";
+import { TOOL_STATUS_BADGE_KEYS } from "../../components/common/ToolListCard/ToolListCard";
+import { useCardStyles } from "../../styles/cards";
 
 const idOf = (v) => (v && typeof v === "object" ? v._id || v.id : v);
 
@@ -23,6 +26,7 @@ export default function ToolActionSheet({ visible, tool, onClose, onUpdated }) {
   const { t } = useTranslation();
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
+  const cardStyles = useCardStyles();
   const { userId, user } = useContext(AuthContext);
   const myId = userId || user?._id || user?.id || null;
   const [busy, setBusy] = useState(false);
@@ -72,16 +76,13 @@ export default function ToolActionSheet({ visible, tool, onClose, onUpdated }) {
       {/* Status, holder, place and code read as one block. */}
       <View style={styles.info}>
         <View style={styles.metaRow}>
-          <View
-            style={[
-              styles.badge,
-              styles[`badge_${tool.status}`] || styles.badge_available,
-            ]}
-          >
-            <Text style={styles.badgeText}>
-              {t(`tools.status.${tool.status}`, tool.status)}
-            </Text>
-          </View>
+          <Badge
+            label={t(`tools.status.${tool.status}`, tool.status)}
+            colors={
+              cardStyles[TOOL_STATUS_BADGE_KEYS[tool.status]] ||
+              cardStyles.cardBadgeAvailable
+            }
+          />
           <Text style={styles.holder}>{holderText}</Text>
         </View>
 
@@ -136,7 +137,7 @@ export default function ToolActionSheet({ visible, tool, onClose, onUpdated }) {
                   {t(`toolScan.events.${e.type}`, e.type)}
                 </Text>
                 <Text style={styles.historyDate}>
-                  {e.createdAt ? new formatYmdTime(Date(e.createdAt)) : ""}
+                  {e.createdAt ? formatYmdTime(e.createdAt) : ""}
                   {e.note ? ` · ${e.note}` : ""}
                 </Text>
               </View>

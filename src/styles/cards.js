@@ -61,21 +61,8 @@ export const createCardStyles = (c = lightContent) => {
       color: dark ? c.textMuted : "#698196",
     },
 
-    cardBadge: {
-      height: 28,
-      paddingHorizontal: 12,
-      paddingVertical: 3,
-      borderRadius: 12,
-      flexShrink: 0,
-      alignSelf: "flex-start",
-      fontWeight: "500",
-      fontSize: 13,
-      lineHeight: 22,
-      textAlign: "center",
-      textAlignVertical: "center",
-      overflow: "hidden",
-    },
-
+    // Status colour pairs ({ color, backgroundColor }) for ui/Badge — the
+    // one badge component; its shape lives there, not here.
     cardBadgeOpen: pair(dark, c.accent, c.accentSoft, "#0785F4", "#0785F41A"),
     cardBadgeOverdue: pair(
       dark,

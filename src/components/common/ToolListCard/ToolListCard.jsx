@@ -9,7 +9,9 @@ import { onDark } from "../../../theme/colorUtils";
 import { API_BASE_URL } from "../../../services/api";
 import { getToolStatusMeta } from "../../../constants/toolStatus";
 
-const TOOL_STATUS_BADGE_KEYS = {
+// Tool status → its badge colour pair in cardStyles (same colours wherever a
+// tool's status is shown: list card, action sheet).
+export const TOOL_STATUS_BADGE_KEYS = {
   available: "cardBadgeAvailable",
   broken: "cardBadgeBroken",
   in_repair: "cardBadgeInRepair",
@@ -92,11 +94,19 @@ export function ToolListCard({ tool, onPress, selected = false }) {
       >
         {tool.notes || t("tools.noNotes")}
       </Text>
-      <Text style={cardStyles.cardSecondaryText}>
-        {t("tools.countSummary", {
-          workers: tool.workerIds?.length || 0,
-          projects: tool.projectIds?.length || 0,
-        })}
+      {/* Counts only when the source sends the lists (the employee profile
+          sends tools without them) — otherwise «—», as an empty ListCard line. */}
+      <Text
+        style={cardStyles.cardSecondaryText}
+        numberOfLines={1}
+        ellipsizeMode="tail"
+      >
+        {Array.isArray(tool.workerIds) || Array.isArray(tool.projectIds)
+          ? t("tools.countSummary", {
+              workers: tool.workerIds?.length || 0,
+              projects: tool.projectIds?.length || 0,
+            })
+          : "—"}
       </Text>
     </ListCard>
   );

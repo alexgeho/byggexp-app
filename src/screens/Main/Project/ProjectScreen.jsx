@@ -1,8 +1,4 @@
-import {
-  getDateLocale,
-  formatYmd,
-  formatYmdTime,
-} from "../../../utils/dateLocale";
+import { formatYmd, formatYmdTime } from "../../../utils/dateLocale";
 import {
   useFocusEffect,
   useNavigation,
@@ -15,15 +11,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Image,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, ScrollView, Text, View } from "react-native";
 import Icon from "react-native-vector-icons/Feather";
 import { createStyles } from "./ProjectScreen.styles";
 import {
@@ -37,6 +25,7 @@ import { BottomBar } from "../../../components/common/BottomBar/BottomBar";
 import { ListCard } from "../../../components/common/ListCard/ListCard";
 import { ToolListCard } from "../../../components/common/ToolListCard/ToolListCard";
 import { ImagePreviewModal } from "../../../components/common/ImagePreviewModal/ImagePreviewModal";
+import { DocumentListItem } from "../../../components/common/DocumentListItem/DocumentListItem";
 import {
   Card,
   SectionTitle,
@@ -48,7 +37,6 @@ import AuthContext from "../../../contexts/AuthContext";
 import { AddToolsSheet, AddWorkersSheet } from "./ProjectAddSheets";
 import { useFeedback } from "../../../contexts/FeedbackContext";
 import { useTheme } from "../../../theme/ThemeContext";
-import { onDark } from "../../../theme/colorUtils";
 import {
   projectService,
   shiftService,
@@ -56,10 +44,9 @@ import {
   projectFinanceService,
   toolService,
 } from "../../../services";
-import { formatMoney } from "../../../utils/billingTotals";
+import { formatHours, formatMoney } from "../../../utils/format";
 import {
   getDocumentName,
-  getDocumentTypeMeta,
   isImageDocument,
   openDocument,
 } from "../../../utils/documentPreview";
@@ -138,28 +125,6 @@ const getWorkerSortPriority = (worker, projectId) => {
     return 0;
   }
   return isWorkerAtWork(worker, projectId) ? 2 : 1;
-};
-
-const formatFileSize = (value, t = null) => {
-  const size = Number(value);
-
-  if (!Number.isFinite(size) || size <= 0) {
-    return t ? t("project.unknownSize") : "Unknown size";
-  }
-
-  if (size < 1024) {
-    return `${size} B`;
-  }
-
-  if (size < 1024 * 1024) {
-    return `${(size / 1024).toFixed(1)} KB`;
-  }
-
-  if (size < 1024 * 1024 * 1024) {
-    return `${(size / (1024 * 1024)).toFixed(1)} MB`;
-  }
-
-  return `${(size / (1024 * 1024 * 1024)).toFixed(1)} GB`;
 };
 
 export const ProjectScreen = () => {
@@ -555,8 +520,6 @@ export const ProjectScreen = () => {
     );
   }
 
-  const themedAccentTextStyle = { color: theme.colors.primary };
-
   return (
     <Screen
       title={project?.name || t("project.fallbackName")}
@@ -601,25 +564,15 @@ export const ProjectScreen = () => {
                   title={task.taskTitle || t("task.untitled")}
                   badgeLabel={t(`task.status.${status.tone}`, status.label)}
                   badgeStyle={cardStyles[TASK_BADGE_KEYS[status.tone]]}
-                >
-                  <Text
-                    style={[cardStyles.cardPrimaryText, themedAccentTextStyle]}
-                  >
-                    {formatDate(task.dueDate, true, t)}
-                  </Text>
-                  <Text
-                    style={cardStyles.cardSecondaryText}
-                    numberOfLines={1}
-                    ellipsizeMode="tail"
-                  >
-                    {/* Who it was given to comes first: the project's
-                        task list is where the foreman checks "Roger has
-                        this, Alex has that". */}
-                    {[taskAssigneeLabel(task), task.taskDescription]
+                  line2={formatDate(task.dueDate, true, t)}
+                  // Who it was given to comes first: the project's task list
+                  // is where the foreman checks "Roger has this, Alex has that".
+                  line3={
+                    [taskAssigneeLabel(task), task.taskDescription]
                       .filter(Boolean)
-                      .join(" · ") || t("task.noDescription")}
-                  </Text>
-                </ListCard>
+                      .join(" · ") || t("task.noDescription")
+                  }
+                />
               );
             })
           ) : (
@@ -635,55 +588,13 @@ export const ProjectScreen = () => {
 
         {modal === "Documents" &&
           (documents.length > 0 ? (
-            documents.map((document) => {
-              const typeMeta = getDocumentTypeMeta(document);
-
-              return (
-                <TouchableOpacity
-                  key={document.id}
-                  style={styles.documentItem}
-                  onPress={() => handleOpenDocument(document)}
-                  activeOpacity={0.85}
-                >
-                  <View style={styles.documentPreviewContainer}>
-                    {document.isImage ? (
-                      <Image
-                        style={styles.documentPreviewImage}
-                        source={{ uri: document.url }}
-                      />
-                    ) : (
-                      <View style={styles.documentFilePreview}>
-                        <Icon
-                          name={typeMeta.icon}
-                          size={24}
-                          color={onDark(
-                            theme.content,
-                            theme.content.textSecondary,
-                            "#052D50",
-                          )}
-                        />
-                        <Text style={styles.documentFileType}>
-                          {typeMeta.label}
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-                  <View style={styles.documentInfo}>
-                    <Text numberOfLines={2} style={styles.documentName}>
-                      {document.name}
-                    </Text>
-                    <Text style={styles.documentMeta}>
-                      {`${formatFileSize(document.size, t)}   ${formatDate(document.uploadedAt, false, t)}`}
-                    </Text>
-                  </View>
-                  <Image
-                    style={styles.documentArrowIcon}
-                    source={require("../../../assets/Arrow-right.png")}
-                    resizeMode="contain"
-                  />
-                </TouchableOpacity>
-              );
-            })
+            documents.map((document) => (
+              <DocumentListItem
+                key={document.id}
+                document={document}
+                onPress={() => handleOpenDocument(document)}
+              />
+            ))
           ) : (
             <View style={styles.emptyState}>
               <Text style={styles.emptyStateTitle}>
@@ -749,36 +660,29 @@ export const ProjectScreen = () => {
                   title={order.supplier || t("materialOrders.title")}
                   badgeLabel={t(`materialOrders.status.${status}`)}
                   badgeStyle={cardStyles[ORDER_BADGE_KEYS[status]]}
-                >
-                  <Text style={cardStyles.cardSecondaryText} numberOfLines={1}>
-                    {[
-                      t("materialOrders.rowCount", { count: rowCount }),
-                      order.desiredDate &&
-                        formatDate(order.desiredDate, false, t),
-                      // Admins get purchase prices (the value, whole kronor,
-                      // takes the comment's place); workers' rows have none.
-                      orderTotal(order.rows) != null
-                        ? `${new Intl.NumberFormat(getDateLocale(), {
-                            maximumFractionDigits: 0,
-                          }).format(orderTotal(order.rows))} kr`
-                        : order.comment,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </Text>
-                  {/* The grossist's bill is linked: no longer counted as
-                      ordered material, the invoice carries the cost. */}
-                  {order.supplierInvoiceId ? (
-                    <Text
-                      style={cardStyles.cardSecondaryText}
-                      numberOfLines={1}
-                    >
-                      {t("materialOrders.invoiced", {
-                        number: order.supplierInvoiceNumber || "",
-                      })}
-                    </Text>
-                  ) : null}
-                </ListCard>
+                  line2={
+                    order.desiredDate
+                      ? formatDate(order.desiredDate, false, t)
+                      : null
+                  }
+                  line3={[
+                    t("materialOrders.rowCount", { count: rowCount }),
+                    // Admins get purchase prices (the value, whole kronor,
+                    // takes the comment's place); workers' rows have none.
+                    orderTotal(order.rows) != null
+                      ? formatMoney(orderTotal(order.rows), { whole: true })
+                      : order.comment,
+                    // The grossist's bill is linked: no longer counted as
+                    // ordered material, the invoice carries the cost.
+                    order.supplierInvoiceId
+                      ? t("materialOrders.invoiced", {
+                          number: order.supplierInvoiceNumber || "",
+                        })
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                />
               );
             })
           ) : (
@@ -857,7 +761,7 @@ export const ProjectScreen = () => {
                 </SectionTitle>
                 <KeyValueRow
                   label={t("projectEconomy.hoursWorked")}
-                  value={`${economy.hoursWorked} h`}
+                  value={formatHours(economy.hoursWorked)}
                 />
                 <KeyValueRow
                   tone="cost"

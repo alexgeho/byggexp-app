@@ -32,18 +32,10 @@ export const createStyles = (c) =>
     // The header already keeps its gap under itself; the people sit right
     // after it, and the card keeps the same gap after the people.
     peopleRow: {},
-    peopleContent: {
-      gap: 8,
-    },
+    // The shared Pill (ui/Pills) with the person's colour box; a hidden
+    // person's pill is dimmed.
     personChip: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 8,
-      height: 40,
       maxWidth: 180,
-      paddingHorizontal: 12,
-      borderRadius: 20,
-      backgroundColor: c.surface,
     },
     personChipOff: {
       opacity: 0.55,
@@ -55,11 +47,6 @@ export const createStyles = (c) =>
       borderWidth: 2,
       alignItems: "center",
       justifyContent: "center",
-    },
-    personName: {
-      flexShrink: 1,
-      color: c.textPrimary,
-      fontSize: 14,
     },
     timelineCard: {
       flex: 1,

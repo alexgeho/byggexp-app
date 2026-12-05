@@ -158,15 +158,6 @@ export const createStyles = (c) =>
       fontSize: 14,
       fontWeight: "600",
     },
-    statusBadge: {
-      paddingVertical: 3,
-      paddingHorizontal: 10,
-      borderRadius: 8,
-    },
-    statusBadgeText: {
-      fontSize: 12,
-      fontWeight: "600",
-    },
     unreadBadge: {
       minWidth: 20,
       height: 20,

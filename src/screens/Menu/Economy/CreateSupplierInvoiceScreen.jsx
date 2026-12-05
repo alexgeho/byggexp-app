@@ -20,8 +20,12 @@ import { layout } from "../../../theme/spacing";
 import { getApiErrorMessage } from "../../../utils/apiError";
 import { pickUploadAssets } from "../../../utils/uploadPicker";
 import { ProjectPicker } from "../../../components/common/ProjectPicker/ProjectPicker";
+import { formatMoney } from "../../../utils/format";
+import { isoDate } from "../../../utils/dateLocale";
+import { DateField } from "../../../components/common/DateField/DateField";
 
-const toIsoDate = (date) => date.toISOString().slice(0, 10);
+// Local calendar day (toISOString would give yesterday after midnight).
+const toIsoDate = (date) => isoDate(date);
 const addDays = (days) => {
   const date = new Date();
   date.setDate(date.getDate() + days);
@@ -195,19 +199,15 @@ export default function CreateSupplierInvoiceScreen() {
               onChangeText={(value) => change("ocr", value)}
               keyboardType="number-pad"
             />
-            <FieldRow
-              variant="input"
-              floating
+            <DateField
               label={t("supplierInvoices.invoiceDate")}
               value={form.invoiceDate}
-              onChangeText={(value) => change("invoiceDate", value)}
+              onChange={(date) => change("invoiceDate", isoDate(date))}
             />
-            <FieldRow
-              variant="input"
-              floating
+            <DateField
               label={t("supplierInvoices.dueDate")}
               value={form.dueDate}
-              onChangeText={(value) => change("dueDate", value)}
+              onChange={(date) => change("dueDate", isoDate(date))}
               isLast
             />
           </FieldCard>
@@ -234,9 +234,7 @@ export default function CreateSupplierInvoiceScreen() {
             <FieldRow
               floating
               label={t("supplierInvoices.totalLabel")}
-              value={`${new Intl.NumberFormat("sv-SE", {
-                maximumFractionDigits: 2,
-              }).format(total)} kr`}
+              value={formatMoney(total)}
               isLast
             />
           </FieldCard>

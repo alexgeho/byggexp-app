@@ -253,7 +253,7 @@ export default function TasksScreen() {
 
   const formatTaskDate = (date) => {
     if (!date) return t("task.noDueDate");
-    return new formatYmd(Date(date));
+    return formatYmd(date);
   };
 
   if (authLoading || loading) {
@@ -264,8 +264,6 @@ export default function TasksScreen() {
       </View>
     );
   }
-
-  const themedAccentTextStyle = { color: theme.colors.primary };
 
   const renderTaskCard = (task, { project = null, key }) => {
     const status = getTaskDisplayStatus(task);
@@ -290,21 +288,13 @@ export default function TasksScreen() {
         title={task.taskTitle || t("task.untitled")}
         badgeLabel={t(`task.status.${status.tone}`, status.label)}
         badgeStyle={badgeStyles[status.tone]}
-      >
-        <Text style={[cardStyles.cardPrimaryText, themedAccentTextStyle]}>
-          {formatTaskDate(task.dueDate)}
-        </Text>
-
-        <Text
-          style={cardStyles.cardSecondaryText}
-          numberOfLines={1}
-          ellipsizeMode="tail"
-        >
-          {[taskAssigneeLabel(task), task.taskDescription]
+        line2={formatTaskDate(task.dueDate)}
+        line3={
+          [taskAssigneeLabel(task), task.taskDescription]
             .filter(Boolean)
-            .join(" · ") || t("task.noDescription")}
-        </Text>
-      </ListCard>
+            .join(" · ") || t("task.noDescription")
+        }
+      />
     );
   };
 

@@ -70,10 +70,7 @@ import {
 } from "../../../utils/overtime";
 import { dayHasTrips, kmPatch } from "../../../utils/trips";
 import { round1 } from "../../../utils/parseDecimal";
-import {
-  getDocumentNameFromUrl,
-  openDocument,
-} from "../../../utils/documentPreview";
+import { ImagePreviewModal } from "../../../components/common/ImagePreviewModal/ImagePreviewModal";
 import { createStyles } from "./ShiftsScreen.styles";
 import { PeriodSheet } from "../../../components/common/PeriodSheet/PeriodSheet";
 import {
@@ -115,6 +112,7 @@ export default function ShiftsScreen() {
   const weekdayLabels = t("shifts.weekdays", { returnObjects: true });
   const [exportSheetOpen, setExportSheetOpen] = useState(false);
   const [periodSheetOpen, setPeriodSheetOpen] = useState(false);
+  const [previewPhoto, setPreviewPhoto] = useState(null);
   // What span the top card shows: one week, a month grid, or a chosen period.
   const [viewMode, setViewMode] = useState("week");
   const [periodSummary, setPeriodSummary] = useState(null);
@@ -1218,27 +1216,14 @@ export default function ShiftsScreen() {
     [inlineManualDate, stashOpenInput, startInlineManual],
   );
 
-  const handleOpenShiftPhoto = useCallback(
-    async (photo) => {
-      const resolvedUrl = resolveUploadUrl(photo?.url);
-      const documentName =
-        photo?.name ||
-        getDocumentNameFromUrl(resolvedUrl, t("shifts.shiftPhoto"));
-
-      await openDocument({
-        navigation,
-        document: resolvedUrl
-          ? {
-              url: resolvedUrl,
-              name: documentName,
-              mimeType: photo?.mimeType || "",
-            }
-          : null,
-        t,
-      });
-    },
-    [navigation, t],
-  );
+  // A shift photo opens in the one photo preview of the app (as on the
+  // order's Photos tab and in Camera), not on a separate screen.
+  const handleOpenShiftPhoto = useCallback((photo) => {
+    const resolvedUrl = resolveUploadUrl(photo?.url);
+    if (resolvedUrl) {
+      setPreviewPhoto(resolvedUrl);
+    }
+  }, []);
 
   const exportPeriodLabel = useMemo(() => {
     if (!exportPeriodApplied) {
@@ -2362,6 +2347,11 @@ export default function ShiftsScreen() {
           setExportToDate(to);
         }}
         onApply={applyPeriod}
+      />
+
+      <ImagePreviewModal
+        uri={previewPhoto}
+        onClose={() => setPreviewPhoto(null)}
       />
 
       <EmployeePickerModal

@@ -2,7 +2,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useCallback, useState } from "react";
 
 import { taskService, projectService } from "../services";
-import { getDateLocale } from "../utils/dateLocale";
+import { formatYmd } from "../utils/dateLocale";
 import { normalizeId } from "../utils/schedule";
 
 const DONE_STATUSES = new Set(["done", "completed", "closed"]);
@@ -16,11 +16,7 @@ const startOfToday = () => {
   return date.getTime();
 };
 
-const formatDeadline = (timestamp) =>
-  new Intl.DateTimeFormat(getDateLocale(), {
-    day: "numeric",
-    month: "short",
-  }).format(new Date(timestamp));
+const formatDeadline = (timestamp) => formatYmd(timestamp);
 
 // Earliest upcoming (today or later) date from a list of date strings.
 const nextDeadline = (dateStrings) => {

@@ -14,16 +14,6 @@ export const createStyles = (c) =>
       alignItems: "center",
       gap: 10,
     },
-    badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-    badge_available: { backgroundColor: "rgba(22,163,94,0.14)" },
-    badge_occupied: { backgroundColor: "rgba(7,133,244,0.14)" },
-    badge_broken: { backgroundColor: "rgba(220,38,38,0.14)" },
-    badge_in_repair: { backgroundColor: "rgba(234,166,35,0.16)" },
-    badgeText: {
-      fontSize: 13,
-      fontWeight: "600",
-      color: onDark(c, c.textPrimary, "#052D50"),
-    },
     holder: {
       color: onDark(c, c.textSecondary, "#5F7588"),
       fontSize: 14,

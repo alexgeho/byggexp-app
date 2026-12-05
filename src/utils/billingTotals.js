@@ -115,17 +115,6 @@ export const deriveSettlement = (
   return { rotDeduction, rounding, roundedTotal };
 };
 
-// Swedish money formatting: "40 200,00 kr".
-// A foreign receipt keeps its own currency (55,00 EUR, not 55,00 kr).
-export const formatMoney = (value, locale = "sv", currency = "SEK") => {
-  const formatted = new Intl.NumberFormat(locale, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(Number(value) || 0);
-  const code = String(currency || "SEK").toUpperCase();
-  return `${formatted} ${code === "SEK" ? "kr" : code}`;
-};
-
 export const toIsoDate = (date) => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");

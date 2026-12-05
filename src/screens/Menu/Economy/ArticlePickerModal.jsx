@@ -20,8 +20,7 @@ import { useTranslation } from "react-i18next";
 // so importing it from there handed back `undefined` and every load threw —
 // the sheet said "no articles" however many the company had.
 import { articleService } from "../../../services/article.service";
-import { formatMoney } from "../../../utils/billingTotals";
-import { getDateLocale } from "../../../utils/dateLocale";
+import { formatMoney } from "../../../utils/format";
 import { createStyles, PRIMARY, mutedInk } from "./billingForm.styles";
 import { useTheme } from "../../../theme/ThemeContext";
 import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
@@ -145,8 +144,7 @@ export default function ArticlePickerModal({
                   <Text style={styles.clientMeta} numberOfLines={1}>
                     {[
                       article.articleNumber,
-                      showPrice &&
-                        formatMoney(article[priceKey] || 0, getDateLocale()),
+                      showPrice && formatMoney(article[priceKey] || 0),
                       article.unit,
                     ]
                       .filter(Boolean)

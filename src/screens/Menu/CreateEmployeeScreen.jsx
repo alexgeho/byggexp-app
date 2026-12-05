@@ -18,6 +18,8 @@ import {
 import { FieldCard, FieldRow } from "../../components/common/FieldRow/FieldRow";
 import { ToolPicker } from "../../components/common/ToolPicker/ToolPicker";
 import { ProjectPicker } from "../../components/common/ProjectPicker/ProjectPicker";
+import { LanguageList } from "../../components/common/LanguageList/LanguageList";
+import { SUPPORTED_LANGUAGES } from "../../i18n";
 import AuthContext from "../../contexts/AuthContext";
 import { useFeedback } from "../../contexts/FeedbackContext";
 import { useTheme } from "../../theme/ThemeContext";
@@ -61,19 +63,24 @@ const parsePhoneFields = (value) => {
 // Language assignable to an invited user — drives their emails + app default
 // until they change it in-app. Codes match the app locales (Norwegian = "no").
 // Swedish names, no Cyrillic/endonyms — matches SUPPORTED_LANGUAGES + admin.
-const LANGUAGE_OPTIONS = [
-  { value: "sv", label: "Svenska" },
-  { value: "bs", label: "Bosniska / Kroatiska / Serbiska" },
-  { value: "en", label: "Engelska" },
-  { value: "et", label: "Estniska" },
-  { value: "fi", label: "Finska" },
-  { value: "lv", label: "Lettiska" },
-  { value: "lt", label: "Litauiska" },
-  { value: "no", label: "Norska" },
-  { value: "pl", label: "Polska" },
-  { value: "ru", label: "Ryska" },
-  { value: "uk", label: "Ukrainska" },
+// Same names as the «Språk» screen (SUPPORTED_LANGUAGES), only the languages
+// that have translations (es/pt/fr fall back to English there).
+const INVITE_LANGUAGE_CODES = [
+  "sv",
+  "bs",
+  "en",
+  "et",
+  "fi",
+  "lv",
+  "lt",
+  "no",
+  "pl",
+  "ru",
+  "uk",
 ];
+const LANGUAGE_OPTIONS = SUPPORTED_LANGUAGES.filter((language) =>
+  INVITE_LANGUAGE_CODES.includes(language.code),
+);
 const DEFAULT_USER_LANGUAGE = "sv";
 const languageObjectToCode = (language) =>
   language && typeof language === "object"
@@ -138,7 +145,7 @@ export default function CreateEmployeeScreen() {
 
   const selectedLanguageLabel = useMemo(
     () =>
-      LANGUAGE_OPTIONS.find((item) => item.value === selectedLanguage)?.label ||
+      LANGUAGE_OPTIONS.find((item) => item.code === selectedLanguage)?.label ||
       "",
     [selectedLanguage],
   );
@@ -726,34 +733,15 @@ export default function CreateEmployeeScreen() {
             <View style={standardScreenHeaderPlaceholder} />
           </View>
 
-          <ScrollView contentContainerStyle={styles.pickerListContent}>
-            {LANGUAGE_OPTIONS.map((option, index) => {
-              const isSelected = selectedLanguage === option.value;
-
-              return (
-                <React.Fragment key={option.value}>
-                  <TouchableOpacity
-                    style={styles.pickerOptionRow}
-                    onPress={() => {
-                      setSelectedLanguage(option.value);
-                      setShowLanguageModal(false);
-                    }}
-                  >
-                    <Text style={styles.pickerOptionLabel}>{option.label}</Text>
-                    {isSelected ? (
-                      <Icon
-                        name="check"
-                        size={18}
-                        color={theme.colors.primary}
-                      />
-                    ) : null}
-                  </TouchableOpacity>
-                  {index !== LANGUAGE_OPTIONS.length - 1 ? (
-                    <View style={styles.rowSep} />
-                  ) : null}
-                </React.Fragment>
-              );
-            })}
+          <ScrollView>
+            <LanguageList
+              options={LANGUAGE_OPTIONS}
+              value={selectedLanguage}
+              onSelect={(code) => {
+                setSelectedLanguage(code);
+                setShowLanguageModal(false);
+              }}
+            />
           </ScrollView>
         </SafeAreaView>
       </Modal>

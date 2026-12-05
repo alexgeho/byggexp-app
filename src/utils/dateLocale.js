@@ -27,15 +27,6 @@ export const formatYmdTime = (value) => {
   return Number.isNaN(date.getTime()) ? "" : isoDateTime(date);
 };
 
-// Date for the billing (invoice/offer) create screens: "2026-11-23". Returns
-// "" for empty input and echoes the raw value back if it isn't a valid date.
-export const formatDisplayDate = (iso) => {
-  if (!iso) return "";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  return isoDate(date);
-};
-
 // Year-month-day date, or null when the value is missing, unparseable, or the Unix
 // epoch fallback (a null/zero date commonly serialises to 1970-01-01). Lets
 // callers hide the row entirely so "Invalid Date" / "1/1/1970" never render.

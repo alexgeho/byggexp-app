@@ -6,10 +6,9 @@ import {
   emptyLineItem,
   emptyTextRow,
   lineNet,
-  formatMoney,
 } from "../../../utils/billingTotals";
+import { formatMoney } from "../../../utils/format";
 import ArticlePickerModal from "./ArticlePickerModal";
-import { getDateLocale } from "../../../utils/dateLocale";
 import { createStyles, placeholderInk } from "./billingForm.styles";
 import { useTheme } from "../../../theme/ThemeContext";
 import { SectionTitle } from "../../../components/common/ui";
@@ -223,7 +222,7 @@ export default function LineItemsEditor({
                   {t("billing.amountExVat")}
                 </Text>
                 <Text style={styles.rowAmountValue}>
-                  {formatMoney(lineNet(item), getDateLocale())}
+                  {formatMoney(lineNet(item))}
                 </Text>
               </View>
             </>

@@ -103,6 +103,9 @@ export function ProjectPicker({
         onPress={onPress}
         selected={selected}
         title={projectDisplayName(project, t)}
+        // Same three lines as every order card (empty = «—»).
+        line2={null}
+        line3={null}
       />
     ) : (
       <ProjectListCard

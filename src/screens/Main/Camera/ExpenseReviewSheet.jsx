@@ -16,6 +16,7 @@ import { expenseService, projectService } from "../../../services";
 import { createStyles } from "./ExpenseReviewSheet.styles";
 import { useTheme } from "../../../theme/ThemeContext";
 import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
+import { PillRow } from "../../../components/common/ui/Pills";
 
 const toNumber = (v) => {
   const n = parseFloat(String(v ?? "").replace(",", "."));
@@ -226,40 +227,17 @@ export default function ExpenseReviewSheet({
           <View style={styles.projectFixed}>
             <Text style={styles.projectFixedText}>{projectLabel}</Text>
           </View>
+        ) : projects.length === 0 ? (
+          <Text style={styles.hint}>{t("projects.notFound")}</Text>
         ) : (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.projectList}
-          >
-            {projects.length === 0 ? (
-              <Text style={styles.hint}>{t("projects.notFound")}</Text>
-            ) : (
-              projects.map((p) => {
-                const id = p._id || p.id;
-                const active = id === projectId;
-                return (
-                  <TouchableOpacity
-                    key={id}
-                    style={[
-                      styles.projectChip,
-                      active && styles.projectChipActive,
-                    ]}
-                    onPress={() => setProjectId(id)}
-                  >
-                    <Text
-                      style={[
-                        styles.projectChipText,
-                        active && styles.projectChipTextActive,
-                      ]}
-                    >
-                      {p.name}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })
-            )}
-          </ScrollView>
+          <PillRow
+            value={projectId}
+            onChange={setProjectId}
+            options={projects.map((p) => ({
+              value: p._id || p.id,
+              label: p.name,
+            }))}
+          />
         )}
 
         {error ? <Text style={styles.error}>{error}</Text> : null}

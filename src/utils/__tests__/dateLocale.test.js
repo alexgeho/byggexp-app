@@ -1,10 +1,6 @@
 // dateLocale reads the active language off the i18n instance; stub it so the
 // module resolves and the locale is deterministic under jest.
-import {
-  getDateLocale,
-  formatDisplayDate,
-  formatDateOrNull,
-} from "../dateLocale";
+import { getDateLocale, formatDateOrNull } from "../dateLocale";
 
 jest.mock("../../i18n", () => ({
   __esModule: true,
@@ -14,23 +10,6 @@ jest.mock("../../i18n", () => ({
 describe("getDateLocale", () => {
   it("returns the active language", () => {
     expect(getDateLocale()).toBe("en");
-  });
-});
-
-describe("formatDisplayDate", () => {
-  it("returns an empty string for empty input", () => {
-    expect(formatDisplayDate("")).toBe("");
-    expect(formatDisplayDate(null)).toBe("");
-  });
-
-  it("echoes back a value that is not a valid date", () => {
-    expect(formatDisplayDate("not-a-date")).toBe("not-a-date");
-  });
-
-  it("formats a valid ISO date to a non-empty localized string", () => {
-    const result = formatDisplayDate("2025-08-05");
-    expect(typeof result).toBe("string");
-    expect(result).toContain("2025");
   });
 });
 

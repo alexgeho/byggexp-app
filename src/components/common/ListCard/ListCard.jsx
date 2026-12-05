@@ -1,5 +1,6 @@
 import React from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Badge } from "../ui/Badge";
 import { useCardStyles } from "../../../styles/cards";
 import { useTheme } from "../../../theme/ThemeContext";
 
@@ -67,15 +68,7 @@ export function ListCard({
         </Text>
 
         {badgeLabel ? (
-          <Text
-            style={[
-              cardStyles.cardBadge,
-              badgeStyle,
-              { fontFamily: theme.text.fontFamily.medium },
-            ]}
-          >
-            {badgeLabel}
-          </Text>
+          <Badge label={badgeLabel} colors={StyleSheet.flatten(badgeStyle)} />
         ) : null}
       </View>
 

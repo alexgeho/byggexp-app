@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, View, Text, ScrollView, TouchableOpacity } from "react-native";
+import { Alert, View, Text, TouchableOpacity } from "react-native";
 import Icon from "react-native-vector-icons/Feather";
 import {
   useFocusEffect,
@@ -9,13 +9,15 @@ import {
 import { useTranslation } from "react-i18next";
 import { offerService, invoiceService, clientService } from "../../../services";
 import { EntityListScreen } from "../../../components/common/EntityListScreen/EntityListScreen";
-import { getDateLocale, formatYmd } from "../../../utils/dateLocale";
+import { PillRow } from "../../../components/common/ui/Pills";
+import { formatYmd } from "../../../utils/dateLocale";
 import { sortByNewest } from "../../../utils/sortByNewest";
-import { createStyles } from "./EconomyScreen.styles";
+import { createStyles, statusToneColors } from "./EconomyScreen.styles";
 import { downloadAndShareDocument } from "../../../utils/documentPreview";
 import { API_BASE_URL } from "../../../config/env";
 import { useTheme } from "../../../theme/ThemeContext";
 import DocumentActionSheet from "./DocumentActionSheet";
+import { formatMoney } from "../../../utils/format";
 
 const OFFER_STATUS_TONE = {
   draft: "draft",
@@ -32,23 +34,6 @@ const INVOICE_STATUS_TONE = {
 };
 const OFFER_FILTER_ORDER = ["draft", "sent", "accepted", "rejected"];
 const INVOICE_FILTER_ORDER = ["draft", "sent", "paid", "overdue", "cancelled"];
-
-const formatAmount = (value) => {
-  const number = Math.round(Number(value) || 0);
-  const formatted = new Intl.NumberFormat(getDateLocale(), {
-    maximumFractionDigits: 0,
-  }).format(number);
-  return `${formatted} kr`;
-};
-
-const formatDate = (value) => {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return typeof value === "string" ? value : "";
-  }
-  return formatYmd(date);
-};
 
 export default function EconomyScreen() {
   const route = useRoute();
@@ -119,6 +104,7 @@ export default function EconomyScreen() {
   const rawItems = isOffers ? offers : invoices;
   const toneMap = isOffers ? OFFER_STATUS_TONE : INVOICE_STATUS_TONE;
   const statusNs = isOffers ? "offerStatus" : "invoiceStatus";
+  const toneColors = statusToneColors(theme.content);
 
   const items = useMemo(
     () => sortByNewest(rawItems, (item) => [item?.createdAt, item?.updatedAt]),
@@ -361,10 +347,10 @@ export default function EconomyScreen() {
     const amount = isOffers ? item.total : item.roundedTotal || item.total;
     const dateLabel = isOffers
       ? item.validUntil
-        ? `${t("economy.validUntil")} ${formatDate(item.validUntil)}`
+        ? `${t("economy.validUntil")} ${formatYmd(item.validUntil)}`
         : ""
       : item.dueDate
-        ? `${t("economy.due")} ${formatDate(item.dueDate)}`
+        ? `${t("economy.due")} ${formatYmd(item.dueDate)}`
         : "";
     // Pushed to the company's Fortnox (own line, so the amount keeps its
     // place); errors are the admin's business, not shown here.
@@ -393,7 +379,7 @@ export default function EconomyScreen() {
               {dateLabel}
             </Text>
             <Text style={[styles.cardAmount, styles[`amount_${tone}`]]}>
-              {formatAmount(amount)}
+              {formatMoney(amount, { whole: true })}
             </Text>
           </View>
           {inFortnox ? (
@@ -440,49 +426,24 @@ export default function EconomyScreen() {
         activeFilter={clientTypeFilter}
         onFilterChange={setClientTypeFilter}
         beforeList={
-          <>
-            {filterOptions.length > 0 ? (
-              <View style={styles.pillsWrap}>
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  style={styles.pillsRow}
-                  contentContainerStyle={styles.pillsContent}
-                >
-                  {filterOptions.map((status) => {
-                    const active = statusFilter === status;
-                    // A pill reads in its status's own colour — the same
-                    // palette the badge on the card uses, so "Förfallen" is
-                    // red in the filter and red on the document.
-                    const pillTone = toneMap[status] || "draft";
-                    return (
-                      <TouchableOpacity
-                        key={status}
-                        style={[
-                          styles.pill,
-                          styles[`pillTone_${pillTone}`],
-                          active && styles[`pillOn_${pillTone}`],
-                        ]}
-                        onPress={() => setStatusFilter(active ? null : status)}
-                        activeOpacity={0.85}
-                      >
-                        <Text
-                          style={[
-                            styles.pillText,
-                            styles[`badgeText_${pillTone}`],
-                            active && styles.pillTextOn,
-                          ]}
-                        >
-                          {t(`economy.${statusNs}.${status}`, status)} (
-                          {statusCounts[status] || 0})
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </ScrollView>
-              </View>
-            ) : null}
-          </>
+          filterOptions.length > 0 ? (
+            // A pill reads in its status's own colour — the same colour
+            // the amount on the card takes, so "Förfallen" is red in the
+            // filter and red on the document. Tap the chosen one to clear.
+            <PillRow
+              value={statusFilter}
+              onChange={(status) =>
+                setStatusFilter(statusFilter === status ? null : status)
+              }
+              options={filterOptions.map((status) => ({
+                value: status,
+                label: `${t(`economy.${statusNs}.${status}`, status)} (${
+                  statusCounts[status] || 0
+                })`,
+                color: toneColors[toneMap[status] || "draft"],
+              }))}
+            />
+          ) : null
         }
         renderCard={renderCard}
       />

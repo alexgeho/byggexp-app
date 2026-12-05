@@ -1,7 +1,6 @@
 import React from "react";
 import {
   ActivityIndicator,
-  ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
@@ -9,13 +8,16 @@ import {
 } from "react-native";
 import Icon from "react-native-vector-icons/Feather";
 import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
+import { Badge } from "../../../components/common/ui/Badge";
+import { PillRow } from "../../../components/common/ui/Pills";
+import { DayInputRow, DayPerDiemRow, DayStepRow } from "./DayPayRows";
 import { PeriodTabs } from "../../../components/common/PeriodTabs/PeriodTabs";
 import { PeoplePicker } from "../../../components/common/PeoplePicker/PeoplePicker";
 import { ProjectFilterSelector } from "../../../components/common/ProjectFilterSelector/ProjectFilterSelector";
 import { ProjectPicker } from "../../../components/common/ProjectPicker/ProjectPicker";
 
 import {
-  formatDurationCompact,
+  formatDuration,
   formatDurationShort,
   formatMonthLabel,
   formatMonthShort,
@@ -273,7 +275,7 @@ export function SelectionSummary({
   regularFontFamily,
   t,
   // Körjournal shows km in the same card (owner 04.12): its own formatter.
-  formatValue = formatDurationCompact,
+  formatValue = formatDuration,
 }) {
   const hasSelection = selectedDates.length > 0;
   return (
@@ -293,7 +295,7 @@ export function SelectionSummary({
         {!hasSelection && weekOvertimeMs > 0 ? (
           <Text style={styles.selectionSummaryOvertime}>
             {t("shifts.ofWhichOvertime", {
-              hours: formatDurationCompact(weekOvertimeMs),
+              hours: formatDuration(weekOvertimeMs),
             })}
           </Text>
         ) : null}
@@ -725,12 +727,10 @@ function PayStatusRow({ styles, t, label, ms, pending, valueStyle }) {
       <Text style={styles.overtimeLabel}>{label}</Text>
       <View style={styles.overtimeValueGroup}>
         {pending ? null : (
-          <Text style={[styles.overtimeChip, styles.overtimeChipOk]}>
-            {t("shifts.overtimeApproved")}
-          </Text>
+          <Badge label={t("shifts.overtimeApproved")} tone="success" />
         )}
         <Text style={[styles.overtimeValue, valueStyle]}>
-          {formatDurationCompact(ms)}
+          {formatDuration(ms)}
         </Text>
       </View>
     </View>
@@ -773,7 +773,7 @@ export function ShiftOvertime({
           {t("dayReport.hourType.normal")}
         </Text>
         <Text style={styles.overtimeValue}>
-          {formatDurationCompact(Math.max(0, totalMs - overtimeMs - obMs))}
+          {formatDuration(Math.max(0, totalMs - overtimeMs - obMs))}
         </Text>
       </View>
       {overtimeMs ? (
@@ -852,20 +852,20 @@ export function PeriodSummary({ summary, styles, t, semiBoldFontFamily }) {
   const { totals, rows } = summary;
   const normalMs = Math.max(0, totals.ms - totals.overtimeMs - totals.obMs);
   const lines = [
-    [t("dayReport.hourType.normal"), formatDurationCompact(normalMs), null],
+    [t("dayReport.hourType.normal"), formatDuration(normalMs), null],
     totals.overtimeMs > 0 && [
       t("dayReport.hourType.overtime"),
-      formatDurationCompact(totals.overtimeMs),
+      formatDuration(totals.overtimeMs),
       styles.overtimeValueOrange,
     ],
     totals.obMs > 0 && [
       t("shifts.ob"),
-      formatDurationCompact(totals.obMs),
+      formatDuration(totals.obMs),
       styles.dayEntryStepValueOb,
     ],
     totals.travelH > 0 && [
       t("shifts.travelTime"),
-      formatDurationCompact(Math.round(totals.travelH * 3600000)),
+      formatDuration(Math.round(totals.travelH * 3600000)),
       null,
     ],
     totals.km > 0 && [
@@ -890,7 +890,7 @@ export function PeriodSummary({ summary, styles, t, semiBoldFontFamily }) {
         <Text
           style={[styles.periodTotalValue, { fontFamily: semiBoldFontFamily }]}
         >
-          {formatDurationCompact(totals.ms)}
+          {formatDuration(totals.ms)}
         </Text>
       </View>
       {lines.map(([label, value, valueStyle]) => (
@@ -907,156 +907,11 @@ export function PeriodSummary({ summary, styles, t, semiBoldFontFamily }) {
               <Text style={styles.overtimeLabel}>
                 {capitalize(formatMonthLabel(row.month))}
               </Text>
-              <Text style={styles.overtimeValue}>
-                {formatDurationCompact(row.ms)}
-              </Text>
+              <Text style={styles.overtimeValue}>{formatDuration(row.ms)}</Text>
             </View>
           ))}
         </>
       ) : null}
-    </View>
-  );
-}
-
-// One pay line of the day card with − / + (OB, Restid, Bil).
-function DayStepRow({
-  styles,
-  label,
-  value,
-  valueStyle,
-  onStep,
-  step,
-  semiBoldFontFamily,
-}) {
-  return (
-    <View style={styles.dayEntryOvertimeRow}>
-      <Text style={styles.dayEntryLabel}>{label}</Text>
-      <View style={styles.dayEntryStepper}>
-        <TouchableOpacity
-          style={styles.dayEntryStep}
-          onPress={() => onStep(-step)}
-          activeOpacity={0.7}
-          accessibilityLabel={`${label} −`}
-        >
-          <Icon name="minus" size={18} color={styles.weekNavIcon?.color} />
-        </TouchableOpacity>
-        <Text
-          style={[
-            styles.dayEntryStepValue,
-            valueStyle,
-            { fontFamily: semiBoldFontFamily },
-          ]}
-        >
-          {value}
-        </Text>
-        <TouchableOpacity
-          style={styles.dayEntryStep}
-          onPress={() => onStep(step)}
-          activeOpacity={0.7}
-          accessibilityLabel={`${label} +`}
-        >
-          <Icon name="plus" size={18} color={styles.weekNavIcon?.color} />
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-}
-
-// A typed pay line like Arbetstimmar: ✎ focuses the number, typed in place
-// (Restid, Bil). On the right ↺ copies the last trip's value (always there
-// once a trip exists, so both rows look the same); saving is the one ✓ above.
-function DayInputRow({
-  styles,
-  t,
-  semiBoldFontFamily,
-  label,
-  value,
-  decimal,
-  onChange,
-  copyValue,
-  onCopy,
-  readOnly = false,
-}) {
-  const inputRef = React.useRef(null);
-  const shown = value ? String(value).replace(".", ",") : "";
-  // Read-only (km of a day with trips = their sum, edited in Dagens rapport):
-  // the same row, the value as text, the edit and copy slots kept empty so
-  // the columns don't move.
-  if (readOnly) {
-    return (
-      <View style={styles.dayEntryOvertimeRow}>
-        <Text style={styles.dayEntryLabel}>{label}</Text>
-        <View style={styles.dayEntryStepper}>
-          <View style={styles.dayEntryStepSlot} />
-          <View style={styles.dayEntryHoursCell}>
-            <Text
-              testID="day-entry-readonly-value"
-              style={[
-                styles.dayEntryHoursInput,
-                { fontFamily: semiBoldFontFamily },
-              ]}
-            >
-              {shown || "0"}
-            </Text>
-          </View>
-          <View style={styles.dayEntryStepSlot} />
-        </View>
-      </View>
-    );
-  }
-  return (
-    <View style={styles.dayEntryOvertimeRow}>
-      <Text style={styles.dayEntryLabel}>{label}</Text>
-      <View style={styles.dayEntryStepper}>
-        <TouchableOpacity
-          style={styles.dayEntryStep}
-          onPress={() => inputRef.current?.focus()}
-          activeOpacity={0.7}
-          accessibilityLabel={`${label} ${t("shifts.editHours")}`}
-        >
-          <Icon name="edit-2" size={16} color={styles.weekNavIcon?.color} />
-        </TouchableOpacity>
-        <View style={styles.dayEntryHoursCell}>
-          <TextInput
-            ref={inputRef}
-            style={[
-              styles.dayEntryHoursInput,
-              { fontFamily: semiBoldFontFamily },
-            ]}
-            defaultValue={shown}
-            onChangeText={(text) => {
-              const clean = text.replace(decimal ? /[^0-9.,]/g : /[^0-9]/g, "");
-              onChange(parseFloat(clean.replace(",", ".")) || 0);
-            }}
-            keyboardType={decimal ? "decimal-pad" : "number-pad"}
-            selectTextOnFocus
-            placeholder="0"
-            placeholderTextColor={styles.dayEntryHint?.color}
-          />
-        </View>
-        {onCopy ? (
-          // Always there; grey and inert until an earlier trip has a value.
-          <TouchableOpacity
-            style={styles.dayEntryStep}
-            onPress={() => onCopy(copyValue)}
-            disabled={copyValue == null}
-            activeOpacity={0.7}
-            accessibilityLabel={`${label}: ${t("shifts.sameAsLast")}`}
-          >
-            <Icon
-              name="rotate-ccw"
-              size={16}
-              color={
-                copyValue == null
-                  ? styles.dayEntryHint?.color
-                  : styles.weekNavIcon?.color
-              }
-            />
-          </TouchableOpacity>
-        ) : (
-          <View style={styles.dayEntryStepSlot} />
-        )}
-      </View>
     </View>
   );
 }
@@ -1066,43 +921,17 @@ function DayChoiceRow({ styles, label, options, value, onPick, disabled }) {
   return (
     <View style={styles.dayEntryChoice}>
       <Text style={styles.dayEntryLabel}>{label}</Text>
-      {/* Pills never wrap: one line that scrolls sideways (owner 04.12). */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.dayEntryChips}
-      >
-        {options.map(([key, text]) => {
-          const active = key === value;
-          return (
-            <TouchableOpacity
-              key={key}
-              style={[styles.dayEntryChip, active && styles.dayEntryChipActive]}
-              onPress={() => onPick(key)}
-              disabled={disabled}
-              activeOpacity={0.7}
-            >
-              <Text
-                style={[
-                  styles.dayEntryChipText,
-                  active && styles.dayEntryChipTextActive,
-                ]}
-              >
-                {text}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
+      <PillRow
+        options={options.map(([key, text]) => ({ value: key, label: text }))}
+        value={value}
+        onChange={onPick}
+        disabled={disabled}
+      />
     </View>
   );
 }
 
 const ABSENCE_TYPES = ["sick", "vab", "vacation", "parental", "leave"];
-
-// Traktamente stepped like the other pay lines: none → half → full.
-const PER_DIEM_STEPS = ["none", "half", "full"];
-const PER_DIEM_VALUE = { none: "0", half: "½", full: "1" };
 
 // The day's absence: what was reported (and whether the manager agreed), or
 // the types to report one with.
@@ -1159,7 +988,7 @@ export function DayManualHoursRow({ styles, t, valueMs, onPress, testID }) {
       <Text style={styles.dayEntryLabel}>{t("shifts.manualHours")}</Text>
       <TouchableOpacity onPress={onPress} activeOpacity={0.6} testID={testID}>
         <Text style={empty ? styles.dayEntryLink : styles.dayEntryValue}>
-          {empty ? `＋ ${t("dayReport.add")}` : formatDurationCompact(valueMs)}
+          {empty ? `＋ ${t("dayReport.add")}` : formatDuration(valueMs)}
         </Text>
       </TouchableOpacity>
     </View>
@@ -1294,8 +1123,8 @@ export function DayHoursEntry({
             ) : null}
             <Text style={styles.dayEntryHint}>
               {t("shifts.dayTotal", {
-                total: formatDurationCompact(Math.round(split.total * 3600000)),
-                plan: formatDurationCompact(Math.round(split.plan * 3600000)),
+                total: formatDuration(Math.round(split.total * 3600000)),
+                plan: formatDuration(Math.round(split.plan * 3600000)),
               })}
               {autosaveState ? (
                 <Text
@@ -1452,18 +1281,12 @@ export function DayHoursEntry({
               />
             ) : null}
             {shows("perDiem") ? (
-              <DayStepRow
+              <DayPerDiemRow
                 styles={styles}
+                t={t}
                 semiBoldFontFamily={semiBoldFontFamily}
-                label={t("dayReport.perDiem")}
-                value={PER_DIEM_VALUE[extras.perDiem] || "0"}
-                valueStyle={styles.dayEntryStepValuePlain}
-                step={1}
-                onStep={(delta) => {
-                  const at = PER_DIEM_STEPS.indexOf(extras.perDiem || "none");
-                  const next = PER_DIEM_STEPS[at + delta];
-                  if (next) onChangeExtra("perDiem", next);
-                }}
+                value={extras.perDiem}
+                onChange={(next) => onChangeExtra("perDiem", next)}
               />
             ) : null}
           </>
@@ -1551,8 +1374,8 @@ export function DayHoursEntry({
             />
             <Text style={styles.dayEntryHint}>
               {t("shifts.overtimeSplitShort", {
-                normal: formatDurationCompact(totalMs - overtimeMs),
-                overtime: formatDurationCompact(overtimeMs),
+                normal: formatDuration(totalMs - overtimeMs),
+                overtime: formatDuration(overtimeMs),
               })}
             </Text>
           </>

@@ -1,30 +1,29 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, ScrollView, Alert, Platform } from "react-native";
-import DateTimePicker from "@react-native-community/datetimepicker";
+import { View, Text, ScrollView, Alert } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { invoiceService } from "../../../services";
 import AuthContext from "../../../contexts/AuthContext";
 import { useFeedback } from "../../../contexts/FeedbackContext";
-import { getDateLocale, formatDisplayDate } from "../../../utils/dateLocale";
 import {
   computeTotals,
   deriveSettlement,
-  formatMoney,
   toIsoDate,
   addDaysIso,
   emptyLineItem,
   isHourRow,
   DEDUCTION_KEYS,
 } from "../../../utils/billingTotals";
-import { createStyles, PRIMARY } from "./billingForm.styles";
+import { formatMoney } from "../../../utils/format";
+import { createStyles } from "./billingForm.styles";
 import { downloadAndShareDocument } from "../../../utils/documentPreview";
 import { clientDisplayName } from "../../../utils/clientName";
 import { API_BASE_URL } from "../../../config/env";
 import { useTheme } from "../../../theme/ThemeContext";
 import LineItemsEditor from "./LineItemsEditor";
-import ClientPickerModal from "./ClientPickerModal";
+import { ClientPicker } from "../../../components/common/ClientPicker/ClientPicker";
 import { ProjectPicker } from "../../../components/common/ProjectPicker/ProjectPicker";
+import { DateField } from "../../../components/common/DateField/DateField";
 import {
   FieldCard,
   FieldRow,
@@ -86,7 +85,6 @@ export default function CreateInvoiceScreen() {
   const [clientPickerVisible, setClientPickerVisible] = useState(false);
   const isPrivateClient = client?.clientType === "private";
   const [projectPickerVisible, setProjectPickerVisible] = useState(false);
-  const [showDatePicker, setShowDatePicker] = useState(false);
   const [saving, setSaving] = useState(false);
 
   // Guard against a double-tap: `saving` is state, so a second tap fires before
@@ -155,7 +153,6 @@ export default function CreateInvoiceScreen() {
     [editingInvoice],
   );
 
-  const locale = getDateLocale();
   const totals = useMemo(
     () => computeTotals(items, { reverseVAT }),
     [items, reverseVAT],
@@ -454,12 +451,10 @@ export default function CreateInvoiceScreen() {
             keyboardType="number-pad"
             inputProps={{ selectTextOnFocus: true }}
           />
-          <FieldRow
-            variant="select"
-            floating
+          <DateField
             label={t("billing.dueDate")}
-            value={formatDisplayDate(dueDate)}
-            onPress={() => setShowDatePicker(true)}
+            value={dueDate}
+            onChange={(date) => setDueDate(toIsoDate(date))}
           />
           <FieldRow
             variant="select"
@@ -565,20 +560,16 @@ export default function CreateInvoiceScreen() {
           <View style={styles.totalLine}>
             <Text style={styles.totalLabel}>{t("billing.exVat")}</Text>
             <Text style={styles.totalValue}>
-              {formatMoney(totals.subtotal, locale)}
+              {formatMoney(totals.subtotal)}
             </Text>
           </View>
           <View style={styles.totalLine}>
             <Text style={styles.totalLabel}>{t("billing.vat")}</Text>
-            <Text style={styles.totalValue}>
-              {formatMoney(totals.vat, locale)}
-            </Text>
+            <Text style={styles.totalValue}>{formatMoney(totals.vat)}</Text>
           </View>
           <View style={styles.totalLine}>
             <Text style={styles.totalLabel}>{t("billing.total")}</Text>
-            <Text style={styles.totalValue}>
-              {formatMoney(totals.total, locale)}
-            </Text>
+            <Text style={styles.totalValue}>{formatMoney(totals.total)}</Text>
           </View>
           {rotEnabled && settlement.rotDeduction > 0 && (
             <View style={styles.totalLine}>
@@ -586,7 +577,7 @@ export default function CreateInvoiceScreen() {
                 {t(`billing.deductionLine.${deductionType}`)}
               </Text>
               <Text style={[styles.totalValue, styles.totalValueNeg]}>
-                −{formatMoney(settlement.rotDeduction, locale)}
+                −{formatMoney(settlement.rotDeduction)}
               </Text>
             </View>
           )}
@@ -594,14 +585,14 @@ export default function CreateInvoiceScreen() {
             <View style={styles.totalLine}>
               <Text style={styles.totalLabel}>{t("billing.rounding")}</Text>
               <Text style={styles.totalValue}>
-                {formatMoney(settlement.rounding, locale)}
+                {formatMoney(settlement.rounding)}
               </Text>
             </View>
           )}
           <View style={styles.grandLine}>
             <Text style={styles.grandLabel}>{t("billing.toPay")}</Text>
             <Text style={styles.grandValue}>
-              {formatMoney(settlement.roundedTotal, locale)}
+              {formatMoney(settlement.roundedTotal)}
             </Text>
           </View>
         </View>
@@ -622,7 +613,7 @@ export default function CreateInvoiceScreen() {
         />
       </FormFooter>
 
-      <ClientPickerModal
+      <ClientPicker
         visible={clientPickerVisible}
         onClose={() => setClientPickerVisible(false)}
         onSelect={onSelectClient}
@@ -635,19 +626,6 @@ export default function CreateInvoiceScreen() {
         onSelect={onSelectProject}
         noneLabel={t("billing.noProject")}
       />
-
-      {showDatePicker && (
-        <DateTimePicker
-          value={dueDate ? new Date(dueDate) : new Date()}
-          mode="date"
-          display={Platform.OS === "ios" ? "inline" : "calendar"}
-          onChange={(event, date) => {
-            setShowDatePicker(Platform.OS === "ios");
-            if (date) setDueDate(toIsoDate(date));
-          }}
-          accentColor={PRIMARY}
-        />
-      )}
     </FormScreen>
   );
 }

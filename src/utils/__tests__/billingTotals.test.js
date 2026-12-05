@@ -1,7 +1,6 @@
 import {
   computeTotals,
   deriveSettlement,
-  formatMoney,
   toIsoDate,
   addDaysIso,
   lineNet,
@@ -94,13 +93,6 @@ describe("date helpers", () => {
 
   it("adds days across a month boundary", () => {
     expect(addDaysIso("2026-07-29", 20)).toBe("2026-08-18");
-  });
-});
-
-describe("formatMoney", () => {
-  it("renders Swedish money with two decimals and kr", () => {
-    // Normalise whitespace to avoid NBSP vs space mismatches.
-    expect(formatMoney(40200, "sv").replace(/\s/g, "")).toBe("40200,00kr");
   });
 });
 

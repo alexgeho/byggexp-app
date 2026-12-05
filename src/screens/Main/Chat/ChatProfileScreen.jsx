@@ -14,7 +14,9 @@ import { BottomBar } from "../../../components/common/BottomBar/BottomBar";
 import AuthContext from "../../../contexts/AuthContext";
 import { useTheme } from "../../../theme/ThemeContext";
 import { shiftService } from "../../../services";
-import { formatShiftDayLabel, resolveUploadUrl } from "../../../utils/shifts";
+import { resolveUploadUrl } from "../../../utils/shifts";
+import { PhotoDateGrid } from "../../../components/common/PhotoDateGrid/PhotoDateGrid";
+import { ImagePreviewModal } from "../../../components/common/ImagePreviewModal/ImagePreviewModal";
 import { createStyles } from "./ChatProfileScreen.styles";
 
 const getId = (entity) => entity?._id || entity?.id;
@@ -41,6 +43,7 @@ export default function ChatProfileScreen() {
   );
 
   const [photoSections, setPhotoSections] = useState([]);
+  const [previewPhoto, setPreviewPhoto] = useState(null);
 
   const loadRecentPhotos = useCallback(async () => {
     if (!personId) {
@@ -170,33 +173,28 @@ export default function ChatProfileScreen() {
           ))}
         </View>
 
-        {photoSections.map((section) => (
-          <View key={section.date} style={styles.photosBlock}>
-            <View style={styles.photosHeader}>
-              <Text style={styles.photosDate}>
-                {formatShiftDayLabel(section.date)}
-              </Text>
-              <Text style={styles.photosCount}>
-                {t("camera.photoCount", { count: section.photos.length })}
-              </Text>
-            </View>
-            <View style={styles.photoGrid}>
-              {section.photos.map((photo, index) => (
-                <Image
-                  key={`${photo.url}-${index}`}
-                  source={{ uri: resolveUploadUrl(photo.url) }}
-                  style={styles.photoThumb}
-                />
-              ))}
-            </View>
+        {photoSections.length ? (
+          <View style={styles.photosBlock}>
+            <PhotoDateGrid
+              sections={photoSections.map((section) => ({
+                date: section.date,
+                items: section.photos,
+              }))}
+              onPressItem={(_photo, uri) => setPreviewPhoto(uri)}
+            />
           </View>
-        ))}
+        ) : null}
       </ScrollView>
 
       <BottomBar
         onLeftPress={() => navigation.navigate("Main")}
         onRightPress={() => navigation.navigate("Menu")}
         showAddButton={false}
+      />
+
+      <ImagePreviewModal
+        uri={previewPhoto}
+        onClose={() => setPreviewPhoto(null)}
       />
     </View>
   );

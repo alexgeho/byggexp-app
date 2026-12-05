@@ -1,6 +1,5 @@
 /* PROJECTS LIST */
 
-import { formatDateOrNull } from "../../../utils/dateLocale";
 import {
   useFocusEffect,
   useNavigation,
@@ -32,10 +31,10 @@ import {
 } from "../../../utils/internalProject";
 import { projectService } from "../../../services";
 import { isTripProject } from "../../../components/common/TripGpsHomePanel/TripGpsHomePanel";
-import { orderCardLines } from "../../../utils/orderType";
 import { EntityListScreen } from "../../../components/common/EntityListScreen/EntityListScreen";
 import { createStyles as createShiftStyles } from "../Shifts/ShiftsScreen.styles";
 import { ListCard } from "../../../components/common/ListCard/ListCard";
+import { ProjectListCard } from "../../../components/common/ProjectListCard/ProjectListCard";
 import { sortByNewest } from "../../../utils/sortByNewest";
 import {
   getFavouriteProjectIds,
@@ -44,10 +43,6 @@ import {
 } from "../../../utils/favouriteProjects";
 import { createStyles } from "./ProjectsScreen.styles";
 import { canCreateProjects } from "../../../utils/userRoles";
-import {
-  formatProjectStatus,
-  getProjectStatusBadgeStyle,
-} from "../../../utils/projectStatus";
 
 // Show the search box only once the list is long enough to be worth scanning.
 const SEARCH_MIN_PROJECTS = 10;
@@ -393,9 +388,13 @@ export default function ProjectsScreen() {
             onPress={() => handleProjectPress(project)}
             selected={selectedProjectId === getProjectId(project)}
             title={t("projects.internalTime")}
+            // Same three lines as every order card (empty = «—»).
+            line2={null}
+            line3={null}
           />
         ) : (
-          <ListCard
+          <ProjectListCard
+            project={project}
             onPress={() => handleProjectPress(project)}
             selected={selectedProjectId === getProjectId(project)}
             title={
@@ -403,12 +402,6 @@ export default function ProjectsScreen() {
                 ? `★ ${project.name}`
                 : project.name
             }
-            badgeLabel={t(
-              `projects.status.${project.status}`,
-              formatProjectStatus(project.status),
-            )}
-            badgeStyle={getProjectStatusBadgeStyle(project.status)}
-            {...orderCardLines(project, t, formatDateOrNull)}
           />
         )
       }

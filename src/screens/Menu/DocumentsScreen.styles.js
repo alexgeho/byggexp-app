@@ -105,57 +105,9 @@ export const createStyles = (c) =>
       borderWidth: 0,
       overflow: "hidden",
     },
-    documentRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      paddingHorizontal: 16,
-      paddingVertical: 14,
+    // DocumentListItem cards, 12 apart (layout.betweenCards).
+    documentList: {
       gap: 12,
-    },
-    documentRowDivider: {
-      borderBottomWidth: 1,
-      borderBottomColor: c.divider,
-    },
-    documentIconWrap: {
-      width: 42,
-      height: 42,
-      borderRadius: 14,
-      backgroundColor: c.inputSurface,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    documentContent: {
-      flex: 1,
-      gap: 2,
-    },
-    documentName: {
-      color: c.textPrimary,
-      fontSize: 15,
-    },
-    documentMeta: {
-      color: c.textMuted,
-      fontSize: 13,
-    },
-    documentSubMeta: {
-      color: c.textMuted,
-      fontSize: 12,
-    },
-    documentRight: {
-      alignItems: "flex-end",
-      gap: 8,
-    },
-    extensionBadge: {
-      minWidth: 44,
-      height: 24,
-      borderRadius: 10,
-      paddingHorizontal: 8,
-      backgroundColor: c.inputSurface,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    extensionText: {
-      color: c.textPrimary,
-      fontSize: 10,
     },
     emptySection: {
       paddingHorizontal: 18,

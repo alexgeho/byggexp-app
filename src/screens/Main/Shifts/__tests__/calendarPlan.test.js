@@ -2,6 +2,7 @@ import React from "react";
 import TestRenderer, { act } from "react-test-renderer";
 import { Text, TouchableOpacity } from "react-native";
 import { ShiftOvertime, ShiftWeekPicker } from "../ShiftsScreen.parts";
+import { ThemeProvider } from "../../../../theme/ThemeContext";
 
 jest.mock("react-native-vector-icons/Feather", () => "Icon");
 jest.mock("@react-native-async-storage/async-storage", () =>
@@ -98,14 +99,16 @@ test("a manager approves or denies övertid that waits", () => {
   let tree;
   act(() => {
     tree = TestRenderer.create(
-      <ShiftOvertime
-        shift={shift}
-        styles={{}}
-        t={(k) => k}
-        canDecide
-        busy={false}
-        onDecide={onDecide}
-      />,
+      <ThemeProvider>
+        <ShiftOvertime
+          shift={shift}
+          styles={{}}
+          t={(k) => k}
+          canDecide
+          busy={false}
+          onDecide={onDecide}
+        />
+      </ThemeProvider>,
     );
   });
   // Waiting övertid shows no chip, only the manager's buttons.
@@ -121,14 +124,16 @@ test("a manager approves or denies övertid that waits", () => {
   // Approved: the status says so and there is nothing left to decide.
   act(() => {
     tree.update(
-      <ShiftOvertime
-        shift={{ ...shift, overtimeStatus: "approved" }}
-        styles={{}}
-        t={(k) => k}
-        canDecide
-        busy={false}
-        onDecide={onDecide}
-      />,
+      <ThemeProvider>
+        <ShiftOvertime
+          shift={{ ...shift, overtimeStatus: "approved" }}
+          styles={{}}
+          t={(k) => k}
+          canDecide
+          busy={false}
+          onDecide={onDecide}
+        />
+      </ThemeProvider>,
     );
   });
   expect(textsOf(tree, "shifts.overtimeApproved")).toHaveLength(1);

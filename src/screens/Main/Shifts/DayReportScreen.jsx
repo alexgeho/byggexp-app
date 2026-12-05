@@ -60,10 +60,15 @@ import {
 import { TripGpsIntroSheet } from "../../../components/common/TripGpsIntroSheet/TripGpsIntroSheet";
 import { FilterSelector } from "../../../components/common/FilterSelector/FilterSelector";
 import { BackButton } from "../../../components/common/BackButton/BackButton";
+import { Badge } from "../../../components/common/ui/Badge";
+import { PillRow } from "../../../components/common/ui/Pills";
+import { DayInputRow, DayPerDiemRow } from "./DayPayRows";
+import { createStyles as createShiftStyles } from "./ShiftsScreen.styles";
 import {
   standardScreenContainer,
   standardScreenHeader,
 } from "../../../styles/screenLayout";
+import { formatMoney } from "../../../utils/format";
 
 // "Dagens rapport" — everything the worker adds to a finished day in one pass.
 //
@@ -79,19 +84,12 @@ import {
 // solid action on the screen (Von Restorff — the thing that must stand out is
 // Spara, and only Spara).
 const HOUR_TYPES = ["normal", "overtime", "ob"];
-const PER_DIEM = ["none", "half", "full"];
 
 const OPTION_COLORS = {
   normal: "#0785F4",
   overtime: "#F3B530",
   ob: "#5222FF",
-  none: "#7A94A8",
-  half: "#00A8A8",
-  full: "#2FA84F",
 };
-
-// The same hue at 18% for the fill, so the label stays legible on it.
-const tint = (hex) => `${hex}2E`;
 
 // Accepts a comma or a dot, ignores anything else a keyboard might slip in;
 // blank is zero.
@@ -115,6 +113,11 @@ export default function DayReportScreen() {
   const { theme } = useTheme();
   const { showSuccess } = useFeedback();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
+  // The Arbetspass day-card styles, for its shared Restid / Traktamente rows.
+  const dayStyles = useMemo(
+    () => createShiftStyles(theme.content),
+    [theme.content],
+  );
 
   const shift = route.params?.shift || {};
   const shiftId = shift._id || shift.id || route.params?.shiftId;
@@ -160,6 +163,7 @@ export default function DayReportScreen() {
     shift.travelMinutes ? String(shift.travelMinutes / 60) : "",
   );
   const [perDiem, setPerDiem] = useState(shift.perDiem || "none");
+  const [travelVersion, setTravelVersion] = useState(0);
   const [dayNote, setDayNote] = useState(shift.dayNote || "");
   const [saving, setSaving] = useState(false);
   // The previous reported day, offered as a one-tap prefill.
@@ -507,6 +511,8 @@ export default function DayReportScreen() {
     setTravelHours(
       lastReport.travelMinutes ? String(lastReport.travelMinutes / 60) : "",
     );
+    // The Restid field keeps what it was given: remount it with the copy.
+    setTravelVersion((version) => version + 1);
     setPerDiem(lastReport.perDiem || "none");
     // Km the employer switched off stay as they are.
     if (!showMileage) return;
@@ -565,35 +571,6 @@ export default function DayReportScreen() {
     }
   };
 
-  const Pills = ({ values, value, onChange, labelFor }) => (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.pills}
-    >
-      {values.map((option) => {
-        const active = option === value;
-        const color = OPTION_COLORS[option] || "#0785F4";
-        return (
-          <TouchableOpacity
-            key={option}
-            style={[styles.pill, active && { backgroundColor: tint(color) }]}
-            onPress={() => onChange(option)}
-            activeOpacity={0.85}
-            accessibilityRole="button"
-            accessibilityState={{ selected: active }}
-          >
-            <Text
-              style={[styles.pillText, active && { color, fontWeight: "700" }]}
-            >
-              {labelFor(option)}
-            </Text>
-          </TouchableOpacity>
-        );
-      })}
-    </ScrollView>
-  );
-
   return (
     <View style={styles.screen}>
       <View style={styles.pageContainer}>
@@ -634,11 +611,15 @@ export default function DayReportScreen() {
             {/* 1 — which bucket the hours belong to */}
             <Text style={styles.sectionLabel}>{t("dayReport.hoursLabel")}</Text>
             <View style={styles.card}>
-              <Pills
-                values={HOUR_TYPES}
+              <PillRow
+                contentContainerStyle={styles.pills}
                 value={hourType}
                 onChange={setHourType}
-                labelFor={(option) => t(`dayReport.hourType.${option}`)}
+                options={HOUR_TYPES.map((option) => ({
+                  value: option,
+                  label: t(`dayReport.hourType.${option}`),
+                  color: OPTION_COLORS[option],
+                }))}
               />
             </View>
 
@@ -738,11 +719,7 @@ export default function DayReportScreen() {
                       <View style={styles.trip}>
                         {isGpsTrip(trip) ? (
                           <View style={styles.tripMeta}>
-                            <View style={styles.gpsTag}>
-                              <Text style={styles.gpsTagText}>
-                                {t("tripGps.tag")}
-                              </Text>
-                            </View>
+                            <Badge label={t("tripGps.tag")} tone="accent" />
                             {gpsKmDiffers(trip) ? (
                               <Text
                                 testID="trip-gps-hint"
@@ -908,31 +885,27 @@ export default function DayReportScreen() {
                 </>
               ) : null}
 
-              <View style={styles.fieldRow}>
-                <Text style={styles.fieldLabel}>
-                  {t("dayReport.travelTime")}
-                </Text>
-                <TextInput
-                  style={styles.fieldInput}
+              {/* Restid and Traktamente: the Arbetspass rows (owner 05.12 —
+                  one control for the same thing). */}
+              <View style={styles.dayRows}>
+                <DayInputRow
+                  key={`travel-${travelVersion}`}
+                  styles={dayStyles}
+                  t={t}
+                  semiBoldFontFamily={theme.text.fontFamily.semiBold}
+                  label={`${t("shifts.travelTime")} (${t("shifts.hoursUnit")})`}
                   value={travelHours}
-                  onChangeText={setTravelHours}
-                  placeholder="0"
-                  placeholderTextColor={theme.content.placeholder}
-                  keyboardType="decimal-pad"
+                  decimal
+                  onChange={(value) =>
+                    setTravelHours(value ? String(value) : "")
+                  }
                 />
-              </View>
-
-              <View style={styles.rowSep} />
-
-              <View style={styles.perDiemRow}>
-                <Text style={[styles.fieldLabel, styles.perDiemLabel]}>
-                  {t("dayReport.perDiem")}
-                </Text>
-                <Pills
-                  values={PER_DIEM}
+                <DayPerDiemRow
+                  styles={dayStyles}
+                  t={t}
+                  semiBoldFontFamily={theme.text.fontFamily.semiBold}
                   value={perDiem}
                   onChange={setPerDiem}
-                  labelFor={(option) => t(`dayReport.perDiemOption.${option}`)}
                 />
               </View>
             </View>
@@ -964,7 +937,9 @@ export default function DayReportScreen() {
                   {t("dayReport.addReceipt")}
                 </Text>
                 <Text style={styles.photoCount}>
-                  {expenseTotal > 0 ? `${Math.round(expenseTotal)} kr` : ""}
+                  {expenseTotal > 0
+                    ? formatMoney(expenseTotal, { whole: true })
+                    : ""}
                 </Text>
               </TouchableOpacity>
 
@@ -1119,17 +1094,6 @@ const createStyles = (c) =>
       paddingHorizontal: 16,
       paddingVertical: 12,
     },
-    pill: {
-      minHeight: 44,
-      paddingHorizontal: 16,
-      borderRadius: 999,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: c.inputSurface,
-    },
-    // Blue belongs to the one action on the screen (Spara). A chosen pill is a
-    // state, not an action, so it reads in ink rather than competing with it.
-    pillText: { color: c.textPrimary, fontSize: 15 },
     fieldRow: {
       minHeight: 56,
       paddingHorizontal: 16,
@@ -1139,7 +1103,6 @@ const createStyles = (c) =>
       gap: 12,
     },
     fieldLabel: { color: c.textPrimary, fontSize: 16 },
-    perDiemLabel: { paddingHorizontal: 16 },
     fieldInput: {
       flex: 1,
       textAlign: "right",
@@ -1147,7 +1110,7 @@ const createStyles = (c) =>
       fontSize: 16,
       paddingVertical: 0,
     },
-    perDiemRow: { paddingTop: 12 },
+    dayRows: { paddingHorizontal: 16, paddingVertical: 4 },
     kmSum: { color: c.textMuted, fontSize: 16 },
     trip: { paddingHorizontal: 16, paddingVertical: 12, gap: 8 },
     tripRow: { flexDirection: "row", alignItems: "center", gap: 8 },
@@ -1172,13 +1135,6 @@ const createStyles = (c) =>
     odometerToggleText: { color: "#0785F4", fontSize: 15 },
     addTripText: { color: "#0785F4", fontSize: 16, fontWeight: "600" },
     tripMeta: { flexDirection: "row", alignItems: "center", gap: 8 },
-    gpsTag: {
-      paddingHorizontal: 8,
-      paddingVertical: 2,
-      borderRadius: radius.control,
-      backgroundColor: tint("#0785F4"),
-    },
-    gpsTagText: { color: "#0785F4", fontSize: 12, fontWeight: "700" },
     gpsHint: { color: c.textMuted, fontSize: 13 },
     runningLabel: { flex: 1 },
     endTrip: {

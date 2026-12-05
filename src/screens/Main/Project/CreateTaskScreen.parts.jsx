@@ -1,15 +1,7 @@
-import { useState, useEffect, useMemo } from "react";
-import { getDateLocale, formatYmd } from "../../../utils/dateLocale";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  Platform,
-} from "react-native";
+import { useMemo } from "react";
+import { formatYmd, formatYmdTime } from "../../../utils/dateLocale";
+import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { useTranslation } from "react-i18next";
-import DateTimePicker from "@react-native-community/datetimepicker";
-import Icon from "react-native-vector-icons/Feather";
 import { AppIcon } from "../../../components/common/AppIcon";
 import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
 import { ProjectPicker } from "../../../components/common/ProjectPicker/ProjectPicker";
@@ -22,8 +14,6 @@ const useThemedStyles = () => {
   const { theme } = useTheme();
   return useMemo(() => createStyles(theme.content), [theme.content]);
 };
-
-const DATETIME_PICKER_DISPLAY = Platform.OS === "ios" ? "inline" : "default";
 
 export const FieldIcon = ({ library = "feather", name, size = 20, color }) => {
   // Without an explicit colour the glyph takes the theme's text colour; it
@@ -65,109 +55,8 @@ export const GroupRow = ({ children, isLast = false }) => {
 
 const formatScheduleDate = (date) => formatYmd(date);
 
-const formatScheduleTime = (date) =>
-  date.toLocaleTimeString(getDateLocale(), {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
-
-export const DateTimeFieldModal = ({
-  visible,
-  title,
-  value,
-  onChange,
-  onClose,
-}) => {
-  const { t } = useTranslation();
-  const styles = useThemedStyles();
-  const [draftDate, setDraftDate] = useState(value || new Date());
-
-  useEffect(() => {
-    if (visible) {
-      setDraftDate(value || new Date());
-    }
-  }, [visible, value]);
-
-  const handleDone = () => {
-    onChange(draftDate);
-    onClose();
-  };
-
-  const handleDateChange = (_event, date) => {
-    if (!date) {
-      return;
-    }
-
-    if (Platform.OS === "android") {
-      setDraftDate((previousDate) => {
-        const nextDate = new Date(date);
-        nextDate.setHours(
-          previousDate.getHours(),
-          previousDate.getMinutes(),
-          0,
-          0,
-        );
-        return nextDate;
-      });
-      return;
-    }
-
-    setDraftDate(date);
-  };
-
-  const handleTimeChange = (_event, date) => {
-    if (!date) {
-      return;
-    }
-
-    setDraftDate((previousDate) => {
-      const nextDate = new Date(previousDate);
-      nextDate.setHours(date.getHours(), date.getMinutes(), 0, 0);
-      return nextDate;
-    });
-  };
-
-  return (
-    <BottomSheet visible={visible} onClose={onClose} title={title}>
-      {Platform.OS === "android" ? (
-        <>
-          <DateTimePicker
-            value={draftDate}
-            mode="date"
-            display="calendar"
-            onChange={handleDateChange}
-          />
-          <DateTimePicker
-            value={draftDate}
-            mode="time"
-            display="clock"
-            onChange={handleTimeChange}
-          />
-        </>
-      ) : (
-        <DateTimePicker
-          value={draftDate}
-          mode="datetime"
-          display={DATETIME_PICKER_DISPLAY}
-          onChange={(_event, date) => {
-            if (date) {
-              setDraftDate(date);
-            }
-          }}
-        />
-      )}
-      <TouchableOpacity
-        style={styles.sheetDoneButton}
-        activeOpacity={0.85}
-        onPress={handleDone}
-      >
-        <Icon name="check" size={18} color="#FFFFFF" />
-        <Text style={styles.sheetDoneButtonText}>{t("common.done")}</Text>
-      </TouchableOpacity>
-    </BottomSheet>
-  );
-};
+// "14:30" — the time half of formatYmdTime.
+const formatScheduleTime = (date) => formatYmdTime(date).slice(11);
 
 export const ScheduleDateRow = ({ label, value, onPress, isLast = false }) => {
   const { t } = useTranslation();

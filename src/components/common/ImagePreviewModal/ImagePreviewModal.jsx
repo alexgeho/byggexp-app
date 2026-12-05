@@ -1,16 +1,18 @@
-import React from "react";
+import React, { useContext } from "react";
 import { Modal, TouchableOpacity, Image, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import Icon from "react-native-vector-icons/Feather";
 
-// Full-screen, tap-anywhere-to-dismiss image preview. Pass the image `uri`
-// (null/empty hides the modal) and an `onClose` handler. Shared by the photo
-// grids on the Project and Camera screens. Optional `onDelete` shows a trash
-// button in the top-right corner.
+// THE photo preview of the app: full-screen, tap-anywhere-to-dismiss. Pass the
+// image `uri` (null/empty hides the modal) and an `onClose` handler. Used by
+// every photo (PhotoDateGrid on Camera / order / chat profile, Arbetspass day
+// photos). Optional `onDelete` shows a trash button in the top-right corner.
 export const ImagePreviewModal = ({ uri, onClose, onDelete }) => {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
+  // Context, not the hook: a screen rendered without the provider (tests)
+  // still gets the preview, with a 0 inset.
+  const insets = useContext(SafeAreaInsetsContext) || { top: 0 };
   return (
     <Modal
       visible={!!uri}

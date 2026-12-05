@@ -1,9 +1,9 @@
 import { StyleSheet } from "react-native";
-import { radius, size } from "../../theme/tokens";
+import { radius, size } from "../../../theme/tokens";
 
-import { onDark } from "../../theme/colorUtils";
+import { onDark } from "../../../theme/colorUtils";
 
-// Extracted from ToolScanScreen.jsx. The scanning view lies on the camera feed
+// The QR scanner (QrScannerModal). The scanning view lies on the camera feed
 // and is white-on-black whatever the theme is; the permission view is an
 // ordinary page, so it takes the theme — it used to be a fixed light screen
 // with navy text in the middle of a dark app.

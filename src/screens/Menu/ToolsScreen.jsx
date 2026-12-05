@@ -1,6 +1,6 @@
 import React, { useCallback, useContext, useMemo, useState } from "react";
 import { Alert, Text, TouchableOpacity, View } from "react-native";
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { useFocusEffect } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import AuthContext from "../../contexts/AuthContext";
 import { useTheme } from "../../theme/ThemeContext";
@@ -15,6 +15,8 @@ import { createStyles } from "./ToolsScreen.styles";
 import { canManageTools } from "../../utils/userRoles";
 import { getEntityId } from "../../utils/entityId";
 import { TOOL_STATUS_OPTIONS } from "../../constants/toolStatus";
+import { QrScannerModal } from "../../components/common/QrScannerModal/QrScannerModal";
+import ToolActionSheet from "./ToolActionSheet";
 
 const getRefId = (ref) => {
   const id = typeof ref === "string" ? ref : ref?._id || ref?.id;
@@ -22,7 +24,6 @@ const getRefId = (ref) => {
 };
 
 export default function ToolsScreen() {
-  const navigation = useNavigation();
   const { t } = useTranslation();
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
@@ -35,6 +36,29 @@ export default function ToolsScreen() {
   // Storage tools with no project). Matches the admin panel; the filter UI
   // still lets the user narrow to a single project.
   const [selectedProjectId, setSelectedProjectId] = useState(null);
+  // «Skanna»: the one QR scanner (QrScannerModal); the scanned tool opens its
+  // action sheet on top of the camera, closing it resumes scanning.
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [scannedTool, setScannedTool] = useState(null);
+  const [scanError, setScanError] = useState("");
+
+  const handleToolScanned = useCallback(
+    async (code) => {
+      setScanError("");
+      try {
+        setScannedTool(await toolService.scanByQr(code));
+        return true;
+      } catch (error) {
+        setScanError(
+          error?.response?.status === 404
+            ? t("toolScan.notFound", { code })
+            : t("toolScan.readError"),
+        );
+        return false;
+      }
+    },
+    [t],
+  );
 
   const loadTools = useCallback(async () => {
     try {
@@ -146,43 +170,67 @@ export default function ToolsScreen() {
   );
 
   return (
-    <EntityListScreen
-      title={t("tools.listTitle")}
-      data={filteredTools}
-      loading={loading}
-      keyExtractor={(tool) => getEntityId(tool)}
-      onDelete={canManageTools(user?.role) ? handleDeleteTool : undefined}
-      emptyText={
-        selectedProjectId
-          ? t("tools.emptyProjectFiltered")
-          : canManageTools(user?.role)
-            ? t("tools.emptyCanCreate")
-            : t("tools.emptyNoneAssigned")
-      }
-      addScreen={canManageTools(user?.role) ? "CreateTool" : undefined}
-      headerRight={
-        <TouchableOpacity
-          style={styles.scanButton}
-          onPress={() => navigation.navigate("ToolScan")}
-        >
-          <Text style={styles.scanButtonText}>{t("tools.scan")}</Text>
-        </TouchableOpacity>
-      }
-      beforeList={
-        <View style={styles.searchContainer}>
-          <ProjectFilterSelector
-            projects={projects}
-            selectedProjectId={selectedProjectId}
-            onSelect={setSelectedProjectId}
+    <>
+      <EntityListScreen
+        title={t("tools.listTitle")}
+        data={filteredTools}
+        loading={loading}
+        keyExtractor={(tool) => getEntityId(tool)}
+        onDelete={canManageTools(user?.role) ? handleDeleteTool : undefined}
+        emptyText={
+          selectedProjectId
+            ? t("tools.emptyProjectFiltered")
+            : canManageTools(user?.role)
+              ? t("tools.emptyCanCreate")
+              : t("tools.emptyNoneAssigned")
+        }
+        addScreen={canManageTools(user?.role) ? "CreateTool" : undefined}
+        headerRight={
+          <TouchableOpacity
+            style={styles.scanButton}
+            onPress={() => {
+              setScanError("");
+              setScannerOpen(true);
+            }}
+          >
+            <Text style={styles.scanButtonText}>{t("tools.scan")}</Text>
+          </TouchableOpacity>
+        }
+        beforeList={
+          <View style={styles.searchContainer}>
+            <ProjectFilterSelector
+              projects={projects}
+              selectedProjectId={selectedProjectId}
+              onSelect={setSelectedProjectId}
+            />
+          </View>
+        }
+        renderCard={(tool) => (
+          <ToolListCard
+            tool={tool}
+            onPress={canEditStatus ? () => handleChangeStatus(tool) : undefined}
           />
-        </View>
-      }
-      renderCard={(tool) => (
-        <ToolListCard
-          tool={tool}
-          onPress={canEditStatus ? () => handleChangeStatus(tool) : undefined}
+        )}
+      />
+
+      <QrScannerModal
+        visible={scannerOpen}
+        onClose={() => {
+          setScannerOpen(false);
+          setScannedTool(null);
+          loadTools();
+        }}
+        onScanned={handleToolScanned}
+        error={scanError}
+        paused={!!scannedTool}
+      >
+        <ToolActionSheet
+          visible={!!scannedTool}
+          tool={scannedTool}
+          onClose={() => setScannedTool(null)}
+          onUpdated={(updated) => setScannedTool(updated)}
         />
-      )}
-    />
+      </QrScannerModal>
+    </>
   );
 }

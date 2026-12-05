@@ -5,14 +5,12 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { formatYmd } from "../../utils/dateLocale";
 import {
   ActivityIndicator,
   Alert,
   RefreshControl,
   ScrollView,
   Text,
-  TouchableOpacity,
   View,
 } from "react-native";
 import Icon from "react-native-vector-icons/Feather";
@@ -28,10 +26,10 @@ import { useTheme } from "../../theme/ThemeContext";
 import {
   getDocumentNameFromUrl,
   isImageDocument,
-  isPdfDocument,
   openDocument,
 } from "../../utils/documentPreview";
 import { sortByNewest } from "../../utils/sortByNewest";
+import { DocumentListItem } from "../../components/common/DocumentListItem/DocumentListItem";
 
 const getEntityId = (value) => value?._id || value?.id || null;
 
@@ -44,19 +42,6 @@ const getDocumentName = (document, index) => {
     document?.name ||
     getDocumentNameFromUrl(document?.url, `Document ${index + 1}`)
   );
-};
-
-const formatDate = (value) => {
-  if (!value) {
-    return null;
-  }
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return null;
-  }
-
-  return formatYmd(date);
 };
 
 const normalizeDocuments = ({
@@ -106,25 +91,10 @@ const normalizeDocuments = ({
         createdAt,
         parentName,
         secondaryLabel,
-        extension: name.includes(".")
-          ? name.split(".").pop().toUpperCase()
-          : "FILE",
         isImage: isImageDocument({ name, mimeType, url }),
       };
     })
     .filter(Boolean);
-};
-
-const getDocumentIcon = (document) => {
-  if (document?.isImage) {
-    return "image";
-  }
-
-  if (isPdfDocument(document)) {
-    return "file-text";
-  }
-
-  return "file";
 };
 
 function DocumentsSection({ title, documents, onOpenDocument, theme, styles }) {
@@ -152,86 +122,23 @@ function DocumentsSection({ title, documents, onOpenDocument, theme, styles }) {
         </View>
       </View>
 
-      <View style={styles.groupCard}>
-        {documents.length ? (
-          documents.map((document, index) => {
-            const uploadedLabel = formatDate(
-              document.uploadedAt || document.createdAt,
-            );
-
-            return (
-              <TouchableOpacity
-                key={document.id}
-                activeOpacity={0.85}
-                onPress={() => onOpenDocument(document)}
-                style={[
-                  styles.documentRow,
-                  index !== documents.length - 1 && styles.documentRowDivider,
-                ]}
-              >
-                <View style={styles.documentIconWrap}>
-                  <Icon
-                    name={getDocumentIcon(document)}
-                    size={18}
-                    color={theme.content.textPrimary}
-                  />
-                </View>
-
-                <View style={styles.documentContent}>
-                  <Text
-                    numberOfLines={1}
-                    style={[
-                      styles.documentName,
-                      { fontFamily: theme.text.fontFamily.medium },
-                    ]}
-                  >
-                    {document.name}
-                  </Text>
-                  <Text
-                    numberOfLines={1}
-                    style={[
-                      styles.documentMeta,
-                      { fontFamily: theme.text.fontFamily.medium },
-                    ]}
-                  >
-                    {document.parentName}
-                    {document.secondaryLabel
-                      ? ` • ${document.secondaryLabel}`
-                      : ""}
-                  </Text>
-                  {uploadedLabel ? (
-                    <Text
-                      style={[
-                        styles.documentSubMeta,
-                        { fontFamily: theme.text.fontFamily.medium },
-                      ]}
-                    >
-                      {t("documents.uploaded", { date: uploadedLabel })}
-                    </Text>
-                  ) : null}
-                </View>
-
-                <View style={styles.documentRight}>
-                  <View style={styles.extensionBadge}>
-                    <Text
-                      style={[
-                        styles.extensionText,
-                        { fontFamily: theme.text.fontFamily.semiBold },
-                      ]}
-                    >
-                      {document.extension}
-                    </Text>
-                  </View>
-                  <Icon
-                    name="chevron-right"
-                    size={18}
-                    color={theme.content.textMuted}
-                  />
-                </View>
-              </TouchableOpacity>
-            );
-          })
-        ) : (
+      {documents.length ? (
+        <View style={styles.documentList}>
+          {documents.map((document) => (
+            <DocumentListItem
+              key={document.id}
+              document={document}
+              onPress={() => onOpenDocument(document)}
+              line3={
+                document.secondaryLabel
+                  ? `${document.parentName} • ${document.secondaryLabel}`
+                  : document.parentName
+              }
+            />
+          ))}
+        </View>
+      ) : (
+        <View style={styles.groupCard}>
           <View style={styles.emptySection}>
             <Text
               style={[
@@ -242,8 +149,8 @@ function DocumentsSection({ title, documents, onOpenDocument, theme, styles }) {
               {t("documents.emptyCategory")}
             </Text>
           </View>
-        )}
-      </View>
+        </View>
+      )}
     </View>
   );
 }

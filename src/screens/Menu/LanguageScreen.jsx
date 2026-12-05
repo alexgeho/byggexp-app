@@ -1,12 +1,13 @@
 import React, { useMemo } from "react";
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { Screen } from "../../components/common/Screen/Screen";
 import { BottomBar } from "../../components/common/BottomBar/BottomBar";
 import { createStyles } from "./LanguageScreen.styles";
 import { useTheme } from "../../theme/ThemeContext";
-import { SUPPORTED_LANGUAGES, setLanguage } from "../../i18n";
+import { setLanguage } from "../../i18n";
+import { LanguageList } from "../../components/common/LanguageList/LanguageList";
 
 export default function LanguageScreen() {
   const navigation = useNavigation();
@@ -21,45 +22,10 @@ export default function LanguageScreen() {
         style={styles.scrollContainer}
         contentContainerStyle={styles.scrollContent}
       >
-        <View style={styles.groupCard}>
-          {SUPPORTED_LANGUAGES.map((language, index) => {
-            const isActive = activeLanguage === language.code;
-
-            return (
-              <TouchableOpacity
-                key={language.code}
-                style={[
-                  styles.languageRow,
-                  index !== SUPPORTED_LANGUAGES.length - 1 &&
-                    styles.languageRowDivider,
-                ]}
-                onPress={() => setLanguage(language.code)}
-              >
-                <Text
-                  style={[
-                    styles.languageLabel,
-                    { fontFamily: theme.text.fontFamily.semiBold },
-                  ]}
-                >
-                  {language.label}
-                </Text>
-
-                <View
-                  style={[
-                    styles.checkbox,
-                    { borderColor: `${theme.colors.primary}66` },
-                    isActive && {
-                      backgroundColor: theme.colors.primary,
-                      borderColor: theme.colors.primary,
-                    },
-                  ]}
-                >
-                  {isActive && <Text style={styles.checkmark}>✓</Text>}
-                </View>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+        <LanguageList
+          value={activeLanguage}
+          onSelect={(code) => setLanguage(code)}
+        />
       </ScrollView>
 
       <BottomBar

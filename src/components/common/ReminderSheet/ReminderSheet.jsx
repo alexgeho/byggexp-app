@@ -1,18 +1,18 @@
 import React, { useEffect, useState } from "react";
 import {
   Platform,
-  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
-import DateTimePicker from "@react-native-community/datetimepicker";
 import { useTranslation } from "react-i18next";
 
 import { useTheme } from "../../../theme/ThemeContext";
 import { formatYmdTime } from "../../../utils/dateLocale";
 import { BottomSheet } from "../BottomSheet/BottomSheet";
+import { DateCalendar, DatePickerSheet } from "../DateField/DateField";
+import { PillRow } from "../ui/Pills";
 
 // Repeat cadences, same set the admin panel's task-reminder popover offers.
 // 0 = a single ping at the chosen time; the rest re-nag every N minutes until
@@ -43,13 +43,13 @@ export function ReminderSheet({
 
   const [when, setWhen] = useState(() => value || nextWholeHour());
   const [interval, setInterval] = useState(intervalMinutes);
-  const [picking, setPicking] = useState(Platform.OS === "ios" ? "date" : null);
+  const [picking, setPicking] = useState(false);
 
   useEffect(() => {
     if (visible) {
       setWhen(value || nextWholeHour());
       setInterval(intervalMinutes);
-      setPicking(Platform.OS === "ios" ? "date" : null);
+      setPicking(false);
     }
   }, [visible, value, intervalMinutes]);
 
@@ -66,71 +66,44 @@ export function ReminderSheet({
       onClose={onClose}
       title={t("reminder.title")}
     >
+      {/* The app's one calendar (DateField); Android: the value, tapped
+          for the system date → time dialogs. */}
       {Platform.OS === "ios" ? (
-        <DateTimePicker
+        <DateCalendar
           value={when}
           mode="datetime"
-          display="inline"
-          // The native picker follows the phone's appearance, not the
-          // app's, so on a light phone it drew black digits on our dark
-          // sheet.
-          themeVariant={theme.content.scheme}
-          onChange={(_event, date) => date && setWhen(date)}
+          onChange={setWhen}
           minimumDate={new Date()}
         />
       ) : (
         <>
           <TouchableOpacity
             style={styles.androidField}
-            onPress={() => setPicking("date")}
+            onPress={() => setPicking(true)}
             activeOpacity={0.85}
           >
             <Text style={styles.androidValue}>{formatYmdTime(when)}</Text>
           </TouchableOpacity>
-          {picking ? (
-            <DateTimePicker
-              value={when}
-              mode={picking}
-              display="default"
-              minimumDate={picking === "date" ? new Date() : undefined}
-              onChange={(event, date) => {
-                if (event.type === "dismissed") {
-                  setPicking(null);
-                  return;
-                }
-                if (date) setWhen(date);
-                // Date first, then time — the two-step Android flow.
-                setPicking(picking === "date" ? "time" : null);
-              }}
-            />
-          ) : null}
+          <DatePickerSheet
+            visible={picking}
+            mode="datetime"
+            value={when}
+            onChange={setWhen}
+            minimumDate={new Date()}
+            onClose={() => setPicking(false)}
+          />
         </>
       )}
 
       {showRepeat ? (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.intervals}
-        >
-          {REMINDER_INTERVALS.map((minutes) => {
-            const selected = minutes === interval;
-            return (
-              <TouchableOpacity
-                key={minutes}
-                style={[styles.pill, selected && styles.pillSelected]}
-                onPress={() => setInterval(minutes)}
-                activeOpacity={0.85}
-              >
-                <Text
-                  style={[styles.pillText, selected && styles.pillTextSelected]}
-                >
-                  {intervalLabel(minutes)}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
+        <PillRow
+          value={interval}
+          onChange={setInterval}
+          options={REMINDER_INTERVALS.map((minutes) => ({
+            value: minutes,
+            label: intervalLabel(minutes),
+          }))}
+        />
       ) : null}
 
       <View style={styles.actions}>
@@ -165,28 +138,6 @@ const createStyles = (c) =>
     androidValue: {
       color: c.textPrimary,
       fontSize: 16,
-    },
-    // One line that scrolls sideways — pills never wrap (owner 04.12).
-    intervals: {
-      flexDirection: "row",
-      gap: 8,
-    },
-    pill: {
-      paddingHorizontal: 12,
-      paddingVertical: 8,
-      borderRadius: 999,
-      backgroundColor: c.inputSurface,
-    },
-    pillSelected: {
-      backgroundColor: "#0091FF",
-    },
-    pillText: {
-      color: c.textPrimary,
-      fontSize: 13,
-    },
-    pillTextSelected: {
-      color: "#FFFFFF",
-      fontWeight: "600",
     },
     actions: {
       flexDirection: "row",

@@ -235,19 +235,6 @@ export const createStyles = (c) =>
       fontSize: 15,
       fontWeight: "600",
     },
-    todayChip: {
-      height: 36,
-      paddingHorizontal: 14,
-      borderRadius: radius.control,
-      backgroundColor: onDark(c, c.surfaceMuted, "rgba(7, 133, 244, 0.12)"),
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    todayChipText: {
-      color: onDark(c, c.textPrimary, "#0785F4"),
-      fontSize: 15,
-      fontWeight: "600",
-    },
     monthGrid: {
       gap: 8,
     },
@@ -506,22 +493,6 @@ export const createStyles = (c) =>
     overtimeValueOrange: {
       color: onDark(c, c.warning, "#B8760A"),
     },
-    overtimeChip: {
-      fontSize: 12,
-      fontWeight: "700",
-      paddingHorizontal: 8,
-      paddingVertical: 3,
-      borderRadius: radius.control,
-      overflow: "hidden",
-    },
-    overtimeChipPending: {
-      color: onDark(c, c.warning, "#9A6216"),
-      backgroundColor: onDark(c, c.warningSoft, "#FCEFD9"),
-    },
-    overtimeChipOk: {
-      color: onDark(c, c.success, "#1E8A55"),
-      backgroundColor: onDark(c, c.successSoft, "#E3F6EC"),
-    },
     overtimeActions: {
       flexDirection: "row",
       gap: 8,
@@ -686,32 +657,6 @@ export const createStyles = (c) =>
     },
     dayEntryChoice: {
       gap: 8,
-    },
-    dayEntryChips: {
-      flexDirection: "row",
-      gap: 8,
-    },
-    dayEntryChip: {
-      height: 36,
-      paddingHorizontal: 14,
-      borderRadius: radius.control,
-      borderWidth: size.border,
-      borderColor: c.border,
-      backgroundColor: c.surface,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    dayEntryChipActive: {
-      backgroundColor: "#0785F4",
-      borderColor: "#0785F4",
-    },
-    dayEntryChipText: {
-      color: c.textPrimary,
-      fontSize: 14,
-    },
-    dayEntryChipTextActive: {
-      color: "#FFFFFF",
-      fontWeight: "600",
     },
     dayEntryLink: {
       color: onDark(c, c.textPrimary, "#0177DE"),

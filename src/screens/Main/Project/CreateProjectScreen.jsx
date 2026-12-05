@@ -9,10 +9,11 @@ import {
   Alert,
   ActivityIndicator,
   Animated,
-  Switch,
   Keyboard,
   Modal,
 } from "react-native";
+import { Toggle } from "../../../components/common/ui/Toggle";
+import { PillRow } from "../../../components/common/ui/Pills";
 import { useTheme } from "../../../theme/ThemeContext";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -54,11 +55,10 @@ import { canCreateProjects } from "../../../utils/userRoles";
 import FloatingActionButton from "../../../components/common/FloatingActionButton/FloatingActionButton";
 import { PeoplePicker } from "../../../components/common/PeoplePicker/PeoplePicker";
 import { ToolPicker } from "../../../components/common/ToolPicker/ToolPicker";
+import { DatePickerSheet } from "../../../components/common/DateField/DateField";
 import { createStyles, floatingLabelAnim } from "./CreateProjectScreen.styles";
 import {
   FieldIcon,
-  ProjectDatePickerModal,
-  WorkTimePickerModal,
   LocationPickerModal,
   EconomySection,
 } from "./CreateProjectScreen.parts";
@@ -137,8 +137,6 @@ export default function CreateProjectScreen() {
   const [lunchMinutes, setLunchMinutes] = useState(
     defaultShiftSchedule.lunchMinutes,
   );
-  const [showWorkStartPicker, setShowWorkStartPicker] = useState(false);
-  const [showWorkEndPicker, setShowWorkEndPicker] = useState(false);
 
   const [users, setUsers] = useState([]);
   const [selectedManager, setSelectedManager] = useState(null);
@@ -330,11 +328,6 @@ export default function CreateProjectScreen() {
   const closeDatePickers = () => {
     setShowStartDatePicker(false);
     setShowEndDatePicker(false);
-  };
-
-  const closeWorkTimePickers = () => {
-    setShowWorkStartPicker(false);
-    setShowWorkEndPicker(false);
   };
 
   const pickGraceMinutes = (title, onSelect) => {
@@ -691,12 +684,9 @@ export default function CreateProjectScreen() {
               <Text style={styles.switchLabel}>
                 {t("createProject.useLocationAsName")}
               </Text>
-              <Switch
+              <Toggle
                 value={useLocationAsName}
                 onValueChange={setUseLocationAsName}
-                trackColor={{ false: "#D9E3EC", true: "#34C759" }}
-                thumbColor="#FFFFFF"
-                ios_backgroundColor="#D9E3EC"
                 style={styles.switchControl}
               />
             </View>
@@ -1052,32 +1042,15 @@ export default function CreateProjectScreen() {
                     <Text style={styles.scheduleInlineLabel}>
                       {t("createProject.lunchDeduction", "Lunchavdrag")}
                     </Text>
-                    <ScrollView
-                      horizontal
-                      showsHorizontalScrollIndicator={false}
+                    <PillRow
                       style={styles.gracePillsScroll}
-                      contentContainerStyle={styles.gracePills}
-                    >
-                      {SHIFT_LUNCH_MINUTE_OPTIONS.map((m) => (
-                        <TouchableOpacity
-                          key={`l${m}`}
-                          onPress={() => setLunchMinutes(m)}
-                          style={[
-                            styles.gracePill,
-                            lunchMinutes === m && styles.gracePillOn,
-                          ]}
-                        >
-                          <Text
-                            style={[
-                              styles.gracePillText,
-                              lunchMinutes === m && styles.gracePillTextOn,
-                            ]}
-                          >
-                            {t("createProject.minutesShort", { minutes: m })}
-                          </Text>
-                        </TouchableOpacity>
-                      ))}
-                    </ScrollView>
+                      value={lunchMinutes}
+                      onChange={setLunchMinutes}
+                      options={SHIFT_LUNCH_MINUTE_OPTIONS.map((m) => ({
+                        value: m,
+                        label: t("createProject.minutesShort", { minutes: m }),
+                      }))}
+                    />
                   </View>
 
                   <View style={styles.rowSepIcon} />
@@ -1091,33 +1064,16 @@ export default function CreateProjectScreen() {
                     <Text style={styles.scheduleInlineLabel}>
                       {t("createProject.startGrace")}
                     </Text>
-                    <ScrollView
-                      horizontal
-                      showsHorizontalScrollIndicator={false}
+                    <PillRow
                       style={styles.gracePillsScroll}
-                      contentContainerStyle={styles.gracePills}
-                    >
-                      {SHIFT_GRACE_MINUTE_OPTIONS.map((m) => (
-                        <TouchableOpacity
-                          key={`s${m}`}
-                          disabled={!shiftScheduleEnabled}
-                          onPress={() => setStartGraceMinutes(m)}
-                          style={[
-                            styles.gracePill,
-                            startGraceMinutes === m && styles.gracePillOn,
-                          ]}
-                        >
-                          <Text
-                            style={[
-                              styles.gracePillText,
-                              startGraceMinutes === m && styles.gracePillTextOn,
-                            ]}
-                          >
-                            {t("createProject.minutesShort", { minutes: m })}
-                          </Text>
-                        </TouchableOpacity>
-                      ))}
-                    </ScrollView>
+                      disabled={!shiftScheduleEnabled}
+                      value={startGraceMinutes}
+                      onChange={setStartGraceMinutes}
+                      options={SHIFT_GRACE_MINUTE_OPTIONS.map((m) => ({
+                        value: m,
+                        label: t("createProject.minutesShort", { minutes: m }),
+                      }))}
+                    />
                   </View>
 
                   <View style={styles.rowSepIcon} />
@@ -1132,33 +1088,16 @@ export default function CreateProjectScreen() {
                     <Text style={styles.scheduleInlineLabel}>
                       {t("createProject.endGrace")}
                     </Text>
-                    <ScrollView
-                      horizontal
-                      showsHorizontalScrollIndicator={false}
+                    <PillRow
                       style={styles.gracePillsScroll}
-                      contentContainerStyle={styles.gracePills}
-                    >
-                      {SHIFT_GRACE_MINUTE_OPTIONS.map((m) => (
-                        <TouchableOpacity
-                          key={`e${m}`}
-                          disabled={!shiftScheduleEnabled}
-                          onPress={() => setEndGraceMinutes(m)}
-                          style={[
-                            styles.gracePill,
-                            endGraceMinutes === m && styles.gracePillOn,
-                          ]}
-                        >
-                          <Text
-                            style={[
-                              styles.gracePillText,
-                              endGraceMinutes === m && styles.gracePillTextOn,
-                            ]}
-                          >
-                            {t("createProject.minutesShort", { minutes: m })}
-                          </Text>
-                        </TouchableOpacity>
-                      ))}
-                    </ScrollView>
+                      disabled={!shiftScheduleEnabled}
+                      value={endGraceMinutes}
+                      onChange={setEndGraceMinutes}
+                      options={SHIFT_GRACE_MINUTE_OPTIONS.map((m) => ({
+                        value: m,
+                        label: t("createProject.minutesShort", { minutes: m }),
+                      }))}
+                    />
                   </View>
                 </View>
               </ScrollView>
@@ -1298,13 +1237,18 @@ export default function CreateProjectScreen() {
         </View>
       </Modal>
 
-      <ProjectDatePickerModal
-        showStart={showStartDatePicker}
-        showEnd={showEndDatePicker}
-        beginningDate={beginningDate}
-        endDate={endDate}
-        setBeginningDate={setBeginningDate}
-        setEndDate={setEndDate}
+      <DatePickerSheet
+        visible={showStartDatePicker}
+        title={t("createProject.startDate")}
+        value={beginningDate}
+        onChange={setBeginningDate}
+        onClose={closeDatePickers}
+      />
+      <DatePickerSheet
+        visible={showEndDatePicker}
+        title={t("createProject.endDate")}
+        value={endDate}
+        onChange={setEndDate}
         onClose={closeDatePickers}
       />
 
@@ -1361,16 +1305,6 @@ export default function CreateProjectScreen() {
         selectedCoordinate={selectedCoordinate}
         onPickCoordinate={handlePickMapCoordinate}
         onConfirm={confirmLocationPickerSelection}
-      />
-
-      <WorkTimePickerModal
-        showStart={showWorkStartPicker}
-        showEnd={showWorkEndPicker}
-        startTime={workDayStartTime}
-        endTime={workDayEndTime}
-        setStartTime={setWorkDayStartTime}
-        setEndTime={setWorkDayEndTime}
-        onClose={closeWorkTimePickers}
       />
 
       {/* Bottom Navigation with Action Button */}

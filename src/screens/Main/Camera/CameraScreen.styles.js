@@ -1,15 +1,9 @@
-import { Dimensions, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import {
   standardScreenContainer,
   standardScreenHeader,
 } from "../../../styles/screenLayout";
 import { onDark } from "../../../theme/colorUtils";
-
-const H_PAD = 16; // matches standardScreenContainer paddingHorizontal (16px)
-const GAP = 10;
-const COLS = 3;
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
-const THUMB = Math.floor((SCREEN_WIDTH - H_PAD * 2 - GAP * (COLS - 1)) / COLS);
 
 export const createStyles = (c) =>
   StyleSheet.create({
@@ -79,38 +73,6 @@ export const createStyles = (c) =>
       gap: 24,
     },
 
-    // Date-grouped section
-    section: {
-      gap: 12,
-    },
-    sectionHeader: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-    },
-    sectionDate: {
-      color: c.textPrimary,
-      fontSize: 16,
-    },
-    sectionCount: {
-      color: c.textMuted,
-      fontSize: 14,
-    },
-    grid: {
-      flexDirection: "row",
-      flexWrap: "wrap",
-      gap: GAP,
-    },
-    thumb: {
-      width: THUMB,
-      height: THUMB,
-      // Figma: photo thumbnails use a 6px radius.
-      borderRadius: 6,
-      backgroundColor: onDark(c, c.inputSurface, "#E5E9ED"),
-      overflow: "hidden",
-      alignItems: "center",
-      justifyContent: "center",
-    },
     // Receipt tile: image fills the thumb, amount sits in a bottom overlay.
     thumbImage: {
       ...StyleSheet.absoluteFillObject,

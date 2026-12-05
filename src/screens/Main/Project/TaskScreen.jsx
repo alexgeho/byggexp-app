@@ -4,7 +4,6 @@ import React, { useContext, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Image,
   ScrollView,
   Text,
   TextInput,
@@ -21,18 +20,19 @@ import { useFeedback } from "../../../contexts/FeedbackContext";
 import { projectService, taskService } from "../../../services";
 import { HeaderCheckButton } from "../../../components/common/ui/HeaderCheckButton";
 import { PeriodTabs } from "../../../components/common/PeriodTabs/PeriodTabs";
-import {
-  DateTimeFieldModal,
-  ProjectPickerModal,
-  ScheduleDateRow,
-} from "./CreateTaskScreen.parts";
+import { DocumentListItem } from "../../../components/common/DocumentListItem/DocumentListItem";
+import { PersonListItem } from "../../../components/common/PersonListItem/PersonListItem";
+import { getWorkerStatusBadge } from "../../../utils/workerStatusBadge";
+import { ProjectPickerModal, ScheduleDateRow } from "./CreateTaskScreen.parts";
+import { DatePickerSheet } from "../../../components/common/DateField/DateField";
 import {
   getDocumentName,
-  getDocumentTypeMeta,
   isImageDocument,
   openDocument,
 } from "../../../utils/documentPreview";
 import { createStyles } from "./TaskScreen.styles";
+import { Badge } from "../../../components/common/ui/Badge";
+import { useCardStyles } from "../../../styles/cards";
 import { resolveUploadUrl } from "../../../utils/shifts";
 import { sortByNewest } from "../../../utils/sortByNewest";
 import { getTaskDisplayStatus } from "../../../utils/taskStatus";
@@ -43,6 +43,13 @@ import {
   canManageTasks,
   canReopenTasks,
 } from "../../../utils/userRoles";
+
+// Task status → its badge colour pair (the same as on the task list cards).
+const TASK_STATUS_BADGE_KEYS = {
+  open: "cardBadgeOpen",
+  overdue: "cardBadgeOverdue",
+  completed: "cardBadgeCompleted",
+};
 
 const useThemedStyles = () => {
   const { theme } = useTheme();
@@ -89,6 +96,7 @@ export default function TaskScreen() {
   const { t } = useTranslation();
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
+  const cardStyles = useCardStyles();
   const { task, project, projectRouteKey, tasksRouteKey, taskId, projectId } =
     route.params || {};
   const { user } = useContext(AuthContext);
@@ -157,6 +165,8 @@ export default function TaskScreen() {
               ),
               mimeType:
                 typeof document === "string" ? "" : document?.mimeType || "",
+              size:
+                typeof document === "string" ? null : (document?.size ?? null),
               uploadedAt:
                 typeof document === "string"
                   ? null
@@ -502,21 +512,14 @@ export default function TaskScreen() {
               <GroupRow>
                 <View style={styles.rowTextContainer}>
                   <Text style={styles.rowLabel}>{t("task.statusLabel")}</Text>
-                  <View
-                    style={[
-                      styles.statusBadge,
-                      styles[`statusBadge_${taskStatus.tone}`],
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.statusBadgeText,
-                        styles[`statusBadgeText_${taskStatus.tone}`],
-                      ]}
-                    >
-                      {t(`task.status.${taskStatus.tone}`, taskStatus.label)}
-                    </Text>
-                  </View>
+                  <Badge
+                    label={t(
+                      `task.status.${taskStatus.tone}`,
+                      taskStatus.label,
+                    )}
+                    colors={cardStyles[TASK_STATUS_BADGE_KEYS[taskStatus.tone]]}
+                    style={styles.statusBadge}
+                  />
                 </View>
               </GroupRow>
               <GroupRow>
@@ -690,48 +693,14 @@ export default function TaskScreen() {
 
         {tab === "Documents" ? (
           documents.length > 0 ? (
-            documents.map((document) => {
-              const typeMeta = getDocumentTypeMeta(document);
-
-              return (
-                <TouchableOpacity
-                  key={document.id}
-                  style={styles.documentItem}
-                  onPress={() => handleOpenDocument(document)}
-                  activeOpacity={0.85}
-                >
-                  <View style={styles.documentPreviewContainer}>
-                    {document.isImage ? (
-                      <Image
-                        style={styles.documentPreviewImage}
-                        source={{ uri: document.url }}
-                      />
-                    ) : (
-                      <View style={styles.documentFilePreview}>
-                        <Icon
-                          name={typeMeta.icon}
-                          size={24}
-                          color={theme.content.textPrimary}
-                        />
-                        <Text style={styles.documentFileType}>
-                          {typeMeta.label}
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-                  <View style={styles.documentInfo}>
-                    <Text numberOfLines={2} style={styles.documentName}>
-                      {document.name}
-                    </Text>
-                  </View>
-                  <Image
-                    style={styles.documentArrowIcon}
-                    source={require("../../../assets/Arrow-right.png")}
-                    resizeMode="contain"
-                  />
-                </TouchableOpacity>
-              );
-            })
+            documents.map((document) => (
+              <DocumentListItem
+                key={document.id}
+                document={document}
+                onPress={() => handleOpenDocument(document)}
+                style={styles.listCard}
+              />
+            ))
           ) : (
             <View style={styles.emptyState}>
               <Text style={styles.emptyStateTitle}>
@@ -745,26 +714,24 @@ export default function TaskScreen() {
         {tab === "Workers" ? (
           workers.length > 0 ? (
             workers.map((worker) => (
-              <View key={worker._id || worker.id} style={styles.workerItem}>
-                <Image
-                  style={styles.workerAvatar}
-                  source={
-                    worker.avatarUrl
-                      ? { uri: resolveUploadUrl(worker.avatarUrl) }
-                      : require("../../../assets/TasksAva.png")
-                  }
-                />
-                <View style={styles.workerInfo}>
-                  <Text style={styles.workerName}>
-                    {worker.name || t("project.unnamedWorker")}
-                  </Text>
-                  <Text style={styles.workerSubtitle}>
-                    {worker.profession ||
-                      worker.email ||
-                      t("project.workerRole")}
-                  </Text>
-                </View>
-              </View>
+              <PersonListItem
+                key={worker._id || worker.id}
+                person={worker}
+                subtitle={
+                  worker.profession || worker.email || t("project.workerRole")
+                }
+                statusBadge={getWorkerStatusBadge(
+                  worker,
+                  project?._id || project?.id,
+                  t,
+                  theme.content,
+                )}
+                onPress={() =>
+                  navigation.navigate("Employee", {
+                    employeeId: worker._id || worker.id,
+                  })
+                }
+              />
             ))
           ) : (
             <View style={styles.emptyState}>
@@ -779,7 +746,8 @@ export default function TaskScreen() {
         ) : null}
       </ScrollView>
 
-      <DateTimeFieldModal
+      <DatePickerSheet
+        mode="datetime"
         visible={openPicker === "start"}
         title={t("createTask.starts")}
         value={draft.startDate}
@@ -789,7 +757,8 @@ export default function TaskScreen() {
         onClose={() => setOpenPicker(null)}
       />
 
-      <DateTimeFieldModal
+      <DatePickerSheet
+        mode="datetime"
         visible={openPicker === "end"}
         title={t("createTask.ends")}
         value={draft.dueDate}
