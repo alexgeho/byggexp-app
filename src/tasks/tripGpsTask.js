@@ -8,6 +8,7 @@ import {
   TRIP_GPS_TASK,
   expireTripIfStale,
   feedTripFixes,
+  flushRouteEvents,
   stopOwnTripStream,
 } from "../utils/tripGpsState";
 
@@ -47,7 +48,10 @@ TaskManager.defineTask(TRIP_GPS_TASK, handleTripGpsUpdate);
 // A trip forgotten in the car ends itself after 12 h — checked at launch and
 // every time the app comes to the foreground, as well as in the stream.
 const expireOnForeground = (status) => {
-  if (status === "active") void expireTripIfStale().catch(() => {});
+  if (status !== "active") return;
+  void expireTripIfStale().catch(() => {});
+  // Route control: events that couldn't be sent from the background.
+  void flushRouteEvents().catch(() => {});
 };
 expireOnForeground("active");
 AppState.addEventListener?.("change", expireOnForeground);

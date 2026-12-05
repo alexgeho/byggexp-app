@@ -1656,7 +1656,7 @@
     "measured": "GPS: {{km}} km",
     "introTitle": "Brauciens ar GPS",
     "introKm": "Tālrunis skaita kilometrus, kamēr jūs braucat – arī ar bloķētu ekrānu vai kad izmantojat citas lietotnes.",
-    "introRoute": "Maršruts netiek saglabāts. Žurnālā nonāk tikai km un brauciena sākuma un beigu adrese.",
+    "introRoute": "Maršruts netiek saglabāts. Žurnālā nonāk tikai km un brauciena sākuma un beigu adrese. Ja braucienam ir plānots maršruts, vadītājs tiek informēts, kad no tā novirzāties.",
     "introStop": "Kad esat galā, nospiediet «Beigt braucienu». Aizpildiet mērķi un saglabājiet kā parasti.",
     "introContinue": "Turpināt",
     "deniedTitle": "Atrašanās vietas piekļuve ir izslēgta",
@@ -1671,7 +1671,9 @@
     "savedForOther": "Brauciens saglabāts maiņai {{date}}.",
     "waiting": "{{count}} GPS braucieni gaida – ne vairāk kā 20 braucienu dienā.",
     "homeSaved": "Brauciens saglabāts · {{km}} km. Tas ir dienas atskaitē.",
-    "homeStart": "Sākt braucienu"
+    "homeStart": "Sākt braucienu",
+    "offRoute": "Ārpus maršruta — vadītājs tiek informēts",
+    "serviceBodyRoute": "ByggExp skaita kilometrus un seko plānotajam maršrutam."
   },
   "supplierInvoices": {
     "fromFortnox": "No Fortnox",
@@ -1862,6 +1864,9 @@
     "tripsCount_many": "{{count}} braucieni",
     "newTrip": "Jauns brauciens",
     "myTrips": "Mani braucieni",
-    "exportTitle": "Eksportēt braucienu žurnālu"
+    "exportTitle": "Eksportēt braucienu žurnālu",
+    "routeFrom": "No",
+    "routeTo": "Uz",
+    "routeCorridor": "Pieļaujamā novirze"
   }
 }

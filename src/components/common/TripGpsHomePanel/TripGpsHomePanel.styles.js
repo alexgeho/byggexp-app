@@ -22,4 +22,17 @@ export const styles = StyleSheet.create({
   kmIdle: {
     opacity: 0.5,
   },
+  // Off the planned route (owner 05.12): one line under the time, a pill so
+  // it reads on the blue home.
+  offRoute: {
+    marginTop: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 999,
+    overflow: "hidden",
+    backgroundColor: "rgba(255,255,255,0.22)",
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "600",
+  },
 });

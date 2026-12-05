@@ -1673,7 +1673,7 @@
     "measured": "GPS: {{km}} km",
     "introTitle": "Przejazd z GPS",
     "introKm": "Telefon liczy kilometry podczas jazdy – także przy zablokowanym ekranie lub gdy używasz innych aplikacji.",
-    "introRoute": "Trasa nie jest zapisywana. Do ewidencji trafiają tylko km oraz adresy początku i końca przejazdu.",
+    "introRoute": "Trasa nie jest zapisywana. Do ewidencji trafiają tylko km oraz adresy początku i końca przejazdu. Jeśli przejazd ma zaplanowaną trasę, szef zostanie powiadomiony, gdy z niej zjedziesz.",
     "introStop": "Po dojechaniu naciśnij «Zakończ przejazd». Uzupełnij cel i zapisz jak zwykle.",
     "introContinue": "Dalej",
     "deniedTitle": "Dostęp do lokalizacji jest wyłączony",
@@ -1688,7 +1688,9 @@
     "savedForOther": "Przejazd zapisano na zmianie {{date}}.",
     "waiting": "{{count}} przejazdów GPS czeka – maks. 20 przejazdów dziennie.",
     "homeSaved": "Trasa zapisana · {{km}} km. Znajdziesz ją w raporcie dnia.",
-    "homeStart": "Rozpocznij trasę"
+    "homeStart": "Rozpocznij trasę",
+    "offRoute": "Poza trasą — szef zostanie powiadomiony",
+    "serviceBodyRoute": "ByggExp liczy kilometry i śledzi zaplanowaną trasę."
   },
   "supplierInvoices": {
     "fromFortnox": "Z Fortnox",
@@ -1883,6 +1885,9 @@
     "tripsCount_many": "{{count}} tras",
     "newTrip": "Nowa trasa",
     "myTrips": "Moje trasy",
-    "exportTitle": "Eksportuj kilometrówkę"
+    "exportTitle": "Eksportuj kilometrówkę",
+    "routeFrom": "Skąd",
+    "routeTo": "Dokąd",
+    "routeCorridor": "Dopuszczalne odchylenie"
   }
 }

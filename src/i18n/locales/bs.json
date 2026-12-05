@@ -1658,7 +1658,7 @@
     "measured": "GPS: {{km}} km",
     "introTitle": "Vožnja s GPS-om",
     "introKm": "Telefon broji kilometre dok vozite – i kada je ekran zaključan ili koristite druge aplikacije.",
-    "introRoute": "Ruta se ne čuva. U knjigu vožnje idu samo km i adrese početka i kraja vožnje.",
+    "introRoute": "Ruta se ne čuva. U knjigu vožnje idu samo km i adrese početka i kraja vožnje. Ako vožnja ima planiranu rutu, šef će biti obaviješten kada je napustite.",
     "introStop": "Kada stignete, dodirnite «Završi vožnju». Upišite svrhu i sačuvajte kao i obično.",
     "introContinue": "Nastavi",
     "deniedTitle": "Pristup lokaciji je isključen",
@@ -1673,7 +1673,9 @@
     "savedForOther": "Vožnja je sačuvana na smjeni {{date}}.",
     "waiting": "{{count}} GPS vožnji čeka – najviše 20 vožnji dnevno.",
     "homeSaved": "Vožnja sačuvana · {{km}} km. Naći ćeš je u dnevnom izvještaju.",
-    "homeStart": "Počni vožnju"
+    "homeStart": "Počni vožnju",
+    "offRoute": "Van rute — šef je obaviješten",
+    "serviceBodyRoute": "ByggExp broji kilometre i prati planiranu rutu."
   },
   "supplierInvoices": {
     "fromFortnox": "Iz Fortnoxa",
@@ -1863,6 +1865,9 @@
     "tripsCount_many": "{{count}} vožnji",
     "newTrip": "Nova vožnja",
     "myTrips": "Moje vožnje",
-    "exportTitle": "Izvezi putni dnevnik"
+    "exportTitle": "Izvezi putni dnevnik",
+    "routeFrom": "Od",
+    "routeTo": "Do",
+    "routeCorridor": "Dozvoljeno odstupanje"
   }
 }

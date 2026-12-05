@@ -21,6 +21,9 @@ jest.mock("react-i18next", () => ({
   }),
 }));
 jest.mock("@react-navigation/native", () => ({ useIsFocused: () => true }));
+jest.mock("../../../../services/project.service", () => ({
+  projectService: { getById: jest.fn() },
+}));
 jest.mock("../../../../utils/dateLocale", () => ({
   isoDate: () => "2026-12-03",
 }));
@@ -89,8 +92,8 @@ const fireEvent = {
 };
 
 // Home as it uses the hook: the km where the timer is, one round button.
-function Harness({ shift, onEnded }) {
-  const trip = useHomeTrip(shift, { onEnded });
+function Harness({ shift, onEnded, project = null }) {
+  const trip = useHomeTrip(shift, { onEnded, project });
   return (
     <>
       {trip.available ? (
@@ -144,6 +147,7 @@ describe("Körjournal on home («Resa» order)", () => {
     expect(tripGps.startTripGps).toHaveBeenCalledWith({
       shiftId: null,
       shiftDate: "2026-12-03",
+      project: null,
     });
     expect(screen.getByTestId("trip-home-end")).toBeTruthy();
     expect(screen.getByText("running")).toBeTruthy();
@@ -167,6 +171,7 @@ describe("Körjournal on home («Resa» order)", () => {
     expect(tripGps.startTripGps).toHaveBeenCalledWith({
       shiftId: "s1",
       shiftDate: "2026-12-03",
+      project: null,
     });
   });
 
@@ -183,5 +188,38 @@ describe("Körjournal on home («Resa» order)", () => {
     expect(onEnded).toHaveBeenCalledWith(entry);
     expect(screen.getByText("idle")).toBeTruthy();
     expect(screen.queryByTestId("trip-home-km")).toBeNull();
+  });
+
+  it("off the planned route: one line says the boss is told (owner 05.12)", async () => {
+    tripGps.getRunningTrip.mockResolvedValue({
+      totalMeters: 3400,
+      route: { outside: true },
+    });
+    const screen = render(<Harness shift={null} />);
+    await flush();
+    expect(screen.getByTestId("trip-home-off-route")).toBeTruthy();
+    expect(screen.getByText("tripGps.offRoute")).toBeTruthy();
+  });
+
+  it("a trip order is read fresh when the trip starts", async () => {
+    const projectService =
+      require("../../../../services/project.service").projectService;
+    const fresh = { _id: "p1", orderType: "trip", tripRoute: { points: [] } };
+    projectService.getById.mockResolvedValue(fresh);
+    tripGps.getRunningTrip.mockResolvedValue(null);
+    tripGps.startTripGps.mockResolvedValue({ totalMeters: 0 });
+    const screen = render(
+      <Harness
+        shift={{ tripsGps: true }}
+        project={{ _id: "p1", orderType: "trip" }}
+      />,
+    );
+    await flush();
+    await fireEvent.press(screen.getByTestId("trip-home-start"));
+    await flush();
+    expect(projectService.getById).toHaveBeenCalledWith("p1");
+    expect(tripGps.startTripGps).toHaveBeenCalledWith(
+      expect.objectContaining({ project: fresh }),
+    );
   });
 });

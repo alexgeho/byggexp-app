@@ -80,6 +80,8 @@ export const tripsForSave = (trips = []) =>
         out.gpsKm = round1(trip.gpsKm);
         out.startedAt = trip.startedAt || null;
         out.endedAt = trip.endedAt || null;
+        // Route control (owner 05.12): the part driven off the planned route.
+        if (trip.deviation) out.deviation = trip.deviation;
       }
       return out;
     });
@@ -125,6 +127,7 @@ export const tripsToForm = (
           gpsKm: round1(trip.gpsKm),
           startedAt: trip.startedAt || null,
           endedAt: trip.endedAt || null,
+          deviation: trip.deviation || null,
         }
       : MANUAL),
   }));
@@ -153,6 +156,7 @@ export const newGpsTrip = ({
   startedAt = null,
   endedAt = null,
   purpose = "",
+  deviation = null,
 } = {}) => {
   const measured = gpsKm !== null && gpsKm !== undefined;
   return {
@@ -165,7 +169,13 @@ export const newGpsTrip = ({
     odometerStart: "",
     odometerEnd: "",
     ...(measured
-      ? { source: "gps", gpsKm: round1(gpsKm), startedAt, endedAt }
+      ? {
+          source: "gps",
+          gpsKm: round1(gpsKm),
+          startedAt,
+          endedAt,
+          deviation: deviation || null,
+        }
       : MANUAL),
   };
 };

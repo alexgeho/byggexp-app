@@ -1639,7 +1639,7 @@
     "measured": "GPS: {{km}} km",
     "introTitle": "Sõit GPS-iga",
     "introKm": "Telefon loeb sõidu ajal kilomeetreid – ka lukus ekraaniga või kui kasutad teisi rakendusi.",
-    "introRoute": "Marsruuti ei salvestata. Sõidupäevikusse lähevad ainult km ning sõidu algus- ja lõpuaadress.",
+    "introRoute": "Marsruuti ei salvestata. Sõidupäevikusse lähevad ainult km ning sõidu algus- ja lõpuaadress. Kui sõidul on planeeritud marsruut, teavitatakse juhti, kui sellelt lahkud.",
     "introStop": "Vajuta «Lõpeta sõit», kui oled kohal. Täida eesmärk ja salvesta nagu tavaliselt.",
     "introContinue": "Jätka",
     "deniedTitle": "Asukohaluba on välja lülitatud",
@@ -1654,7 +1654,9 @@
     "savedForOther": "Sõit salvestati vahetusele {{date}}.",
     "waiting": "{{count}} GPS-sõitu ootab – kuni 20 sõitu päevas.",
     "homeSaved": "Sõit salvestatud · {{km}} km. Leiad selle päeva aruandest.",
-    "homeStart": "Alusta sõitu"
+    "homeStart": "Alusta sõitu",
+    "offRoute": "Marsruudilt väljas — juhti teavitatakse",
+    "serviceBodyRoute": "ByggExp loeb kilomeetreid ja jälgib planeeritud marsruuti."
   },
   "supplierInvoices": {
     "fromFortnox": "Fortnoxist",
@@ -1837,6 +1839,9 @@
     "manual": "Käsitsi",
     "newTrip": "Uus sõit",
     "myTrips": "Minu sõidud",
-    "exportTitle": "Ekspordi sõidupäevik"
+    "exportTitle": "Ekspordi sõidupäevik",
+    "routeFrom": "Kust",
+    "routeTo": "Kuhu",
+    "routeCorridor": "Lubatud kõrvalekalle"
   }
 }

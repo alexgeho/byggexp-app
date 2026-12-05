@@ -3,7 +3,9 @@ import * as Location from "expo-location";
 import { Platform } from "react-native";
 
 import i18n from "../i18n";
-import { addFixes, addressLabel, metersToKm } from "./tripDistance";
+import api from "../services/api";
+import { addFix, addressLabel, metersToKm } from "./tripDistance";
+import { routeDeviation, routeStep } from "./tripRoute";
 
 // Körjournal — the state of a GPS-measured trip («Starta resa (GPS)») and the
 // one place that decides which location stream feeds it.
@@ -21,7 +23,9 @@ import { addFixes, addressLabel, metersToKm } from "./tripDistance";
 // has its own stream there (the geofence uses region monitoring anyway).
 //
 // Kept in AsyncStorage: the total metres and the last accepted fix (+ the first
-// fix until the trip ends, for «Från»). The route is never stored.
+// fix until the trip ends, for «Från»). The route is never stored — except, on
+// a trip order with a planned route (route control, owner 05.12), the part
+// driven outside its corridor (utils/tripRoute).
 
 // Name is persisted by the OS task registry. Keep it stable.
 export const TRIP_GPS_TASK = "byggexp-trip-gps";
@@ -62,7 +66,7 @@ export const readTripState = async () => {
 const isStarted = (task) =>
   Location.hasStartedLocationUpdatesAsync(task).catch(() => false);
 
-const tripStreamOptions = () => ({
+const tripStreamOptions = (state) => ({
   accuracy: Location.Accuracy.High,
   distanceInterval: 25,
   deferredUpdatesInterval: 0,
@@ -73,10 +77,15 @@ const tripStreamOptions = () => ({
   foregroundService: {
     // Read at start time: the language may have changed since launch.
     notificationTitle: i18n.t("tripGps.serviceTitle", "Resa registreras"),
-    notificationBody: i18n.t(
-      "tripGps.serviceBody",
-      "ByggExp räknar kilometer för körjournalen. Rutten sparas inte.",
-    ),
+    notificationBody: state?.route
+      ? i18n.t(
+          "tripGps.serviceBodyRoute",
+          "ByggExp räknar kilometer och följer den planerade rutten.",
+        )
+      : i18n.t(
+          "tripGps.serviceBody",
+          "ByggExp räknar kilometer för körjournalen. Rutten sparas inte.",
+        ),
     notificationColor: "#052D50",
     killServiceOnDestroy: false,
   },
@@ -84,7 +93,10 @@ const tripStreamOptions = () => ({
 
 export const startOwnTripStream = async () => {
   if (await isStarted(TRIP_GPS_TASK)) return;
-  await Location.startLocationUpdatesAsync(TRIP_GPS_TASK, tripStreamOptions());
+  await Location.startLocationUpdatesAsync(
+    TRIP_GPS_TASK,
+    tripStreamOptions(await readTripState()),
+  );
 };
 
 export const stopOwnTripStream = async () => {
@@ -166,8 +178,14 @@ const finishLocked = async (
       gpsKm: simulated ? null : metersToKm(state.totalMeters),
       startedAt: state.startedAt,
       endedAt: endedAt.toISOString(),
+      ...(!simulated && state.route
+        ? { deviation: routeDeviation(state.route, endedAt) }
+        : {}),
     },
   };
+  // Leaving / coming back that never reached the server: one more try.
+  if (state.route?.pendingEvents?.length)
+    void sendRouteEvents(state.route.projectId, state.route.pendingEvents);
   await writeFinishedTrips([...(await readFinishedTrips()), entry]);
   return entry;
 };
@@ -213,11 +231,80 @@ export const feedTripFixes = (locations) =>
       return false;
     }
     if (!Array.isArray(locations) || !locations.length) return true;
-    const next = addFixes(state, locations);
+    const next = addFixesWithRoute(state, locations);
     if (next !== state)
       await AsyncStorage.setItem(TRIP_GPS_STATE_KEY, JSON.stringify(next));
+    if (next.route?.pendingEvents?.length) void flushRouteEvents();
     return true;
   }).catch(() => null);
+
+// --- Route control (owner 05.12) ------------------------------------------
+
+// Every accepted fix (the last point moved) is also checked against the
+// planned route, with the metres it added.
+export const addFixesWithRoute = (state, locations = []) =>
+  (Array.isArray(locations) ? locations : [])
+    .slice()
+    .sort((a, b) => Number(a?.timestamp) - Number(b?.timestamp))
+    .reduce((current, location) => {
+      const after = addFix(current, location);
+      if (!after?.route || !after.last || after.last === current.last)
+        return after;
+      const meters =
+        (Number(after.totalMeters) || 0) - (Number(current.totalMeters) || 0);
+      return { ...after, route: routeStep(after.route, after.last, meters) };
+    }, state);
+
+// POSTs the events; the ones the server got are returned. Never throws.
+const sendRouteEvents = async (projectId, events = []) => {
+  const sent = [];
+  for (const event of events) {
+    try {
+      await api.post("/shifts/trip-route-event", { projectId, ...event });
+      sent.push(event);
+    } catch (error) {
+      // 4xx: the server won't take it however often it's sent.
+      const status = Number(error?.response?.status);
+      if (status >= 400 && status < 500) sent.push(event);
+      else break;
+    }
+  }
+  return sent;
+};
+
+let flushing = false;
+// Sends the running trip's queued events and forgets the ones that arrived.
+// One flush at a time; the network call runs outside the state lock.
+export const flushRouteEvents = async () => {
+  if (flushing) return;
+  flushing = true;
+  try {
+    const state = await readTripState();
+    const route = state?.route;
+    if (!route?.pendingEvents?.length) return;
+    const sent = await sendRouteEvents(route.projectId, route.pendingEvents);
+    if (!sent.length) return;
+    await withTripState(async () => {
+      const current = await readTripState();
+      if (!current?.route) return;
+      const keys = new Set(sent.map((e) => `${e.type}|${e.at}`));
+      const pendingEvents = (current.route.pendingEvents || []).filter(
+        (e) => !keys.has(`${e.type}|${e.at}`),
+      );
+      await AsyncStorage.setItem(
+        TRIP_GPS_STATE_KEY,
+        JSON.stringify({
+          ...current,
+          route: { ...current.route, pendingEvents },
+        }),
+      );
+    });
+  } catch {
+    /* next fix tries again */
+  } finally {
+    flushing = false;
+  }
+};
 
 // --- Android hand-over hooks, called from backgroundGeofence -----------------
 

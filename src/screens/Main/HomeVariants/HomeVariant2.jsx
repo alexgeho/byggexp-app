@@ -322,6 +322,7 @@ export default function HomeVariant2() {
   // running trip quietly and home is the plain timer again.
   const homeTrip = useHomeTrip(currentShift, {
     onEnded: (entry) => handleTripEnded(entry),
+    project: selectedProject,
   });
   const tripOrder = isTripProject(selectedProject);
   const tripMode = homeTrip.available && tripOrder;

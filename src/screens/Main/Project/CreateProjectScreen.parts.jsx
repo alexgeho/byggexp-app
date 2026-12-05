@@ -226,48 +226,54 @@ export const LocationPickerModal = ({
               </Text>
 
               {/* Radius selector ABOVE the map so the on-screen keyboard can't
-                cover it (Android). */}
-              <View style={styles.activationAreaRow}>
-                <View style={styles.activationAreaTextWrap}>
-                  <Text style={styles.activationAreaTitle}>
-                    {t("createProject.activationArea")}
-                  </Text>
-                  <Text style={styles.activationAreaSubtitle}>
-                    {t("createProject.activationAreaHint")}
-                  </Text>
-                </View>
+                cover it (Android). Not for «Till» of a trip (no radius). */}
+              {setRadiusMeters ? (
+                <>
+                  <View style={styles.activationAreaRow}>
+                    <View style={styles.activationAreaTextWrap}>
+                      <Text style={styles.activationAreaTitle}>
+                        {t("createProject.activationArea")}
+                      </Text>
+                      <Text style={styles.activationAreaSubtitle}>
+                        {t("createProject.activationAreaHint")}
+                      </Text>
+                    </View>
 
-                <View style={styles.activationAreaBadge}>
-                  <Text style={styles.activationAreaBadgeText}>
-                    {t("createProject.metersShort", { meters: radiusMeters })}
-                  </Text>
-                </View>
-              </View>
+                    <View style={styles.activationAreaBadge}>
+                      <Text style={styles.activationAreaBadgeText}>
+                        {t("createProject.metersShort", {
+                          meters: radiusMeters,
+                        })}
+                      </Text>
+                    </View>
+                  </View>
 
-              {/* Custom PanResponder slider — claims the touch so the ScrollView
+                  {/* Custom PanResponder slider — claims the touch so the ScrollView
                 can't steal the horizontal drag on Android; big white knob with
                 an even all-around shadow. */}
-              <View style={styles.activationAreaSliderWrap}>
-                <RadiusSlider
-                  min={50}
-                  max={1500}
-                  step={50}
-                  value={radiusMeters}
-                  onChange={setRadiusMeters}
-                  onSlidingStart={() => {
-                    setIsSlidingRadius(true);
-                    Keyboard.dismiss();
-                  }}
-                  onSlidingComplete={() => setIsSlidingRadius(false)}
-                  minTrackColor={theme.colors.primary}
-                  maxTrackColor={onDark(
-                    theme.content,
-                    theme.content.divider,
-                    "rgba(5, 45, 80, 0.22)",
-                  )}
-                  thumbSize={44}
-                />
-              </View>
+                  <View style={styles.activationAreaSliderWrap}>
+                    <RadiusSlider
+                      min={50}
+                      max={1500}
+                      step={50}
+                      value={radiusMeters}
+                      onChange={setRadiusMeters}
+                      onSlidingStart={() => {
+                        setIsSlidingRadius(true);
+                        Keyboard.dismiss();
+                      }}
+                      onSlidingComplete={() => setIsSlidingRadius(false)}
+                      minTrackColor={theme.colors.primary}
+                      maxTrackColor={onDark(
+                        theme.content,
+                        theme.content.divider,
+                        "rgba(5, 45, 80, 0.22)",
+                      )}
+                      thumbSize={44}
+                    />
+                  </View>
+                </>
+              ) : null}
 
               <LocationMapPicker
                 latitude={selectedCoordinate?.latitude}

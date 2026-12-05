@@ -7,6 +7,7 @@ import useHiddenReportFields from "../../../hooks/useHiddenReportFields";
 import { isoDate } from "../../../utils/dateLocale";
 import { isTripsGpsSupported } from "../../../utils/tripsGpsSupport";
 import { formatDecimal } from "../../../utils/parseDecimal";
+import { projectService } from "../../../services/project.service";
 import {
   TRIP_GPS_SHIFT_STREAM_BUSY,
   getRunningTrip,
@@ -40,7 +41,9 @@ export const isTripProject = (project) => project?.orderType === "trip";
 // mileage), the running trip (picked up whenever home is in front: it runs on
 // when the app is closed), and `toggle` for the round button. `introSheet` is
 // the one-time explanation, rendered by home.
-export function useHomeTrip(shift, { onEnded } = {}) {
+// `project`: the order picked on home; its planned route (route control,
+// owner 05.12) is read fresh when the trip starts.
+export function useHomeTrip(shift, { onEnded, project = null } = {}) {
   const { t } = useTranslation();
   const hiddenReportFields = useHiddenReportFields();
   const showMileage = !hiddenReportFields.includes("mileage");
@@ -101,6 +104,7 @@ export function useHomeTrip(shift, { onEnded } = {}) {
         await startTripGps({
           shiftId: open ? shift.id : null,
           shiftDate: (open && shift.shiftDate) || isoDate(new Date()),
+          project: await freshProject(project),
         }),
       );
     } catch (error) {
@@ -164,6 +168,18 @@ export function useHomeTrip(shift, { onEnded } = {}) {
   };
 }
 
+// The order as the server has it now (its route may have been set since the
+// list was loaded); offline, the one picked on home.
+const freshProject = async (project) => {
+  const id = project?._id || project?.id;
+  if (!id || !isTripProject(project)) return project;
+  try {
+    return (await projectService.getById(id)) || project;
+  } catch {
+    return project;
+  }
+};
+
 const pad2 = (n) => String(n).padStart(2, "0");
 // 00:00:00 since the trip started.
 export const tripElapsed = (running, now = Date.now()) => {
@@ -177,8 +193,11 @@ export const tripElapsed = (running, now = Date.now()) => {
 };
 
 // Where the timer is on a «Resa» order: the km and, small under it, the time
-// of the trip (owner 03.12) — no labels. Both dimmed before the trip.
+// of the trip (owner 03.12) — no labels. Both dimmed before the trip. Off the
+// planned route, one line says so (route control, owner 05.12: the driver
+// knows the boss is told).
 export function TripGpsHomeKm({ running, textColor }) {
+  const { t } = useTranslation();
   const isRunning = Boolean(running);
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -202,6 +221,15 @@ export function TripGpsHomeKm({ running, textColor }) {
       >
         {tripElapsed(running, now)}
       </Text>
+      {running?.route?.outside ? (
+        <Text
+          style={styles.offRoute}
+          numberOfLines={1}
+          testID="trip-home-off-route"
+        >
+          {t("tripGps.offRoute")}
+        </Text>
+      ) : null}
     </View>
   );
 }

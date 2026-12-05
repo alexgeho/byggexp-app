@@ -1639,7 +1639,7 @@
     "measured": "GPS: {{km}} km",
     "introTitle": "Trip with GPS",
     "introKm": "The phone counts the kilometres while you drive – even with the screen locked or while you use other apps.",
-    "introRoute": "The route is not saved. Only the km and the addresses where the trip starts and ends go into the mileage log.",
+    "introRoute": "The route is not saved. Only the km and the addresses where the trip starts and ends go into the mileage log. If the trip has a planned route, your manager is notified when you leave it.",
     "introStop": "Tap «End trip» when you arrive. Fill in the purpose and save as usual.",
     "introContinue": "Continue",
     "deniedTitle": "Location access is off",
@@ -1654,7 +1654,9 @@
     "savedForOther": "The trip was saved on the shift of {{date}}.",
     "waiting": "{{count}} GPS trips waiting – max 20 trips per day.",
     "homeSaved": "Trip saved · {{km}} km. You’ll find it in the daily report.",
-    "homeStart": "Start trip"
+    "homeStart": "Start trip",
+    "offRoute": "Off the route — your manager is notified",
+    "serviceBodyRoute": "ByggExp counts kilometres and follows the planned route."
   },
   "supplierInvoices": {
     "fromFortnox": "From Fortnox",
@@ -1837,6 +1839,9 @@
     "manual": "Manual",
     "newTrip": "New trip",
     "myTrips": "My trips",
-    "exportTitle": "Export mileage log"
+    "exportTitle": "Export mileage log",
+    "routeFrom": "From",
+    "routeTo": "To",
+    "routeCorridor": "Allowed deviation"
   }
 }

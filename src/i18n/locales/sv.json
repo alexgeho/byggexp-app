@@ -1639,7 +1639,7 @@
     "measured": "GPS: {{km}} km",
     "introTitle": "Resa med GPS",
     "introKm": "Telefonen räknar kilometer medan du kör – även med låst skärm eller när du använder andra appar.",
-    "introRoute": "Rutten sparas inte. Bara antal km och adresserna där resan börjar och slutar hamnar i körjournalen.",
+    "introRoute": "Rutten sparas inte. Bara antal km och adresserna där resan börjar och slutar hamnar i körjournalen. Har resan en planerad rutt meddelas chefen om du lämnar den.",
     "introStop": "Tryck på «Avsluta resa» när du är framme. Du fyller i ärendet och sparar som vanligt.",
     "introContinue": "Fortsätt",
     "deniedTitle": "Platsåtkomst är avstängd",
@@ -1654,7 +1654,9 @@
     "savedForOther": "Resan sparades på passet {{date}}.",
     "waiting": "{{count}} GPS-resor väntar – max 20 resor per dag.",
     "homeSaved": "Resa sparad · {{km}} km. Den finns i Dagens rapport.",
-    "homeStart": "Starta resa"
+    "homeStart": "Starta resa",
+    "offRoute": "Utanför rutten — chefen meddelas",
+    "serviceBodyRoute": "ByggExp räknar kilometer och följer den planerade rutten."
   },
   "supplierInvoices": {
     "fromFortnox": "Från Fortnox",
@@ -1837,6 +1839,9 @@
     "manual": "Manuell",
     "newTrip": "Ny resa",
     "myTrips": "Mina resor",
-    "exportTitle": "Exportera körjournal"
+    "exportTitle": "Exportera körjournal",
+    "routeFrom": "Från",
+    "routeTo": "Till",
+    "routeCorridor": "Tillåten avvikelse"
   }
 }

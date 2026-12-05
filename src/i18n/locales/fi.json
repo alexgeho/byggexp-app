@@ -1639,7 +1639,7 @@
     "measured": "GPS: {{km}} km",
     "introTitle": "Matka GPS:llä",
     "introKm": "Puhelin laskee kilometrit ajaessasi – myös näytön ollessa lukittuna tai kun käytät muita sovelluksia.",
-    "introRoute": "Reittiä ei tallenneta. Ajopäiväkirjaan tallentuvat vain kilometrit sekä matkan alku- ja loppuosoite.",
+    "introRoute": "Reittiä ei tallenneta. Ajopäiväkirjaan tallentuvat vain kilometrit sekä matkan alku- ja loppuosoite. Jos matkalla on suunniteltu reitti, esimiehelle ilmoitetaan, kun poistut siltä.",
     "introStop": "Paina «Lopeta matka», kun olet perillä. Täytä tarkoitus ja tallenna tavalliseen tapaan.",
     "introContinue": "Jatka",
     "deniedTitle": "Sijaintilupa on pois päältä",
@@ -1654,7 +1654,9 @@
     "savedForOther": "Matka tallennettiin vuoroon {{date}}.",
     "waiting": "{{count}} GPS-matkaa odottaa – enintään 20 matkaa päivässä.",
     "homeSaved": "Matka tallennettu · {{km}} km. Löydät sen päivän raportista.",
-    "homeStart": "Aloita matka"
+    "homeStart": "Aloita matka",
+    "offRoute": "Reitiltä poikettu — esimiehelle ilmoitetaan",
+    "serviceBodyRoute": "ByggExp laskee kilometrit ja seuraa suunniteltua reittiä."
   },
   "supplierInvoices": {
     "fromFortnox": "Fortnoxista",
@@ -1837,6 +1839,9 @@
     "manual": "Käsin",
     "newTrip": "Uusi matka",
     "myTrips": "Omat matkat",
-    "exportTitle": "Vie ajopäiväkirja"
+    "exportTitle": "Vie ajopäiväkirja",
+    "routeFrom": "Mistä",
+    "routeTo": "Minne",
+    "routeCorridor": "Sallittu poikkeama"
   }
 }

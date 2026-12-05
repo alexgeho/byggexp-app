@@ -1639,7 +1639,7 @@
     "measured": "GPS: {{km}} km",
     "introTitle": "Tur med GPS",
     "introKm": "Telefonen teller kilometer mens du kjører – også med låst skjerm eller når du bruker andre apper.",
-    "introRoute": "Ruten lagres ikke. Bare antall km og adressene der turen starter og slutter havner i kjøreboken.",
+    "introRoute": "Ruten lagres ikke. Bare antall km og adressene der turen starter og slutter havner i kjøreboken. Har turen en planlagt rute, varsles sjefen hvis du forlater den.",
     "introStop": "Trykk «Avslutt tur» når du er fremme. Fyll inn ærendet og lagre som vanlig.",
     "introContinue": "Fortsett",
     "deniedTitle": "Posisjonstilgang er slått av",
@@ -1654,7 +1654,9 @@
     "savedForOther": "Turen ble lagret på skiftet {{date}}.",
     "waiting": "{{count}} GPS-turer venter – maks 20 turer per dag.",
     "homeSaved": "Tur lagret · {{km}} km. Du finner den i dagens rapport.",
-    "homeStart": "Start tur"
+    "homeStart": "Start tur",
+    "offRoute": "Utenfor ruten — sjefen varsles",
+    "serviceBodyRoute": "ByggExp teller kilometer og følger den planlagte ruten."
   },
   "supplierInvoices": {
     "fromFortnox": "Fra Fortnox",
@@ -1837,6 +1839,9 @@
     "manual": "Manuell",
     "newTrip": "Ny tur",
     "myTrips": "Mine turer",
-    "exportTitle": "Eksporter kjørebok"
+    "exportTitle": "Eksporter kjørebok",
+    "routeFrom": "Fra",
+    "routeTo": "Til",
+    "routeCorridor": "Tillatt avvik"
   }
 }

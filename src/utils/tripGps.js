@@ -4,6 +4,7 @@ import { Platform } from "react-native";
 
 import { SHIFT_LOCATION_TASK } from "../tasks/shiftLocationUpdatesTask";
 import { metersToKm } from "./tripDistance";
+import { routeFromProject } from "./tripRoute";
 import {
   SHIFT_STREAM_FEEDS_TRIPS,
   TRIP_GPS_STATE_KEY,
@@ -105,10 +106,17 @@ export const runningTripKm = (state) => metersToKm(state?.totalMeters);
 // One trip at a time: a running trip is returned as it is. On Android, while
 // the shift geofence stream runs the trip has no stream of its own — the
 // geofence task feeds it.
-export const startTripGps = ({ shiftId = null, shiftDate = null } = {}) =>
+// `project`: the trip order; with a planned route (project.tripRoute) the
+// trip is checked against it (route control, owner 05.12).
+export const startTripGps = ({
+  shiftId = null,
+  shiftDate = null,
+  project = null,
+} = {}) =>
   withTripState(async () => {
     const running = await readTripState();
     if (running) return running;
+    const route = routeFromProject(project);
     const state = {
       startedAt: new Date().toISOString(),
       shiftId,
@@ -116,6 +124,7 @@ export const startTripGps = ({ shiftId = null, shiftDate = null } = {}) =>
       totalMeters: 0,
       last: null,
       first: null,
+      ...(route ? { route } : {}),
     };
     await AsyncStorage.setItem(TRIP_GPS_STATE_KEY, JSON.stringify(state));
     try {

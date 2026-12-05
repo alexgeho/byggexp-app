@@ -1659,7 +1659,7 @@
     "measured": "GPS: {{km}} km",
     "introTitle": "Kelionė su GPS",
     "introKm": "Telefonas skaičiuoja kilometrus, kol važiuojate – net užrakinus ekraną ar naudojant kitas programėles.",
-    "introRoute": "Maršrutas nesaugomas. Į žurnalą patenka tik km ir kelionės pradžios bei pabaigos adresai.",
+    "introRoute": "Maršrutas nesaugomas. Į žurnalą patenka tik km ir kelionės pradžios bei pabaigos adresai. Jei kelionė turi suplanuotą maršrutą, vadovui pranešama, kai nuo jo nukrypstate.",
     "introStop": "Atvykę paspauskite «Baigti kelionę». Įrašykite tikslą ir išsaugokite kaip įprasta.",
     "introContinue": "Tęsti",
     "deniedTitle": "Vietos prieiga išjungta",
@@ -1674,7 +1674,9 @@
     "savedForOther": "Kelionė išsaugota pamainai {{date}}.",
     "waiting": "{{count}} GPS kelionės laukia – daugiausia 20 kelionių per dieną.",
     "homeSaved": "Kelionė išsaugota · {{km}} km. Ją rasite dienos ataskaitoje.",
-    "homeStart": "Pradėti kelionę"
+    "homeStart": "Pradėti kelionę",
+    "offRoute": "Ne maršrute — vadovui pranešama",
+    "serviceBodyRoute": "ByggExp skaičiuoja kilometrus ir seka suplanuotą maršrutą."
   },
   "supplierInvoices": {
     "fromFortnox": "Iš Fortnox",
@@ -1864,6 +1866,9 @@
     "tripsCount_many": "{{count}} kelionės",
     "newTrip": "Nauja kelionė",
     "myTrips": "Mano kelionės",
-    "exportTitle": "Eksportuoti kelionių žurnalą"
+    "exportTitle": "Eksportuoti kelionių žurnalą",
+    "routeFrom": "Iš",
+    "routeTo": "Į",
+    "routeCorridor": "Leistinas nukrypimas"
   }
 }

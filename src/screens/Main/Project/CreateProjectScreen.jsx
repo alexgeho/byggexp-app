@@ -62,6 +62,7 @@ import {
   LocationPickerModal,
   EconomySection,
 } from "./CreateProjectScreen.parts";
+import { isTripsRouteSupported } from "../../../utils/tripsGpsSupport";
 import {
   getDocumentTypeMeta,
   isImageDocument,
@@ -103,6 +104,16 @@ export default function CreateProjectScreen() {
     shiftLocationPolicy.maxDistanceMeters,
   );
   const [selectedCoordinate, setSelectedCoordinate] = useState(null);
+  // Route control on Ny resa (owner 05.12, variant A): «Till» and the allowed
+  // deviation; the order's location is «Från». Offered only when the server
+  // checks routes. pickerTarget says which address the picker is filling.
+  const [routeSupported, setRouteSupported] = useState(false);
+  const [toLocation, setToLocation] = useState("");
+  const [toCoordinate, setToCoordinate] = useState(null);
+  const [corridorKm, setCorridorKm] = useState("2");
+  const [pickerTarget, setPickerTarget] = useState("from");
+  const pickerTargetRef = useRef("from");
+  const routeFields = tripOrder && routeSupported;
   const [isLocationPickerVisible, setIsLocationPickerVisible] = useState(false);
   const [locationSearch, setLocationSearch] = useState("");
   const [isLocationLoading, setIsLocationLoading] = useState(false);
@@ -175,10 +186,26 @@ export default function CreateProjectScreen() {
   }, [isLitteraFocused, littera, litteraLabelAnim]);
 
   useEffect(() => {
+    if (!tripOrder) return undefined;
+    let active = true;
+    isTripsRouteSupported().then((value) => {
+      if (active) setRouteSupported(value);
+    });
+    return () => {
+      active = false;
+    };
+  }, [tripOrder]);
+
+  // A trip with «Till» is named «Från → Till».
+  useEffect(() => {
     if (useLocationAsName) {
-      setProjectName(location);
+      setProjectName(
+        routeFields && location && toLocation
+          ? `${location} → ${toLocation}`
+          : location,
+      );
     }
-  }, [useLocationAsName, location]);
+  }, [useLocationAsName, location, toLocation, routeFields]);
 
   const handleProjectNameFocus = useCallback(() => {
     setIsProjectNameFocused(true);
@@ -308,12 +335,14 @@ export default function CreateProjectScreen() {
 
   const closeLocationPicker = () => {
     setIsLocationPickerVisible(false);
-    setLocationSearch(location);
+    setLocationSearch(pickerTargetRef.current === "to" ? toLocation : location);
     clearLocationSuggestions();
   };
 
   const confirmLocationPickerSelection = () => {
-    if (!selectedCoordinate) {
+    const picked =
+      pickerTargetRef.current === "to" ? toCoordinate : selectedCoordinate;
+    if (!picked) {
       Alert.alert(
         t("createProject.locationRequiredTitle"),
         t("createProject.locationRequiredMessage"),
@@ -339,10 +368,13 @@ export default function CreateProjectScreen() {
     longitude,
     resolvedAddressText,
   ) => {
-    setSelectedCoordinate({ latitude, longitude });
+    const toTarget = pickerTargetRef.current === "to";
+    const setCoordinate = toTarget ? setToCoordinate : setSelectedCoordinate;
+    const setAddress = toTarget ? setToLocation : setLocation;
+    setCoordinate({ latitude, longitude });
 
     if (resolvedAddressText) {
-      setLocation(resolvedAddressText);
+      setAddress(resolvedAddressText);
       setLocationSearch(resolvedAddressText);
       cacheAddress(latitude, longitude, resolvedAddressText);
       return;
@@ -350,13 +382,13 @@ export default function CreateProjectScreen() {
 
     const resolvedAddress = await resolveAddress(latitude, longitude);
     if (resolvedAddress) {
-      setLocation(resolvedAddress);
+      setAddress(resolvedAddress);
       setLocationSearch(resolvedAddress);
       return;
     }
 
     const fallbackAddress = `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
-    setLocation(fallbackAddress);
+    setAddress(fallbackAddress);
     setLocationSearch(fallbackAddress);
   };
 
@@ -367,8 +399,11 @@ export default function CreateProjectScreen() {
     await applyResolvedLocation(latitude, longitude);
   };
 
-  const openLocationPicker = () => {
-    setLocationSearch(location);
+  const openLocationPicker = (target = "from") => {
+    const which = target === "to" ? "to" : "from";
+    pickerTargetRef.current = which;
+    setPickerTarget(which);
+    setLocationSearch(which === "to" ? toLocation : location);
     clearLocationSuggestions();
     setIsLocationPickerVisible(true);
   };
@@ -424,6 +459,16 @@ export default function CreateProjectScreen() {
       projectData.append("name", projectName);
       projectData.append("status", "planning");
       if (tripOrder) projectData.append("orderType", "trip");
+      // Route control: the server computes the road Från → Till.
+      if (routeFields && toCoordinate && selectedCoordinate) {
+        projectData.append("tripToLocation", toLocation);
+        projectData.append("tripToLatitude", String(toCoordinate.latitude));
+        projectData.append("tripToLongitude", String(toCoordinate.longitude));
+        projectData.append(
+          "tripCorridorKm",
+          String(corridorKm || "2").replace(",", "."),
+        );
+      }
 
       if (location) {
         projectData.append("location", location);
@@ -607,7 +652,7 @@ export default function CreateProjectScreen() {
           <View style={styles.groupCard}>
             <TouchableOpacity
               style={[styles.locationField, styles.groupedField]}
-              onPress={openLocationPicker}
+              onPress={() => openLocationPicker("from")}
               activeOpacity={0.85}
             >
               <View style={styles.locationFieldContent}>
@@ -620,7 +665,10 @@ export default function CreateProjectScreen() {
                       : styles.locationFieldPlaceholder,
                   ]}
                 >
-                  {location || t("createProject.location")}
+                  {location ||
+                    (routeFields
+                      ? t("korjournal.routeFrom")
+                      : t("createProject.location"))}
                 </Text>
               </View>
               <Icon
@@ -631,6 +679,62 @@ export default function CreateProjectScreen() {
             </TouchableOpacity>
 
             <View style={styles.rowSep} />
+
+            {routeFields ? (
+              <>
+                <TouchableOpacity
+                  style={[styles.locationField, styles.groupedField]}
+                  onPress={() => openLocationPicker("to")}
+                  activeOpacity={0.85}
+                  testID="trip-route-to"
+                >
+                  <View style={styles.locationFieldContent}>
+                    <Text
+                      numberOfLines={1}
+                      style={[
+                        styles.locationFieldText,
+                        toLocation
+                          ? styles.locationFieldValue
+                          : styles.locationFieldPlaceholder,
+                      ]}
+                    >
+                      {toLocation || t("korjournal.routeTo")}
+                    </Text>
+                  </View>
+                  <Icon
+                    name="chevron-right"
+                    size={18}
+                    color={theme.content.textPrimary}
+                  />
+                </TouchableOpacity>
+
+                <View style={styles.rowSep} />
+
+                {toLocation ? (
+                  <>
+                    <View style={[styles.switchField, styles.groupedField]}>
+                      <Text style={styles.switchLabel}>
+                        {t("korjournal.routeCorridor")}
+                      </Text>
+                      <TextInput
+                        style={styles.corridorInput}
+                        value={corridorKm}
+                        onChangeText={(value) =>
+                          setCorridorKm(value.replace(/[^0-9.,]/g, ""))
+                        }
+                        keyboardType="decimal-pad"
+                        selectTextOnFocus
+                        maxLength={4}
+                        testID="trip-route-corridor"
+                      />
+                      <Text style={styles.corridorUnit}>km</Text>
+                    </View>
+
+                    <View style={styles.rowSep} />
+                  </>
+                ) : null}
+              </>
+            ) : null}
 
             <View style={[styles.switchField, styles.groupedField]}>
               <Text style={styles.switchLabel}>
@@ -1208,10 +1312,12 @@ export default function CreateProjectScreen() {
         isSearchLoading={isLocationSearchLoading}
         suggestions={locationSuggestions}
         onSelectSuggestion={handleSelectLocationSuggestion}
-        location={location}
-        radiusMeters={locationRadiusMeters}
-        setRadiusMeters={setLocationRadiusMeters}
-        selectedCoordinate={selectedCoordinate}
+        location={pickerTarget === "to" ? toLocation : location}
+        radiusMeters={pickerTarget === "to" ? 0 : locationRadiusMeters}
+        setRadiusMeters={pickerTarget === "to" ? null : setLocationRadiusMeters}
+        selectedCoordinate={
+          pickerTarget === "to" ? toCoordinate : selectedCoordinate
+        }
         onPickCoordinate={handlePickMapCoordinate}
         onConfirm={confirmLocationPickerSelection}
       />

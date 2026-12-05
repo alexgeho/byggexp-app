@@ -31,6 +31,10 @@ jest.mock("../../tasks/shiftLocationUpdatesTask", () => ({
   SHIFT_LOCATION_TASK: "byggexp-shift-location",
 }));
 jest.mock("../../i18n", () => ({ t: (key) => key }));
+jest.mock("../../services/api", () => ({
+  __esModule: true,
+  default: { post: jest.fn(async () => ({ data: {} })) },
+}));
 
 const TRIP = "byggexp-trip-gps";
 const SHIFT = "byggexp-shift-location";
@@ -45,6 +49,7 @@ const load = (os) => {
       Location: require("expo-location"),
       tripGps: require("../tripGps"),
       state: require("../tripGpsState"),
+      api: require("../../services/api").default,
     };
   });
   return modules;
@@ -274,5 +279,67 @@ describe("tripGpsState — Android hand-over hooks and logout", () => {
     expect(await tripGps.getRunningTrip()).toBeNull();
     expect(await tripGps.finishedTripsForShift("s1")).toEqual([]);
     expect(Location.stopLocationUpdatesAsync).toHaveBeenCalledWith(TRIP);
+  });
+});
+
+describe("tripGps — route control (owner 05.12)", () => {
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    await AsyncStorage.clear();
+  });
+
+  // Road straight north along longitude 13; 0.05° east ≈ 3 km off.
+  const project = {
+    _id: "p1",
+    orderType: "trip",
+    tripRoute: {
+      corridorKm: 2,
+      points: [
+        [55.6, 13],
+        [55.8, 13],
+      ],
+    },
+  };
+  const off = (latitude, seconds) => ({
+    coords: { latitude, longitude: 13.05, accuracy: 5 },
+    timestamp: Date.now() + seconds * 1000,
+  });
+
+  it("leaving the corridor is sent to the server and kept on the trip", async () => {
+    const { tripGps, state, api } = load("ios");
+    await tripGps.startTripGps({
+      shiftId: "s1",
+      shiftDate: "2026-12-05",
+      project,
+    });
+    await state.feedTripFixes([fix(55.6, 1), fix(55.62, 60)]);
+    await state.feedTripFixes([
+      off(55.63, 120),
+      off(55.64, 180),
+      off(55.66, 300),
+    ]);
+    for (let i = 0; i < 5; i += 1) await new Promise((r) => setTimeout(r, 0));
+    const running = await state.readTripState();
+    expect(running.route.outside).toBe(true);
+    expect(api.post).toHaveBeenCalledWith(
+      "/shifts/trip-route-event",
+      expect.objectContaining({ projectId: "p1", type: "left" }),
+    );
+    const entry = await tripGps.stopTripGps();
+    expect(entry.trip.deviation.km).toBeGreaterThan(0);
+    expect(entry.trip.deviation.points.length).toBeGreaterThan(0);
+  });
+
+  it("a trip order without a route is measured as before", async () => {
+    const { tripGps, state } = load("ios");
+    await tripGps.startTripGps({
+      shiftId: "s1",
+      shiftDate: "2026-12-05",
+      project: { _id: "p2", orderType: "trip" },
+    });
+    await state.feedTripFixes([fix(55.6, 1), off(55.7, 600)]);
+    const entry = await tripGps.stopTripGps();
+    expect(entry.trip.deviation).toBeUndefined();
+    expect(JSON.stringify(entry)).not.toMatch(/latitude/);
   });
 });

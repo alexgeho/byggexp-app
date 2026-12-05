@@ -179,6 +179,22 @@ export const createStyles = (c) =>
       flex: 1,
       marginRight: 12,
     },
+    // Ny resa: the allowed deviation from the route, km (owner 05.12).
+    corridorInput: {
+      minWidth: 56,
+      height: 40,
+      paddingHorizontal: 12,
+      borderRadius: 12,
+      backgroundColor: c.background,
+      color: c.textPrimary,
+      fontSize: 16,
+      textAlign: "right",
+    },
+    corridorUnit: {
+      marginLeft: 8,
+      color: c.textPrimary,
+      fontSize: 16,
+    },
     switchControl: {
       // No fixed frame: iOS draws the switch at its own size and a frame that
       // disagrees with it pushed the control out past the card's padding —
