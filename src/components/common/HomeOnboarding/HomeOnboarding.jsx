@@ -385,7 +385,6 @@ export function HomeOnboarding({
       >
         <Pressable style={styles.sheetBackdrop} onPress={closeSheet}>
           <Pressable style={styles.sheet} onPress={() => {}}>
-            <View style={styles.sheetHandle} />
 
             {guide ? (
               <>

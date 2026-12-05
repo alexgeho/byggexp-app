@@ -1184,7 +1184,6 @@ export default function CreateTaskScreen() {
             onPress={closeNotificationsSheet}
           />
           <SheetView style={styles.sheetCard}>
-            <View style={styles.sheetHandle} />
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>
                 {t("createTask.notificationsLabel")}

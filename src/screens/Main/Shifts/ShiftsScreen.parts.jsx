@@ -348,7 +348,6 @@ export function ExportSheet({
     >
       <Pressable style={sheetStyles.backdrop} onPress={onClose} />
       <Animated.View style={[sheetStyles.container, sheetEnter]}>
-        <View style={styles.handleIndicator} />
         <View style={styles.bottomSheetContent}>
           <View style={styles.exportSheetBody}>
             <Text

@@ -1050,13 +1050,6 @@ export const createStyles = (c) =>
       borderTopLeftRadius: 28,
       borderTopRightRadius: 28,
     },
-    handleIndicator: {
-      alignSelf: "center",
-      backgroundColor: onDark(c, c.divider, "#CCCCCC"),
-      width: 40,
-      height: 4,
-      borderRadius: 2,
-    },
     bottomSheetContent: {
       paddingHorizontal: 20,
       paddingTop: 12,

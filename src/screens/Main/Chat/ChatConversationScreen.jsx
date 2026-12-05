@@ -690,7 +690,6 @@ export default function ChatConversationScreen({ variant }) {
             },
           ]}
         >
-          <View style={styles.sheetHandle} />
           <Text style={styles.sheetTitle}>{t("chat.attachTitle")}</Text>
           <View style={styles.sheetCard}>
             <TouchableOpacity
@@ -756,7 +755,6 @@ export default function ChatConversationScreen({ variant }) {
           onPress={() => setReportTarget(null)}
         />
         <View style={styles.sheet}>
-          <View style={styles.sheetHandle} />
           <Text style={styles.sheetTitle}>
             {t("moderation.reportReasonTitle")}
           </Text>

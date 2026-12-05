@@ -316,14 +316,6 @@ export const createStyles = (c) => {
       paddingTop: 10,
       paddingBottom: 36,
     },
-    sheetHandle: {
-      alignSelf: "center",
-      width: 40,
-      height: 5,
-      borderRadius: 999,
-      backgroundColor: onDark(c, c.divider, "rgba(5, 45, 80, 0.18)"),
-      marginBottom: 14,
-    },
     sheetTitle: {
       textAlign: "center",
       fontSize: 13,

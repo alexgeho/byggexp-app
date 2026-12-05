@@ -250,14 +250,6 @@ export function createStyles(theme, onDark = false) {
       paddingBottom: 34,
       gap: 6,
     },
-    sheetHandle: {
-      alignSelf: "center",
-      width: 40,
-      height: 4,
-      borderRadius: 999,
-      backgroundColor: c.border,
-      marginBottom: 10,
-    },
     sheetTitle: {
       color: c.textPrimary,
       fontSize: 17,

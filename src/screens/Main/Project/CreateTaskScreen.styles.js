@@ -418,14 +418,6 @@ export const createStyles = (c) =>
       paddingTop: 10,
       paddingBottom: 24,
     },
-    sheetHandle: {
-      width: 42,
-      height: 5,
-      borderRadius: 999,
-      backgroundColor: onDark(c, c.divider, "rgba(5, 45, 80, 0.22)"),
-      alignSelf: "center",
-      marginBottom: 12,
-    },
     sheetHeader: {
       minHeight: 44,
       flexDirection: "row",
