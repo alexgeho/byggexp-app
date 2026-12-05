@@ -341,3 +341,4 @@ New client, New invoice, New offer (+ строки счёта, итоги, ни�
 - Широкая кнопка действия — только `ui/Button`; своих синих нет.
 - Офферты и счета — `ListCard` (клиент + Badge; сумма · срок; номер · Fortnox). Артикул — `ArticleListCard`, выбор — `PickerSheet`.
 - Тип клиента (Företag/Privatperson) — `ChoiceChips` и в форме «Ny klient», и в листе «Ny kund».
+- Человек в карточке списка — имя и первая буква фамилии с точкой («Roger E.», `shortPersonName`); бейдж статуса — в строке имени, две строки под ним на всю ширину карточки (владелец 05.12).

@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Badge } from "../ui/Badge";
 import { Avatar } from "../ui/Avatar";
+import { shortPersonName } from "../../../utils/personName";
 import { radius, spacing, fontSize } from "../../../theme/tokens";
 import { useTheme } from "../../../theme/ThemeContext";
 
@@ -56,13 +57,23 @@ const PersonListItemComponent = ({
             style={[styles.rowName, selected && styles.rowTextOnSel]}
             numberOfLines={1}
           >
-            {person.name || "—"}
+            {shortPersonName(person.name) || "—"}
             {timeAgo ? (
               <Text style={[styles.rowTime, selected && styles.rowTimeOnSel]}>
                 {`  •  ${timeAgo}`}
               </Text>
             ) : null}
           </Text>
+          {/* The status badge sits in the name row, so the two lines under it
+              use the card's full width (owner 05.12). Selection is shown by
+              the whole card turning blue (rowSelected). */}
+          {statusBadge ? (
+            <Badge
+              label={statusBadge.label}
+              backgroundColor={statusBadge.backgroundColor}
+              color={statusBadge.color}
+            />
+          ) : null}
         </View>
         {subtitle ? (
           <View style={styles.previewRow}>
@@ -90,18 +101,6 @@ const PersonListItemComponent = ({
         ) : null}
       </View>
 
-      {/* Trailing: status badge on top. Selection is shown by the whole card
-          turning blue (rowSelected) — no radio, matching the Figma design.
-          Unread is shown by the dot after the preview, not a numbered badge. */}
-      <View style={styles.rowRight}>
-        {statusBadge ? (
-          <Badge
-            label={statusBadge.label}
-            backgroundColor={statusBadge.backgroundColor}
-            color={statusBadge.color}
-          />
-        ) : null}
-      </View>
     </TouchableOpacity>
   );
 };
@@ -126,12 +125,6 @@ const createStyles = (c) =>
       padding: 20,
       marginBottom: spacing.sm + 2,
     },
-    rowRight: {
-      alignSelf: "flex-start",
-      alignItems: "flex-end",
-      justifyContent: "flex-start",
-      gap: spacing.lg,
-    },
     rowSelected: {
       backgroundColor: "rgba(12, 119, 253, 0.6)",
       borderColor: "rgba(12, 119, 253, 0.6)",
@@ -144,8 +137,13 @@ const createStyles = (c) =>
     },
     nameRow: {
       minHeight: 28,
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: 8,
     },
     rowName: {
+      flex: 1,
+      flexShrink: 1,
       color: c.textPrimary,
       fontSize: fontSize.title,
       fontWeight: "500",
