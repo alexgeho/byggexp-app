@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { useFocusEffect } from "@react-navigation/native";
 
 import { Screen } from "../../../components/common/Screen/Screen";
+import { BottomBar } from "../../../components/common/BottomBar/BottomBar";
 import { Badge } from "../../../components/common/ui";
 import { PeriodSheet } from "../../../components/common/PeriodSheet/PeriodSheet";
 import AuthContext from "../../../contexts/AuthContext";
@@ -288,23 +289,7 @@ export default function KorjournalScreen({ navigation }) {
               <Icon name="check" size={24} color="#FFFFFF" />
             )}
           />
-        ) : (
-          <TouchableOpacity
-            style={styles.headerButton}
-            onPress={download}
-            disabled={downloading}
-            activeOpacity={0.85}
-            accessibilityRole="button"
-            accessibilityLabel={t("korjournal.download")}
-            testID="korjournal-download"
-          >
-            {downloading ? (
-              <ActivityIndicator color={textColor} />
-            ) : (
-              <Icon name="download" size={20} color={textColor} />
-            )}
-          </TouchableOpacity>
-        )
+        ) : null
       }
     >
       <ScrollView contentContainerStyle={styles.content}>
@@ -504,6 +489,22 @@ export default function KorjournalScreen({ navigation }) {
         onClear={() => setHoursEntry(null)}
         styles={shiftStyles}
         t={t}
+      />
+      {/* The same bottom as Arbetspass (owner 05.12): home · menu and the
+          round button — here the download. Hidden while typing. */}
+      <BottomBar
+        onLeftPress={() => navigation.navigate("Main")}
+        onRightPress={() => navigation.navigate("Menu")}
+        showAddButton={!typing}
+        addDisabled={downloading}
+        renderAddContent={() =>
+          downloading ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <Icon name="download" size={26} color="#FFFFFF" />
+          )
+        }
+        onAddPress={download}
       />
       <PeriodSheet
         visible={sheetOpen}
