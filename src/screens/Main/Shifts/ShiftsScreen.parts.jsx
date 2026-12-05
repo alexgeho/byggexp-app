@@ -361,9 +361,6 @@ export function ExportSheet({
               options={[
                 { value: "pdf", label: "PDF" },
                 { value: "excel", label: "Excel" },
-                // The admin's «Tidsunderlag»: worker rows × days, the
-                // hours behind an invoice (owner 19.11).
-                { value: "tidsunderlag", label: t("shifts.exportTimesheet") },
               ]}
             />
           </View>
