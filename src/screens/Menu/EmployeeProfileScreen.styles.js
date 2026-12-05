@@ -22,12 +22,9 @@ export const createStyles = (c) =>
       paddingBottom: 120,
       gap: 16,
     },
+    // No backing card (owner 05.12): the photo, name and role sit straight on
+    // the page, as in Mitt konto.
     heroCard: {
-      backgroundColor: c.surfaceMuted,
-      borderWidth: 1,
-      borderColor: c.border,
-      borderRadius: 24,
-      padding: 20,
       alignItems: "center",
       gap: 8,
     },

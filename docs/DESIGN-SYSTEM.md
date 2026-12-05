@@ -351,3 +351,4 @@ New client, New invoice, New offer (+ строки счёта, итоги, ни�
 - Акцент только `theme.colors.primary` (как у Button/Pills): своих #0785F4/#0091FF/#3183ff в экранах нет; статичные стили с акцентом — `createStyles(c, primary)` + `useMemo`. Исключения: логотип, WelcomeSlides, ErrorBoundary (вне темы) (владелец 05.12).
 - Дата/время строкой в карточке (Börjar/Slutar) — две `Pill` 40 через `ScheduleDateRow` (без `onPress` — только чтение), выбор — `DatePickerSheet`. Валюта и любой «чип» — `Pill`; роль, должность, счётчик раздела — `ui/Badge`.
 - Окна выбора и подменю формы (роль, язык, Arbetspass, Ekonomi) — только `BottomSheet`/`PickerSheet`; полноэкранная модалка — только карта адреса и сканер QR.
+- Профиль сотрудника: фото, имя и роль — прямо на странице, без подложки-карточки (как в Mitt konto) (владелец 05.12).
