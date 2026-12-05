@@ -47,7 +47,7 @@ export default function ExpenseReviewSheet({
   const [total, setTotal] = useState("");
   const [vat, setVat] = useState("");
   // Receipt currency as read by the scanner (a EUR/USD bill stays in EUR/USD);
-  // shown in the field labels — no currency chip (owner 05.12).
+  // saved with the receipt; not shown in the sheet (owner 05.12).
   const [currency, setCurrency] = useState("SEK");
   const [category, setCategory] = useState("");
   const [projectId, setProjectId] = useState(null);
@@ -178,7 +178,7 @@ export default function ExpenseReviewSheet({
         <View style={styles.row}>
           <View style={styles.col}>
             <Text style={styles.label}>
-              {t("camera.expense.total").replace("SEK", currency)}
+              {t("camera.expense.total")}
             </Text>
             <TextInput
               style={styles.input}
@@ -190,7 +190,7 @@ export default function ExpenseReviewSheet({
           </View>
           <View style={styles.col}>
             <Text style={styles.label}>
-              {t("camera.expense.vat").replace("SEK", currency)}
+              {t("camera.expense.vat")}
             </Text>
             <TextInput
               style={styles.input}
