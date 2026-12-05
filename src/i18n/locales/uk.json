@@ -664,7 +664,7 @@
       "supplier": "Постачальник",
       "supplierPlaceholder": "напр. Byggmax",
       "total": "Разом (SEK)",
-      "vat": "ПДВ (SEK)",
+      "vat": "ПДВ",
       "category": "Категорія",
       "categoryPlaceholder": "напр. Матеріали",
       "selectProject": "Виберіть замовлення",

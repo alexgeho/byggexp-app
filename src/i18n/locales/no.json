@@ -642,7 +642,7 @@
       "supplier": "Leverandør",
       "supplierPlaceholder": "f.eks. Byggmax",
       "total": "Totalt (NOK)",
-      "vat": "MVA (NOK)",
+      "vat": "MVA",
       "category": "Kategori",
       "categoryPlaceholder": "f.eks. Materialer",
       "selectProject": "Velg en ordre",

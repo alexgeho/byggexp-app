@@ -190,7 +190,7 @@ export default function ExpenseReviewSheet({
           </View>
           <View style={styles.col}>
             <Text style={styles.label}>
-              {t("camera.expense.vat").replace("SEK", currency)}
+              {t("camera.expense.vat")}
             </Text>
             <TextInput
               style={styles.input}

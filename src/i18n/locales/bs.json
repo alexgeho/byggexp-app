@@ -654,7 +654,7 @@
       "supplier": "Dobavljač",
       "supplierPlaceholder": "npr. Byggmax",
       "total": "Ukupno (SEK)",
-      "vat": "PDV (SEK)",
+      "vat": "PDV",
       "category": "Kategorija",
       "categoryPlaceholder": "npr. Materijal",
       "selectProject": "Odaberi nalog",

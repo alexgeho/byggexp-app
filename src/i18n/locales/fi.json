@@ -642,7 +642,7 @@
       "supplier": "Toimittaja",
       "supplierPlaceholder": "esim. Byggmax",
       "total": "Yhteensä (SEK)",
-      "vat": "ALV (SEK)",
+      "vat": "ALV",
       "category": "Kategoria",
       "categoryPlaceholder": "esim. Materiaali",
       "selectProject": "Valitse tilaus",

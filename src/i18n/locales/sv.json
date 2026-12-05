@@ -642,7 +642,7 @@
       "supplier": "Leverantör",
       "supplierPlaceholder": "t.ex. Byggmax",
       "total": "Totalt (SEK)",
-      "vat": "Moms (SEK)",
+      "vat": "Moms",
       "category": "Kategori",
       "categoryPlaceholder": "t.ex. Material",
       "selectProject": "Välj en order",

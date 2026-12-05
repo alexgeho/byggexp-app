@@ -642,7 +642,7 @@
       "supplier": "Supplier",
       "supplierPlaceholder": "e.g. Byggmax",
       "total": "Total (SEK)",
-      "vat": "VAT (SEK)",
+      "vat": "VAT",
       "category": "Category",
       "categoryPlaceholder": "e.g. Materials",
       "selectProject": "Select an order",

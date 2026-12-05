@@ -664,7 +664,7 @@
       "supplier": "Поставщик",
       "supplierPlaceholder": "напр. Byggmax",
       "total": "Итого (SEK)",
-      "vat": "НДС (SEK)",
+      "vat": "НДС",
       "category": "Категория",
       "categoryPlaceholder": "напр. Материалы",
       "selectProject": "Выберите заказ",
