@@ -66,7 +66,7 @@ export function FilterSelector({ value, options, onChange, placeholder }) {
                 {option.label}
               </Text>
               {option.value === value ? (
-                <Icon name="check" size={18} color="#0785F4" />
+                <Icon name="check" size={18} color={theme.colors.primary} />
               ) : null}
             </TouchableOpacity>
           ))}

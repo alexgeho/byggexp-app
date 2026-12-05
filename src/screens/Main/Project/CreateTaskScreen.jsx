@@ -86,7 +86,10 @@ export default function CreateTaskScreen() {
   const route = useRoute();
   const { t } = useTranslation();
   const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme.content), [theme.content]);
+  const styles = useMemo(
+    () => createStyles(theme.content, theme.colors.primary),
+    [theme.content, theme.colors.primary],
+  );
   const { showSuccess } = useFeedback();
   const { user, selectedProject: activeProject } = useContext(AuthContext);
   const isWorkerCreator = user?.role === "worker";

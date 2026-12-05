@@ -14,12 +14,7 @@ import {
 // Projects list, the employee profile AND every project picker so they never
 // diverge — pass `selected` to highlight a chosen project in a picker, `title`
 // only to decorate the name (the ★ of a favourite in Mina order).
-export function ProjectListCard({
-  project,
-  onPress,
-  selected = false,
-  title,
-}) {
+export function ProjectListCard({ project, onPress, selected = false, title }) {
   const { t } = useTranslation();
   const { theme } = useTheme();
 
@@ -32,7 +27,11 @@ export function ProjectListCard({
         `projects.status.${project.status}`,
         formatProjectStatus(project.status),
       )}
-      badgeStyle={getProjectStatusBadgeStyle(project.status, theme.content)}
+      badgeStyle={getProjectStatusBadgeStyle(
+        project.status,
+        theme.content,
+        theme.colors.primary,
+      )}
       {...orderCardLines(project, t, formatDateOrNull)}
     />
   );

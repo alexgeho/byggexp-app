@@ -6,7 +6,7 @@ import { onDark } from "../../../theme/colorUtils";
 // Extracted from ExpenseReviewSheet.jsx. It was a fixed white sheet with navy
 // text, so on the dark theme a scanned receipt opened a full light panel over
 // the dark camera screen.
-export const createStyles = (c) =>
+export const createStyles = (c, primary) =>
   StyleSheet.create({
     preview: {
       width: "100%",
@@ -35,17 +35,9 @@ export const createStyles = (c) =>
       alignItems: "flex-end",
       justifyContent: "space-between",
     },
+    // Placement only — the look is ui/Pill.
     currencyChip: {
-      paddingHorizontal: 8,
-      paddingVertical: 2,
-      borderRadius: 10,
       marginBottom: 6,
-      backgroundColor: onDark(c, c.surfaceMuted, "#E8F2FE"),
-    },
-    currencyChipText: {
-      fontSize: 12,
-      fontWeight: "600",
-      color: onDark(c, c.textPrimary, "#0785F4"),
     },
     label: {
       color: onDark(c, c.textSecondary, "#5F7588"),
@@ -96,7 +88,7 @@ export const createStyles = (c) =>
       flex: 2,
       height: size.control,
       borderRadius: radius.control,
-      backgroundColor: "#0785F4",
+      backgroundColor: primary,
       alignItems: "center",
       justifyContent: "center",
     },

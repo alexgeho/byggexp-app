@@ -112,7 +112,7 @@ export function EntityListScreen({
         style={[
           styles.swipeDeleteAction,
           {
-            backgroundColor: leftAction.color || "#0785F4",
+            backgroundColor: leftAction.color || theme.colors.primary,
             marginLeft: 0,
             marginRight: 8,
           },
@@ -126,7 +126,7 @@ export function EntityListScreen({
         <Text style={styles.swipeDeleteText}>{leftAction.label}</Text>
       </TouchableOpacity>
     ),
-    [leftAction, styles],
+    [leftAction, styles, theme.colors.primary],
   );
 
   // One row, wrapped in the swipe action when the screen allows deleting.

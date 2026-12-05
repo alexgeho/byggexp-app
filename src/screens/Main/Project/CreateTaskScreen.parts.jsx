@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { AppIcon } from "../../../components/common/AppIcon";
 import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
 import { ProjectPicker } from "../../../components/common/ProjectPicker/ProjectPicker";
+import { Pill } from "../../../components/common/ui/Pills";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import { createStyles } from "./CreateTaskScreen.styles";
 import { useTheme } from "../../../theme/ThemeContext";
@@ -12,7 +13,10 @@ import { onDark } from "../../../theme/colorUtils";
 
 const useThemedStyles = () => {
   const { theme } = useTheme();
-  return useMemo(() => createStyles(theme.content), [theme.content]);
+  return useMemo(
+    () => createStyles(theme.content, theme.colors.primary),
+    [theme.content, theme.colors.primary],
+  );
 };
 
 export const FieldIcon = ({ library = "feather", name, size = 20, color }) => {
@@ -58,36 +62,43 @@ const formatScheduleDate = (date) => formatYmd(date);
 // "14:30" — the time half of formatYmdTime.
 const formatScheduleTime = (date) => formatYmdTime(date).slice(11);
 
-export const ScheduleDateRow = ({ label, value, onPress, isLast = false }) => {
+// Start / end of a task: label + date and time as the shared Pill (40 high,
+// the chip of every row). Editable rows open DatePickerSheet (`onPress`);
+// without `onPress` the pills are read-only, and an empty value shows
+// `emptyText`.
+export const ScheduleDateRow = ({
+  label,
+  value,
+  onPress,
+  emptyText,
+  isLast = false,
+}) => {
   const { t } = useTranslation();
+  const { theme } = useTheme();
   const styles = useThemedStyles();
+  const date = parseDraftDate(value);
+  const placeholderColor = date ? undefined : theme.content.textMuted;
   return (
     <View style={[styles.scheduleRow, isLast && styles.groupRowLast]}>
       <Text style={styles.scheduleLabel}>{label}</Text>
-      <View style={styles.dateChips}>
-        <TouchableOpacity
-          style={styles.dateChip}
-          onPress={onPress}
-          activeOpacity={0.85}
-        >
-          <Text
-            style={[styles.dateChipText, !value && styles.dateChipPlaceholder]}
-          >
-            {value ? formatScheduleDate(value) : t("createTask.selectDate")}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.dateChip}
-          onPress={onPress}
-          activeOpacity={0.85}
-        >
-          <Text
-            style={[styles.dateChipText, !value && styles.dateChipPlaceholder]}
-          >
-            {value ? formatScheduleTime(value) : t("createTask.selectTime")}
-          </Text>
-        </TouchableOpacity>
-      </View>
+      {!date && !onPress ? (
+        <Text style={styles.scheduleLabel}>{emptyText}</Text>
+      ) : (
+        <View style={styles.dateChips}>
+          <Pill
+            label={date ? formatScheduleDate(date) : t("createTask.selectDate")}
+            color={placeholderColor}
+            onPress={onPress}
+            disabled={!onPress}
+          />
+          <Pill
+            label={date ? formatScheduleTime(date) : t("createTask.selectTime")}
+            color={placeholderColor}
+            onPress={onPress}
+            disabled={!onPress}
+          />
+        </View>
+      )}
     </View>
   );
 };

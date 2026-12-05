@@ -90,7 +90,8 @@ import {
 // planned (contract, from the hours module) and manual (worker-entered) are
 // wired in once the backend exposes them per day. Colour-coded everywhere.
 const HOURS_SOURCES = [
-  { key: "planned", label: "Planned", sub: "contract", color: "#0785F4" },
+  // No colour: planned hours take the theme accent (theme.colors.primary).
+  { key: "planned", label: "Planned", sub: "contract", color: null },
   { key: "manual", label: "Manual", sub: "worker", color: "#F59E0B" },
   { key: "gps", label: "GPS", sub: "measured", color: "#12B76A" },
 ];
@@ -104,7 +105,10 @@ export default function ShiftsScreen() {
   const hiddenReportFields = useHiddenReportFields();
   const { t } = useTranslation();
   const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme.content), [theme.content]);
+  const styles = useMemo(
+    () => createStyles(theme.content, theme.colors.primary),
+    [theme.content, theme.colors.primary],
+  );
   const { user, selectedProject, setSelectedProject } = useContext(AuthContext);
   const isAdmin = ["companyAdmin", "superadmin", "projectAdmin"].includes(
     user?.role,
@@ -1773,7 +1777,7 @@ export default function ShiftsScreen() {
             weekdayLabels={weekdayLabels}
             dayMap={dayMap}
             daySourceMs={daySourceMs}
-            sourceColor={sourceMeta.color}
+            sourceColor={sourceMeta.color || theme.colors.primary}
             hoursSource={hoursSource}
             pendingManual={pendingManual}
             dayOvertimeOf={dayOvertimeOf}

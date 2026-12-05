@@ -76,32 +76,6 @@ export const createStyles = (c) =>
     multilineValue: {
       lineHeight: 22,
     },
-    dateChips: {
-      flexDirection: "row",
-      gap: 8,
-    },
-    scheduleRowContent: {
-      width: "100%",
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: 12,
-    },
-    scheduleLabel: {
-      color: c.textPrimary,
-      fontSize: 16,
-    },
-    dateChip: {
-      backgroundColor: "#7676801F",
-      paddingHorizontal: 12,
-      height: 34,
-      borderRadius: 17,
-      justifyContent: "center",
-    },
-    dateChipText: {
-      color: c.textPrimary,
-      fontSize: 14,
-    },
     // Document cards (DocumentListItem) sit 12 apart, like every list.
     listCard: {
       marginBottom: layout.betweenCards,

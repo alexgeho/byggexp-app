@@ -3,7 +3,8 @@ import { radius, size } from "../../../theme/tokens";
 import { standardScreenContainer } from "../../../styles/screenLayout";
 import { onDark } from "../../../theme/colorUtils";
 
-export const createStyles = (c) =>
+// `primary` = theme.colors.primary: the accent of the active theme.
+export const createStyles = (c, primary) =>
   StyleSheet.create({
     container: {
       ...standardScreenContainer,
@@ -154,7 +155,7 @@ export const createStyles = (c) =>
       justifyContent: "center",
     },
     monthGridCellOn: {
-      backgroundColor: "#0785F4",
+      backgroundColor: primary,
     },
     monthGridCellText: {
       color: c.textPrimary,
@@ -268,11 +269,11 @@ export const createStyles = (c) =>
     // The open day: a 1px blue frame on its own colour, so the filled
     // «Ändra timmar» stays the one strong blue thing.
     weekDayOn: {
-      borderColor: "#0785F4",
+      borderColor: primary,
     },
     // Today: the date in blue.
     weekDayNumberToday: {
-      color: "#0785F4",
+      color: primary,
     },
     weekDayOut: {
       opacity: 0.4,
@@ -502,8 +503,8 @@ export const createStyles = (c) =>
       height: size.headerButton,
     },
     dayEntryStepSave: {
-      backgroundColor: "#0785F4",
-      borderColor: "#0785F4",
+      backgroundColor: primary,
+      borderColor: primary,
     },
     dayEntryHoursInput: {
       width: "100%",
@@ -579,7 +580,7 @@ export const createStyles = (c) =>
     dayEntryPrimary: {
       height: size.control,
       borderRadius: radius.control,
-      backgroundColor: "#0785F4",
+      backgroundColor: primary,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -596,7 +597,7 @@ export const createStyles = (c) =>
       height: size.control,
       borderRadius: radius.control,
       borderWidth: size.border,
-      borderColor: onDark(c, c.border, "#0785F4"),
+      borderColor: onDark(c, c.border, primary),
       backgroundColor: c.surface,
     },
     dayEntrySecondaryText: {
@@ -628,8 +629,8 @@ export const createStyles = (c) =>
       justifyContent: "center",
     },
     calendarCheckOn: {
-      borderColor: "#0785F4",
-      backgroundColor: "#0785F4",
+      borderColor: primary,
+      backgroundColor: primary,
     },
     shiftDetailsContainer: {
       width: "100%",
@@ -843,7 +844,7 @@ export const createStyles = (c) =>
     },
     exportButtonActive: {
       borderWidth: 2,
-      borderColor: "rgba(7, 133, 244, 1)",
+      borderColor: primary,
     },
     exportButtonText: {
       fontSize: 16,
@@ -882,7 +883,7 @@ export const createStyles = (c) =>
     },
     // The one accent: a row you can act on.
     rowActionValue: {
-      color: "#0785F4",
+      color: primary,
       fontSize: 13,
       lineHeight: 22,
       textAlign: "right",
@@ -970,7 +971,7 @@ export const createStyles = (c) =>
     manualSheetSave: {
       height: 56,
       borderRadius: 18,
-      backgroundColor: "#0091FF",
+      backgroundColor: primary,
       alignItems: "center",
       justifyContent: "center",
     },

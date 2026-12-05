@@ -27,6 +27,7 @@ import { createStyles } from "./MenuScreen.styles";
 import useHiddenReportFields from "../../hooks/useHiddenReportFields";
 import { resolveUploadUrl } from "../../utils/shifts";
 import { BottomSheet } from "../../components/common/BottomSheet/BottomSheet";
+import { Badge } from "../../components/common/ui/Badge";
 import {
   isEgenkontrollOnly,
   isModuleEnabled,
@@ -657,24 +658,23 @@ export default function MenuScreen() {
 
           {/* BADGE — self-authored job title (tap to edit) */}
           <TouchableOpacity
-            style={[
-              styles.roleBadge,
-              badgeIsPlaceholder && styles.roleBadgePlaceholder,
-            ]}
+            style={styles.roleBadge}
             onPress={openTitleEditor}
             accessibilityRole="button"
             accessibilityLabel={t("menu.editTitle")}
           >
-            <Text
-              style={[
-                styles.roleText,
-                badgeIsPlaceholder && styles.roleTextPlaceholder,
-              ]}
-              numberOfLines={1}
-              ellipsizeMode="tail"
-            >
-              {badgeText}
-            </Text>
+            {/* Set title: accent pair; unset: the quiet neutral invite. */}
+            <Badge
+              label={badgeText}
+              tone="neutral"
+              {...(badgeIsPlaceholder
+                ? null
+                : {
+                    color: theme.colors.primary,
+                    backgroundColor: theme.colors.primary + "1A",
+                  })}
+              style={styles.roleBadgeInner}
+            />
           </TouchableOpacity>
         </View>
       )}

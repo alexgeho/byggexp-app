@@ -42,14 +42,6 @@ export const createStyles = (c) =>
       marginBottom: 12,
       borderWidth: 0,
     },
-    sheetContainer: {
-      flex: 1,
-      backgroundColor: c.background,
-    },
-    sheetContent: {
-      padding: 16,
-      paddingBottom: 60,
-    },
     // Inline shift-schedule editing (no drill-in): time pickers + grace pills.
     scheduleInlineRow: {
       minHeight: 52,

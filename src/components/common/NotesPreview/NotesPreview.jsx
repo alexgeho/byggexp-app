@@ -340,7 +340,9 @@ export function NotesPreview({
               <Icon
                 name="bell"
                 size={22}
-                color={note.remindAt ? "#0091FF" : secondaryIconColor}
+                color={
+                  note.remindAt ? theme.colors.primary : secondaryIconColor
+                }
               />
             </TouchableOpacity>
             <TouchableOpacity

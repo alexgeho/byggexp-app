@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from "react";
 import { View, PanResponder, StyleSheet } from "react-native";
+import { useTheme } from "../../../theme/ThemeContext";
 
 // Custom radius slider. Built on PanResponder so it claims the touch on
 // touch-down (onStartShouldSetPanResponder + termination-request:false), which
@@ -15,11 +16,13 @@ export function RadiusSlider({
   onChange,
   onSlidingStart,
   onSlidingComplete,
-  minTrackColor = "#3183ff",
+  // Defaults to the theme accent.
+  minTrackColor,
   maxTrackColor = "rgba(5,45,80,0.22)",
   thumbSize = 44,
   trackHeight = 6,
 }) {
+  const { theme } = useTheme();
   const [trackW, setTrackW] = useState(0);
   const trackWRef = useRef(0);
   trackWRef.current = trackW;
@@ -84,7 +87,7 @@ export function RadiusSlider({
             {
               width: Math.max(0, fillW),
               borderRadius: trackHeight / 2,
-              backgroundColor: minTrackColor,
+              backgroundColor: minTrackColor || theme.colors.primary,
             },
           ]}
         />

@@ -7,7 +7,7 @@ import {
   fieldValueUnderLabelType,
 } from "../../../components/common/FieldRow/FieldRow.styles";
 
-export const createStyles = (c) =>
+export const createStyles = (c, primary) =>
   StyleSheet.create({
     container: {
       flex: 1,
@@ -180,7 +180,7 @@ export const createStyles = (c) =>
       gap: 12,
     },
     projectPickerItemSelected: {
-      borderColor: "#0091FF",
+      borderColor: primary,
       backgroundColor: "rgba(0, 145, 255, 0.08)",
     },
     projectPickerItemTitle: {
@@ -211,21 +211,6 @@ export const createStyles = (c) =>
       flexDirection: "row",
       flexShrink: 1,
       gap: 8,
-    },
-    dateChip: {
-      backgroundColor: "#7676801F",
-      paddingHorizontal: 12,
-      height: 34,
-      borderRadius: radius.control,
-      justifyContent: "center",
-    },
-    dateChipText: {
-      color: c.textPrimary,
-      fontSize: 14,
-      fontWeight: "400",
-    },
-    dateChipPlaceholder: {
-      color: c.textMuted,
     },
     sheetScroll: {
       width: "100%",
@@ -285,13 +270,13 @@ export const createStyles = (c) =>
       justifyContent: "center",
     },
     radioOuterSelected: {
-      borderColor: "#0091FF",
+      borderColor: primary,
     },
     radioInner: {
       width: 10,
       height: 10,
       borderRadius: 999,
-      backgroundColor: "#0091FF",
+      backgroundColor: primary,
     },
     intervalBox: {
       backgroundColor: onDark(c, c.surface, "rgba(255, 255, 255, 0.7)"),

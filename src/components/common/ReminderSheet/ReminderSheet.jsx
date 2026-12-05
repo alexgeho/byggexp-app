@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Platform,
   StyleSheet,
@@ -39,7 +39,10 @@ export function ReminderSheet({
 }) {
   const { t } = useTranslation();
   const { theme } = useTheme();
-  const styles = createStyles(theme.content);
+  const styles = useMemo(
+    () => createStyles(theme.content, theme.colors.primary),
+    [theme.content, theme.colors.primary],
+  );
 
   const [when, setWhen] = useState(() => value || nextWholeHour());
   const [interval, setInterval] = useState(intervalMinutes);
@@ -126,7 +129,7 @@ export function ReminderSheet({
   );
 }
 
-const createStyles = (c) =>
+const createStyles = (c, primary) =>
   StyleSheet.create({
     androidField: {
       minHeight: 48,
@@ -149,7 +152,7 @@ const createStyles = (c) =>
       fontSize: 15,
     },
     saveButton: {
-      backgroundColor: "#0091FF",
+      backgroundColor: primary,
       borderRadius: 14,
       paddingHorizontal: 20,
       paddingVertical: 10,

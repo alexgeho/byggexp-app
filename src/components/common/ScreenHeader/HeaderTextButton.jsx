@@ -19,13 +19,14 @@ export function HeaderTextButton({
 }) {
   const { theme } = useTheme();
   const c = theme.content;
+  const accent = theme.colors.primary;
   return (
     <TouchableOpacity
       style={[
         styles.button,
         { borderColor: c.border, backgroundColor: c.surface },
         active && {
-          borderColor: "#0785F4",
+          borderColor: accent,
           backgroundColor: onDark(c, c.accentSoft, "#E8F1FB"),
         },
         disabled && styles.disabled,
@@ -45,7 +46,7 @@ export function HeaderTextButton({
         style={[
           styles.text,
           {
-            color: active ? "#0785F4" : onDark(c, c.textPrimary, "#0785F4"),
+            color: active ? accent : onDark(c, c.textPrimary, accent),
             fontFamily: theme.text?.fontFamily?.semiBold,
           },
         ]}

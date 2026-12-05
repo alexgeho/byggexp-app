@@ -3,6 +3,8 @@ import { StyleSheet } from "react-native";
 
 import { useTheme } from "../theme/ThemeContext";
 import { lightContent, radius } from "../theme/tokens";
+import { lightColors } from "../theme/colors";
+import { hexToRgba } from "../theme/colorUtils";
 
 // The shared entity card: projects, employees, tasks, tools, chats, documents.
 // It used to be one fixed light stylesheet, so on the dark theme every status
@@ -10,15 +12,18 @@ import { lightContent, radius } from "../theme/tokens";
 // painted onto a near-black page.
 //
 // The light values below are written out literally, exactly as they were, so
-// the light themes render pixel-for-pixel what they rendered before; only the
-// dark theme takes the token side of each pair.
+// the light themes render what they rendered before (the accent now from the
+// theme); only the dark theme takes the token side of each pair.
 const pair = (dark, darkFg, darkBg, lightFg, lightBg) => ({
   color: dark ? darkFg : lightFg,
   backgroundColor: dark ? darkBg : lightBg,
 });
 
-const createCardStyles = (c = lightContent) => {
+// `primary` = theme.colors.primary: the accent (selected frame, line 2, the
+// open/occupied badges) follows the active theme on light palettes.
+const createCardStyles = (c = lightContent, primary = lightColors.primary) => {
   const dark = c.scheme === "dark";
+  const primarySoft = hexToRgba(primary, 0.1);
   return StyleSheet.create({
     card: {
       backgroundColor: dark ? c.card : "#FFFFFF",
@@ -34,7 +39,7 @@ const createCardStyles = (c = lightContent) => {
     },
 
     cardSelected: {
-      borderColor: dark ? c.accent : "#0785F4",
+      borderColor: dark ? c.accent : primary,
     },
 
     cardHeader: {
@@ -54,7 +59,7 @@ const createCardStyles = (c = lightContent) => {
     },
 
     cardPrimaryText: {
-      color: dark ? c.accent : "#0785F4",
+      color: dark ? c.accent : primary,
     },
 
     cardSecondaryText: {
@@ -63,7 +68,7 @@ const createCardStyles = (c = lightContent) => {
 
     // Status colour pairs ({ color, backgroundColor }) for ui/Badge — the
     // one badge component; its shape lives there, not here.
-    cardBadgeOpen: pair(dark, c.accent, c.accentSoft, "#0785F4", "#0785F41A"),
+    cardBadgeOpen: pair(dark, c.accent, c.accentSoft, primary, primarySoft),
     cardBadgeOverdue: pair(
       dark,
       c.danger,
@@ -100,13 +105,7 @@ const createCardStyles = (c = lightContent) => {
       "#C77700",
       "#FF95001F",
     ),
-    cardBadgeOccupied: pair(
-      dark,
-      c.accent,
-      c.accentSoft,
-      "#0785F4",
-      "#0785F41A",
-    ),
+    cardBadgeOccupied: pair(dark, c.accent, c.accentSoft, primary, primarySoft),
     cardBadgeNeutral: pair(
       dark,
       c.textSecondary,
@@ -135,7 +134,10 @@ const createCardStyles = (c = lightContent) => {
 // instead of importing a fixed stylesheet.
 export const useCardStyles = () => {
   const { theme } = useTheme();
-  return useMemo(() => createCardStyles(theme.content), [theme.content]);
+  return useMemo(
+    () => createCardStyles(theme.content, theme.colors.primary),
+    [theme.content, theme.colors.primary],
+  );
 };
 
 // Light fallback, kept so a non-component module can still reach the shapes.

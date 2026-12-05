@@ -23,7 +23,7 @@ import {
 } from "../../utils/documentPreview";
 import { sortByNewest } from "../../utils/sortByNewest";
 import { DocumentListItem } from "../../components/common/DocumentListItem/DocumentListItem";
-import { EmptyState, Loader } from "../../components/common/ui";
+import { Badge, EmptyState, Loader } from "../../components/common/ui";
 
 const getEntityId = (value) => value?._id || value?.id || null;
 
@@ -104,16 +104,7 @@ function DocumentsSection({ title, documents, onOpenDocument, theme, styles }) {
         >
           {title}
         </Text>
-        <View style={styles.sectionCountBadge}>
-          <Text
-            style={[
-              styles.sectionCountText,
-              { fontFamily: theme.text.fontFamily.semiBold },
-            ]}
-          >
-            {documents.length}
-          </Text>
-        </View>
+        <Badge label={String(documents.length)} tone="neutral" />
       </View>
 
       {documents.length ? (

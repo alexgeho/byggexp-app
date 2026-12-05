@@ -1,8 +1,8 @@
 import { StyleSheet } from "react-native";
-import { onDark } from "../../../theme/colorUtils";
+import { hexToRgba, onDark } from "../../../theme/colorUtils";
 
 // Extracted from ChatConversationScreen.jsx — themed style factory (c = theme.content).
-export const createStyles = (c) => {
+export const createStyles = (c, primary) => {
   // A frosted element reads as solid thanks to a white outline on the light
   // themes; on dark that outline was a hard white line, so it becomes the
   // theme's hairline there.
@@ -121,7 +121,7 @@ export const createStyles = (c) => {
       color: "#ffffffcc",
     },
     otherTranslatedHint: {
-      color: "#0785F4",
+      color: primary,
     },
     daySeparator: {
       alignSelf: "center",
@@ -178,7 +178,7 @@ export const createStyles = (c) => {
       fontSize: 10,
     },
     myMessageBubble: {
-      backgroundColor: "#0785F4",
+      backgroundColor: primary,
       borderBottomRightRadius: 0,
     },
     otherMessageBubble: {
@@ -309,7 +309,7 @@ export const createStyles = (c) => {
       justifyContent: "center",
     },
     sheetIconCamera: {
-      backgroundColor: "rgba(7, 133, 244, 0.12)",
+      backgroundColor: hexToRgba(primary, 0.12),
     },
     sheetIconFile: {
       backgroundColor: "rgba(147, 51, 234, 0.12)",

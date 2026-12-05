@@ -2,23 +2,21 @@ import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   Keyboard,
   ActivityIndicator,
-  Modal,
   ScrollView,
   Text,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
-import Icon from "react-native-vector-icons/Feather";
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
 import { FieldCard, FieldRow } from "../../components/common/FieldRow/FieldRow";
 import { ToolPicker } from "../../components/common/ToolPicker/ToolPicker";
 import { ProjectPicker } from "../../components/common/ProjectPicker/ProjectPicker";
 import { LanguageList } from "../../components/common/LanguageList/LanguageList";
+import { BottomSheet } from "../../components/common/BottomSheet/BottomSheet";
+import {
+  PickerSheet,
+  PickerTopRow,
+} from "../../components/common/PickerSheet/PickerSheet";
 import { SUPPORTED_LANGUAGES } from "../../i18n";
 import AuthContext from "../../contexts/AuthContext";
 import { useFeedback } from "../../contexts/FeedbackContext";
@@ -91,7 +89,6 @@ export default function CreateEmployeeScreen() {
   const { t } = useTranslation();
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
-  const insets = useSafeAreaInsets();
   const { user } = useContext(AuthContext);
   const { showSuccess } = useFeedback();
   const employeeId = route.params?.employeeId || "";
@@ -616,82 +613,42 @@ export default function CreateEmployeeScreen() {
         />
       </View>
 
-      <Modal
+      <PickerSheet
         visible={showRoleModal}
-        animationType="slide"
-        onRequestClose={() => setShowRoleModal(false)}
-      >
-        <SafeAreaView
-          style={[styles.pickerModalContainer, { paddingTop: insets.top + 8 }]}
-          edges={["bottom"]}
-        >
-          <ScreenHeader
-            title={t("createEmployee.selectRole")}
-            onBack={() => setShowRoleModal(false)}
-            style={styles.pickerModalHeader}
+        onClose={() => setShowRoleModal(false)}
+        title={t("createEmployee.selectRole")}
+        items={roleOptions}
+        keyOf={(option) => option.value}
+        searchOf={(option) => [t(`roles.${option.value}`, option.label)]}
+        rowGap={0}
+        renderRow={(option) => (
+          <PickerTopRow
+            label={t(`roles.${option.value}`, option.label)}
+            selected={selectedRole === option.value}
+            onPress={() => {
+              setSelectedRole(option.value);
+              setShowRoleModal(false);
+            }}
           />
+        )}
+      />
 
-          <ScrollView contentContainerStyle={styles.pickerListContent}>
-            {roleOptions.map((option, index) => {
-              const isSelected = selectedRole === option.value;
-
-              return (
-                <React.Fragment key={option.value}>
-                  <TouchableOpacity
-                    style={styles.pickerOptionRow}
-                    onPress={() => {
-                      setSelectedRole(option.value);
-                      setShowRoleModal(false);
-                    }}
-                  >
-                    <Text style={styles.pickerOptionLabel}>
-                      {t(`roles.${option.value}`, option.label)}
-                    </Text>
-                    {isSelected ? (
-                      <Icon
-                        name="check"
-                        size={18}
-                        color={theme.colors.primary}
-                      />
-                    ) : null}
-                  </TouchableOpacity>
-                  {index !== roleOptions.length - 1 ? (
-                    <View style={styles.rowSep} />
-                  ) : null}
-                </React.Fragment>
-              );
-            })}
-          </ScrollView>
-        </SafeAreaView>
-      </Modal>
-
-      <Modal
+      <BottomSheet
         visible={showLanguageModal}
-        animationType="slide"
-        onRequestClose={() => setShowLanguageModal(false)}
+        onClose={() => setShowLanguageModal(false)}
+        title={t("createEmployee.selectLanguage", "Välj språk")}
       >
-        <SafeAreaView
-          style={[styles.pickerModalContainer, { paddingTop: insets.top + 8 }]}
-          edges={["bottom"]}
-        >
-          <ScreenHeader
-            title={t("createEmployee.selectLanguage", "Välj språk")}
-            onBack={() => setShowLanguageModal(false)}
-            style={styles.pickerModalHeader}
+        <ScrollView>
+          <LanguageList
+            options={LANGUAGE_OPTIONS}
+            value={selectedLanguage}
+            onSelect={(code) => {
+              setSelectedLanguage(code);
+              setShowLanguageModal(false);
+            }}
           />
-
-          <ScrollView>
-            <LanguageList
-              options={LANGUAGE_OPTIONS}
-              value={selectedLanguage}
-              onSelect={(code) => {
-                setSelectedLanguage(code);
-                setShowLanguageModal(false);
-              }}
-            />
-          </ScrollView>
-        </SafeAreaView>
-      </Modal>
+        </ScrollView>
+      </BottomSheet>
 
       <ProjectPicker
         visible={showProjectModal}

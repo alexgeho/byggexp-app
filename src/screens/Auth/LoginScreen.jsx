@@ -1,4 +1,4 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useContext, useMemo } from "react";
 import {
   View,
   Text,
@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { styles } from "./LoginScreen.styles";
+import { createStyles } from "./LoginScreen.styles";
 import Icon from "react-native-vector-icons/Feather";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../components/common/ui/Button";
@@ -22,6 +22,7 @@ import { ByggExpWordmark } from "../../components/common/ByggExpWordmark/ByggExp
 
 export default function LoginScreen({ navigation }) {
   const { theme } = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { login, isLoading } = useContext(AuthContext);

@@ -53,7 +53,7 @@ export default function RegisterVerifyScreen({ navigation, route }) {
         >
           <View style={styles.card}>
             <View style={styles.iconCircle}>
-              <Icon name="mail" size={28} color="#3183ff" />
+              <Icon name="mail" size={28} color={theme.colors.primary} />
             </View>
 
             <Text

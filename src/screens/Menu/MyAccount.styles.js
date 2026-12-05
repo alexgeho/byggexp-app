@@ -5,7 +5,7 @@ import { onDark } from "../../theme/colorUtils";
 
 // Extracted from MyAccount.jsx — themed style factory (c = theme.content).
 // Container + header now come from the shared <Screen> scaffold.
-export const createStyles = (c) =>
+export const createStyles = (c, primary) =>
   StyleSheet.create({
     scrollContainer: {
       flex: 1,
@@ -45,21 +45,7 @@ export const createStyles = (c) =>
       height: 11,
     },
     roleBadgeLarge: {
-      flexDirection: "row",
-      alignItems: "center",
-      paddingHorizontal: 16,
-      paddingVertical: 8,
-      borderRadius: 20,
       marginTop: 12,
-      gap: 8,
-    },
-    roleBadgeIcon: {
-      width: 16,
-      height: 16,
-    },
-    roleBadgeText: {
-      fontSize: 14,
-      fontWeight: "600",
     },
     inputContainer: {
       width: "100%",
@@ -89,7 +75,7 @@ export const createStyles = (c) =>
     },
     // Körjournal row: the action reads blue (an action, design system §7).
     korjournalAction: {
-      color: "#0785F4",
+      color: primary,
     },
     korjournalSpinner: {
       marginTop: 6,

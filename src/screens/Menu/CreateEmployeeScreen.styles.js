@@ -22,12 +22,6 @@ export const createStyles = (c) =>
       paddingBottom: 140,
       gap: 24,
     },
-    // iOS inset separators (hairline child line, aligns to the label).
-    rowSep: {
-      height: StyleSheet.hairlineWidth,
-      backgroundColor: c.divider,
-      marginLeft: 16,
-    },
     formError: {
       color: "#c62828",
       fontSize: 14,
@@ -48,33 +42,5 @@ export const createStyles = (c) =>
       fontSize: 18,
       fontWeight: "600",
       color: onDark(c, c.textPrimary, "#151515"),
-    },
-    pickerModalContainer: {
-      flex: 1,
-      backgroundColor: c.background,
-      paddingHorizontal: 12,
-      paddingTop: 12,
-    },
-    pickerModalHeader: {
-      marginBottom: 12,
-    },
-    pickerListContent: {
-      backgroundColor: c.surface,
-      borderRadius: 10,
-      borderWidth: 0,
-      overflow: "hidden",
-    },
-    pickerOptionRow: {
-      minHeight: 56,
-      paddingHorizontal: 16,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-    },
-    pickerOptionLabel: {
-      fontSize: 16,
-      color: c.textPrimary,
-      flex: 1,
-      paddingRight: 12,
     },
   });

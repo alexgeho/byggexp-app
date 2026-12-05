@@ -21,6 +21,7 @@ import Icon from "react-native-vector-icons/Feather";
 import { BottomBar } from "../../components/common/BottomBar/BottomBar";
 import { Screen } from "../../components/common/Screen/Screen";
 import { Loader } from "../../components/common/ui/Loader";
+import { Badge } from "../../components/common/ui/Badge";
 import { createStyles } from "./MyAccount.styles";
 import {
   getDocumentNameFromUrl,
@@ -87,7 +88,10 @@ const getDocumentTypeMeta = (documentUrl) => {
 export const MyAccount = () => {
   const { t } = useTranslation();
   const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme.content), [theme.content]);
+  const styles = useMemo(
+    () => createStyles(theme.content, theme.colors.primary),
+    [theme.content, theme.colors.primary],
+  );
   // Dark only: the system placeholder grey vanishes on the dark cards.
   const placeholderColor = onDark(
     theme.content,
@@ -134,31 +138,26 @@ export const MyAccount = () => {
       case "superadmin":
         return {
           title: t("roles.superadmin"),
-          icon: require("../../assets/Account.png"),
           color: "#9C27B0",
         };
       case "companyAdmin":
         return {
           title: t("roles.companyAdmin"),
-          icon: require("../../assets/About.png"),
           color: "#009688",
         };
       case "projectAdmin":
         return {
           title: t("roles.projectAdmin"),
-          icon: require("../../assets/Tracker.png"),
           color: "#7E57C2",
         };
       case "worker":
         return {
           title: t("roles.worker"),
-          icon: require("../../assets/Tasks.png"),
           color: "#00C853",
         };
       default:
         return {
           title: activeRole || t("myAccount.unknownRole"),
-          icon: require("../../assets/Account.png"),
           color: "#9C27B0",
         };
     }
@@ -530,17 +529,12 @@ export const MyAccount = () => {
             </TouchableOpacity>
           </View>
           {!isWorker && (
-            <View
-              style={[
-                styles.roleBadgeLarge,
-                { backgroundColor: roleInfo.color + "26" },
-              ]}
-            >
-              <Image style={styles.roleBadgeIcon} source={roleInfo.icon} />
-              <Text style={[styles.roleBadgeText, { color: roleInfo.color }]}>
-                {roleInfo.title}
-              </Text>
-            </View>
+            <Badge
+              label={roleInfo.title}
+              color={roleInfo.color}
+              backgroundColor={roleInfo.color + "26"}
+              style={styles.roleBadgeLarge}
+            />
           )}
         </View>
 

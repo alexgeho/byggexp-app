@@ -16,7 +16,7 @@ import { expenseService, projectService } from "../../../services";
 import { createStyles } from "./ExpenseReviewSheet.styles";
 import { useTheme } from "../../../theme/ThemeContext";
 import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
-import { PillRow } from "../../../components/common/ui/Pills";
+import { Pill, PillRow } from "../../../components/common/ui/Pills";
 
 const toNumber = (v) => {
   const n = parseFloat(String(v ?? "").replace(",", "."));
@@ -37,7 +37,10 @@ export default function ExpenseReviewSheet({
 }) {
   const { t } = useTranslation();
   const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme.content), [theme.content]);
+  const styles = useMemo(
+    () => createStyles(theme.content, theme.colors.primary),
+    [theme.content, theme.colors.primary],
+  );
   const { selectedProject } = useContext(AuthContext);
   const selectedProjectId = selectedProject?._id || selectedProject?.id || null;
   const [supplier, setSupplier] = useState("");
@@ -178,7 +181,8 @@ export default function ExpenseReviewSheet({
               <Text style={styles.label}>
                 {t("camera.expense.total").replace("SEK", currency)}
               </Text>
-              <TouchableOpacity
+              <Pill
+                label={currency}
                 style={styles.currencyChip}
                 onPress={() =>
                   setCurrency(
@@ -188,9 +192,7 @@ export default function ExpenseReviewSheet({
                       ],
                   )
                 }
-              >
-                <Text style={styles.currencyChipText}>{currency}</Text>
-              </TouchableOpacity>
+              />
             </View>
             <TextInput
               style={styles.input}

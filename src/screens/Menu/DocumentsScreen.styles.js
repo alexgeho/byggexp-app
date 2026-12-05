@@ -73,19 +73,6 @@ export const createStyles = (c) =>
       color: c.textPrimary,
       fontSize: 17,
     },
-    sectionCountBadge: {
-      minWidth: 28,
-      height: 28,
-      borderRadius: 14,
-      backgroundColor: c.inputSurface,
-      alignItems: "center",
-      justifyContent: "center",
-      paddingHorizontal: 8,
-    },
-    sectionCountText: {
-      color: c.textPrimary,
-      fontSize: 13,
-    },
     groupCard: {
       width: "100%",
       backgroundColor: c.surface,

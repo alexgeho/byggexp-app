@@ -63,7 +63,7 @@ export default function ForgotPasswordScreen({ navigation }) {
           {sent ? (
             <View style={[styles.card, styles.cardCentered]}>
               <View style={styles.iconCircle}>
-                <Icon name="mail" size={28} color="#3183ff" />
+                <Icon name="mail" size={28} color={theme.colors.primary} />
               </View>
               <Text
                 style={[

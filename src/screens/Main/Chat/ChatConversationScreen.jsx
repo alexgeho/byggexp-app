@@ -264,7 +264,10 @@ export default function ChatConversationScreen({ variant }) {
   const navigation = useNavigation();
   const { t } = useTranslation();
   const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme.content), [theme.content]);
+  const styles = useMemo(
+    () => createStyles(theme.content, theme.colors.primary),
+    [theme.content, theme.colors.primary],
+  );
   const { userId, user } = useContext(AuthContext);
   const [messageText, setMessageText] = useState("");
   const chatId = route.params?.chatId || route.params?.id || null;
@@ -642,7 +645,7 @@ export default function ChatConversationScreen({ variant }) {
             }
           >
             <View style={[styles.sheetIcon, styles.sheetIconCamera]}>
-              <Icon name="camera" size={22} color="#0785F4" />
+              <Icon name="camera" size={22} color={theme.colors.primary} />
             </View>
             <View style={styles.sheetOptionCopy}>
               <Text style={styles.sheetOptionText}>{t("chat.takePhoto")}</Text>

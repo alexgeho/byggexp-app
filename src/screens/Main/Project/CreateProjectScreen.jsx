@@ -9,7 +9,6 @@ import {
   Alert,
   Animated,
   Keyboard,
-  Modal,
 } from "react-native";
 import { Toggle } from "../../../components/common/ui/Toggle";
 import { Loader } from "../../../components/common/ui/Loader";
@@ -38,6 +37,7 @@ import {
   companyService,
 } from "../../../services";
 import { ScreenHeader } from "../../../components/common/ScreenHeader/ScreenHeader";
+import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
 import { BottomBar } from "../../../components/common/BottomBar/BottomBar";
 import { shiftLocationPolicy } from "../../../config/shiftLocationPolicy";
 import { useAddressSearch } from "../../../hooks/useAddressSearch";
@@ -933,104 +933,94 @@ export default function CreateProjectScreen() {
             </TouchableOpacity>
           </View>
 
-          <Modal
+          <BottomSheet
             visible={showShiftSheet}
-            animationType="slide"
-            onRequestClose={() => setShowShiftSheet(false)}
+            onClose={() => setShowShiftSheet(false)}
+            title={t("createProject.workHoursShort", "Arbetspass")}
           >
-            <View style={styles.sheetContainer}>
-              <ScreenHeader
-                standalone
-                title={t("createProject.workHoursShort", "Arbetspass")}
-                onBack={() => setShowShiftSheet(false)}
-              />
-              <ScrollView
-                contentContainerStyle={styles.sheetContent}
-                keyboardShouldPersistTaps="handled"
-              >
-                <View style={styles.groupCard}>
-                  <View style={styles.scheduleInlineRow}>
-                    <Text style={styles.scheduleInlineLabel}>
-                      {t("createProject.workDayStarts")}
-                    </Text>
-                    <DateTimePicker
-                      value={workDayStartTime}
-                      mode="time"
-                      display="compact"
-                      onChange={(_e, d) => d && setWorkDayStartTime(d)}
-                    />
-                  </View>
-
-                  <View style={styles.rowSepIcon} />
-
-                  <View style={styles.scheduleInlineRow}>
-                    <Text style={styles.scheduleInlineLabel}>
-                      {t("createProject.workDayEnds")}
-                    </Text>
-                    <DateTimePicker
-                      value={workDayEndTime}
-                      mode="time"
-                      display="compact"
-                      onChange={(_e, d) => d && setWorkDayEndTime(d)}
-                    />
-                  </View>
-
-                  <View style={styles.rowSepIcon} />
-
-                  <View style={styles.scheduleInlineColRow}>
-                    <Text style={styles.scheduleInlineLabel}>
-                      {t("createProject.lunchDeduction", "Lunchavdrag")}
-                    </Text>
-                    <PillRow
-                      style={styles.gracePillsScroll}
-                      value={lunchMinutes}
-                      onChange={setLunchMinutes}
-                      options={SHIFT_LUNCH_MINUTE_OPTIONS.map((m) => ({
-                        value: m,
-                        label: t("createProject.minutesShort", { minutes: m }),
-                      }))}
-                    />
-                  </View>
-
-                  <View style={styles.rowSepIcon} />
-
-                  <View style={styles.scheduleInlineColRow}>
-                    <Text style={styles.scheduleInlineLabel}>
-                      {t("createProject.startGrace")}
-                    </Text>
-                    <PillRow
-                      style={styles.gracePillsScroll}
-                      value={startGraceMinutes}
-                      onChange={setStartGraceMinutes}
-                      options={SHIFT_GRACE_MINUTE_OPTIONS.map((m) => ({
-                        value: m,
-                        label: t("createProject.minutesShort", { minutes: m }),
-                      }))}
-                    />
-                  </View>
-
-                  <View style={styles.rowSepIcon} />
-
-                  <View
-                    style={[styles.scheduleInlineColRow, styles.groupRowLast]}
-                  >
-                    <Text style={styles.scheduleInlineLabel}>
-                      {t("createProject.endGrace")}
-                    </Text>
-                    <PillRow
-                      style={styles.gracePillsScroll}
-                      value={endGraceMinutes}
-                      onChange={setEndGraceMinutes}
-                      options={SHIFT_GRACE_MINUTE_OPTIONS.map((m) => ({
-                        value: m,
-                        label: t("createProject.minutesShort", { minutes: m }),
-                      }))}
-                    />
-                  </View>
+            <ScrollView keyboardShouldPersistTaps="handled">
+              <View style={styles.groupCard}>
+                <View style={styles.scheduleInlineRow}>
+                  <Text style={styles.scheduleInlineLabel}>
+                    {t("createProject.workDayStarts")}
+                  </Text>
+                  <DateTimePicker
+                    value={workDayStartTime}
+                    mode="time"
+                    display="compact"
+                    onChange={(_e, d) => d && setWorkDayStartTime(d)}
+                  />
                 </View>
-              </ScrollView>
-            </View>
-          </Modal>
+
+                <View style={styles.rowSepIcon} />
+
+                <View style={styles.scheduleInlineRow}>
+                  <Text style={styles.scheduleInlineLabel}>
+                    {t("createProject.workDayEnds")}
+                  </Text>
+                  <DateTimePicker
+                    value={workDayEndTime}
+                    mode="time"
+                    display="compact"
+                    onChange={(_e, d) => d && setWorkDayEndTime(d)}
+                  />
+                </View>
+
+                <View style={styles.rowSepIcon} />
+
+                <View style={styles.scheduleInlineColRow}>
+                  <Text style={styles.scheduleInlineLabel}>
+                    {t("createProject.lunchDeduction", "Lunchavdrag")}
+                  </Text>
+                  <PillRow
+                    style={styles.gracePillsScroll}
+                    value={lunchMinutes}
+                    onChange={setLunchMinutes}
+                    options={SHIFT_LUNCH_MINUTE_OPTIONS.map((m) => ({
+                      value: m,
+                      label: t("createProject.minutesShort", { minutes: m }),
+                    }))}
+                  />
+                </View>
+
+                <View style={styles.rowSepIcon} />
+
+                <View style={styles.scheduleInlineColRow}>
+                  <Text style={styles.scheduleInlineLabel}>
+                    {t("createProject.startGrace")}
+                  </Text>
+                  <PillRow
+                    style={styles.gracePillsScroll}
+                    value={startGraceMinutes}
+                    onChange={setStartGraceMinutes}
+                    options={SHIFT_GRACE_MINUTE_OPTIONS.map((m) => ({
+                      value: m,
+                      label: t("createProject.minutesShort", { minutes: m }),
+                    }))}
+                  />
+                </View>
+
+                <View style={styles.rowSepIcon} />
+
+                <View
+                  style={[styles.scheduleInlineColRow, styles.groupRowLast]}
+                >
+                  <Text style={styles.scheduleInlineLabel}>
+                    {t("createProject.endGrace")}
+                  </Text>
+                  <PillRow
+                    style={styles.gracePillsScroll}
+                    value={endGraceMinutes}
+                    onChange={setEndGraceMinutes}
+                    options={SHIFT_GRACE_MINUTE_OPTIONS.map((m) => ({
+                      value: m,
+                      label: t("createProject.minutesShort", { minutes: m }),
+                    }))}
+                  />
+                </View>
+              </View>
+            </ScrollView>
+          </BottomSheet>
 
           <View style={styles.groupCard}>
             <TouchableOpacity
@@ -1131,40 +1121,30 @@ export default function CreateProjectScreen() {
         </ScrollView>
       </View>
 
-      <Modal
+      <BottomSheet
         visible={showEconomySheet}
-        animationType="slide"
-        onRequestClose={() => setShowEconomySheet(false)}
+        onClose={() => setShowEconomySheet(false)}
+        title={t("createProject.economySection")}
       >
-        <View style={styles.sheetContainer}>
-          <ScreenHeader
-            standalone
-            title={t("createProject.economySection")}
-            onBack={() => setShowEconomySheet(false)}
-          />
-          <ScrollView
-            contentContainerStyle={styles.sheetContent}
-            keyboardShouldPersistTaps="handled"
-          >
-            {canSeeFinance ? (
-              <EconomySection
-                budget={budget}
-                setBudget={setBudget}
-                plannedHours={plannedHours}
-                setPlannedHours={setPlannedHours}
-                plannedMaterialsCost={plannedMaterialsCost}
-                setPlannedMaterialsCost={setPlannedMaterialsCost}
-                spentMaterialsCost={spentMaterialsCost}
-                setSpentMaterialsCost={setSpentMaterialsCost}
-                costRatePerHour={costRatePerHour}
-                setCostRatePerHour={setCostRatePerHour}
-                billRatePerHour={billRatePerHour}
-                setBillRatePerHour={setBillRatePerHour}
-              />
-            ) : null}
-          </ScrollView>
-        </View>
-      </Modal>
+        <ScrollView keyboardShouldPersistTaps="handled">
+          {canSeeFinance ? (
+            <EconomySection
+              budget={budget}
+              setBudget={setBudget}
+              plannedHours={plannedHours}
+              setPlannedHours={setPlannedHours}
+              plannedMaterialsCost={plannedMaterialsCost}
+              setPlannedMaterialsCost={setPlannedMaterialsCost}
+              spentMaterialsCost={spentMaterialsCost}
+              setSpentMaterialsCost={setSpentMaterialsCost}
+              costRatePerHour={costRatePerHour}
+              setCostRatePerHour={setCostRatePerHour}
+              billRatePerHour={billRatePerHour}
+              setBillRatePerHour={setBillRatePerHour}
+            />
+          ) : null}
+        </ScrollView>
+      </BottomSheet>
 
       <DatePickerSheet
         visible={showStartDatePicker}

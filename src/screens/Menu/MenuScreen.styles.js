@@ -61,30 +61,14 @@ export function createStyles(theme) {
       fontSize: 18,
       color: c.textPrimary,
     },
+    // Placement only — the look is ui/Badge.
     roleBadge: {
-      backgroundColor: theme.colors.primary + "1A",
-      paddingVertical: 8,
-      paddingHorizontal: 12,
-      borderRadius: 89,
       flexShrink: 0,
       marginLeft: 8,
       maxWidth: "46%",
     },
-    roleText: {
-      fontSize: 13,
-      color: theme.colors.primary,
-      fontWeight: "600",
-    },
-    // Unset job title (worker): dashed, muted "add yours" invite.
-    roleBadgePlaceholder: {
-      backgroundColor: "transparent",
-      borderWidth: 1,
-      borderStyle: "dashed",
-      borderColor: theme.colors.primary + "66",
-    },
-    roleTextPlaceholder: {
-      color: c.textMuted,
-      fontWeight: "500",
+    roleBadgeInner: {
+      maxWidth: "100%",
     },
     // Job-title editor modal
     titleModalSubtitle: {

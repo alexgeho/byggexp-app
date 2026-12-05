@@ -348,3 +348,6 @@ New client, New invoice, New offer (+ строки счёта, итоги, ни�
 - Тип клиента (Företag/Privatperson) — `ChoiceChips` и в форме «Ny klient», и в листе «Ny kund».
 - Человек в карточке списка (`PersonListItem`): сверху имя от левого края: имя и первая буква фамилии с точкой («Roger E.», `shortPersonName`) и бейдж статуса справа; под ними аватар 40 и две строки (должность, заказ). Высота = карточка заказа (владелец 05.12).
 - Кнопки действий в профиле (Meddelande · Redigera · Ta bort) — только значки, без подписей: `ui/Button` без `title`, значок 22, подпись остаётся в `accessibilityLabel`; во время действия — спиннер в кнопке (владелец 05.12).
+- Акцент только `theme.colors.primary` (как у Button/Pills): своих #0785F4/#0091FF/#3183ff в экранах нет; статичные стили с акцентом — `createStyles(c, primary)` + `useMemo`. Исключения: логотип, WelcomeSlides, ErrorBoundary (вне темы) (владелец 05.12).
+- Дата/время строкой в карточке (Börjar/Slutar) — две `Pill` 40 через `ScheduleDateRow` (без `onPress` — только чтение), выбор — `DatePickerSheet`. Валюта и любой «чип» — `Pill`; роль, должность, счётчик раздела — `ui/Badge`.
+- Окна выбора и подменю формы (роль, язык, Arbetspass, Ekonomi) — только `BottomSheet`/`PickerSheet`; полноэкранная модалка — только карта адреса и сканер QR.

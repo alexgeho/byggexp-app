@@ -1,5 +1,4 @@
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { getDateLocale, formatYmd } from "../../../utils/dateLocale";
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -69,26 +68,6 @@ const GroupRow = ({ children, isLast = false }) => {
   );
 };
 
-const formatDateParts = (value) => {
-  if (!value) {
-    return null;
-  }
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return null;
-  }
-
-  return {
-    date: formatYmd(date),
-    time: date.toLocaleTimeString(getDateLocale(), {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    }),
-  };
-};
-
 export default function TaskScreen() {
   const navigation = useNavigation();
   const route = useRoute();
@@ -139,8 +118,6 @@ export default function TaskScreen() {
   );
   const [uploadingDocuments, setUploadingDocuments] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(false);
-  const startDate = formatDateParts(currentTask?.startDate);
-  const endDate = formatDateParts(currentTask?.dueDate);
   const taskStatus = getTaskDisplayStatus(currentTask);
   const canEditTask = canManageTasks(user?.role);
   const canUploadDocuments = canManageDocuments(user?.role);
@@ -605,69 +582,19 @@ export default function TaskScreen() {
                   </View>
                 </GroupRow>
               ) : null}
-              {canEditTask ? (
-                <ScheduleDateRow
-                  label={t("createTask.starts")}
-                  value={draft.startDate}
-                  onPress={() => setOpenPicker("start")}
-                />
-              ) : (
-                <GroupRow>
-                  <View style={styles.scheduleRowContent}>
-                    <Text style={styles.scheduleLabel}>
-                      {t("createTask.starts")}
-                    </Text>
-                    {startDate ? (
-                      <View style={styles.dateChips}>
-                        <View style={styles.dateChip}>
-                          <Text style={styles.dateChipText}>
-                            {startDate.date}
-                          </Text>
-                        </View>
-                        <View style={styles.dateChip}>
-                          <Text style={styles.dateChipText}>
-                            {startDate.time}
-                          </Text>
-                        </View>
-                      </View>
-                    ) : (
-                      <Text style={styles.rowValue}>{t("project.noDate")}</Text>
-                    )}
-                  </View>
-                </GroupRow>
-              )}
-              {canEditTask ? (
-                <ScheduleDateRow
-                  label={t("createTask.ends")}
-                  value={draft.dueDate}
-                  onPress={() => setOpenPicker("end")}
-                  isLast={true}
-                />
-              ) : (
-                <GroupRow isLast={true}>
-                  <View style={styles.scheduleRowContent}>
-                    <Text style={styles.scheduleLabel}>
-                      {t("createTask.ends")}
-                    </Text>
-                    {endDate ? (
-                      <View style={styles.dateChips}>
-                        <View style={styles.dateChip}>
-                          <Text style={styles.dateChipText}>
-                            {endDate.date}
-                          </Text>
-                        </View>
-                        <View style={styles.dateChip}>
-                          <Text style={styles.dateChipText}>
-                            {endDate.time}
-                          </Text>
-                        </View>
-                      </View>
-                    ) : (
-                      <Text style={styles.rowValue}>{t("project.noDate")}</Text>
-                    )}
-                  </View>
-                </GroupRow>
-              )}
+              <ScheduleDateRow
+                label={t("createTask.starts")}
+                value={canEditTask ? draft.startDate : currentTask?.startDate}
+                onPress={canEditTask ? () => setOpenPicker("start") : undefined}
+                emptyText={t("project.noDate")}
+              />
+              <ScheduleDateRow
+                label={t("createTask.ends")}
+                value={canEditTask ? draft.dueDate : currentTask?.dueDate}
+                onPress={canEditTask ? () => setOpenPicker("end") : undefined}
+                emptyText={t("project.noDate")}
+                isLast={true}
+              />
             </GroupCard>
           </>
         ) : null}

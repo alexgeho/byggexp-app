@@ -85,8 +85,9 @@ import { formatMoney } from "../../../utils/format";
 // Spara, and only Spara).
 const HOUR_TYPES = ["normal", "overtime", "ob"];
 
+// Normal hours have no own colour: they take the theme accent.
 const OPTION_COLORS = {
-  normal: "#0785F4",
+  normal: null,
   overtime: "#F3B530",
   ob: "#5222FF",
 };
@@ -112,11 +113,14 @@ export default function DayReportScreen() {
   const { t } = useTranslation();
   const { theme } = useTheme();
   const { showSuccess } = useFeedback();
-  const styles = useMemo(() => createStyles(theme.content), [theme.content]);
+  const styles = useMemo(
+    () => createStyles(theme.content, theme.colors.primary),
+    [theme.content, theme.colors.primary],
+  );
   // The Arbetspass day-card styles, for its shared Restid / Traktamente rows.
   const dayStyles = useMemo(
-    () => createShiftStyles(theme.content),
-    [theme.content],
+    () => createShiftStyles(theme.content, theme.colors.primary),
+    [theme.content, theme.colors.primary],
   );
 
   const shift = route.params?.shift || {};
@@ -618,7 +622,7 @@ export default function DayReportScreen() {
                 options={HOUR_TYPES.map((option) => ({
                   value: option,
                   label: t(`dayReport.hourType.${option}`),
-                  color: OPTION_COLORS[option],
+                  color: OPTION_COLORS[option] || theme.colors.primary,
                 }))}
               />
             </View>
@@ -1021,7 +1025,7 @@ export default function DayReportScreen() {
   );
 }
 
-const createStyles = (c) =>
+const createStyles = (c, primary) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.background },
     pageContainer: {
@@ -1043,7 +1047,7 @@ const createStyles = (c) =>
       alignItems: "center",
       justifyContent: "center",
     },
-    saveExpenseText: { color: "#0785F4", fontSize: 15, fontWeight: "600" },
+    saveExpenseText: { color: primary, fontSize: 15, fontWeight: "600" },
     photoCount: { color: c.textMuted, fontSize: 16 },
     copyLast: {
       minHeight: 44,
@@ -1053,7 +1057,7 @@ const createStyles = (c) =>
       backgroundColor: c.inputSurface,
       marginBottom: 4,
     },
-    copyLastText: { color: "#0785F4", fontSize: 15, fontWeight: "600" },
+    copyLastText: { color: primary, fontSize: 15, fontWeight: "600" },
     sectionLabel: {
       color: c.textMuted,
       fontSize: 13,
@@ -1113,8 +1117,8 @@ const createStyles = (c) =>
       justifyContent: "center",
     },
     odometerToggle: { minHeight: 32, justifyContent: "center" },
-    odometerToggleText: { color: "#0785F4", fontSize: 15 },
-    addTripText: { color: "#0785F4", fontSize: 16, fontWeight: "600" },
+    odometerToggleText: { color: primary, fontSize: 15 },
+    addTripText: { color: primary, fontSize: 16, fontWeight: "600" },
     tripMeta: { flexDirection: "row", alignItems: "center", gap: 8 },
     gpsHint: { color: c.textMuted, fontSize: 13 },
     runningLabel: { flex: 1 },
@@ -1127,7 +1131,7 @@ const createStyles = (c) =>
       alignItems: "center",
       justifyContent: "center",
     },
-    endTripText: { color: "#0785F4", fontSize: 15, fontWeight: "700" },
+    endTripText: { color: primary, fontSize: 15, fontWeight: "700" },
     rowSep: {
       height: StyleSheet.hairlineWidth,
       backgroundColor: c.divider,

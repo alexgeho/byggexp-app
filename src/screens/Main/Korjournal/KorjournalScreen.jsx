@@ -65,8 +65,8 @@ export default function KorjournalScreen({ navigation }) {
   const { theme } = useTheme();
   const { user } = useContext(AuthContext);
   const shiftStyles = useMemo(
-    () => createShiftStyles(theme.content),
-    [theme.content],
+    () => createShiftStyles(theme.content, theme.colors.primary),
+    [theme.content, theme.colors.primary],
   );
   const styles = useMemo(() => createStyles(theme), [theme]);
   const weekdayLabels = t("shifts.weekdays", { returnObjects: true });
