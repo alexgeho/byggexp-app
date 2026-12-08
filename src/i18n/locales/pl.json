@@ -1907,6 +1907,7 @@
     "notes": "Notatki",
     "sign": "Podpisz dzień",
     "signed": "Podpisany",
+    "unsigned": "Niepodpisane",
     "signedBy": "Podpisał(a) {{who}}",
     "signTitle": "Podpisać dzień?",
     "signMessage": "Do dnia zostaną dodane Twoje imię i godzina.",

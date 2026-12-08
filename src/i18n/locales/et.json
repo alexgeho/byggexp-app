@@ -1861,6 +1861,7 @@
     "notes": "Märkmed",
     "sign": "Allkirjasta päev",
     "signed": "Allkirjastatud",
+    "unsigned": "Allkirjastamata",
     "signedBy": "Allkirjastas {{who}}",
     "signTitle": "Allkirjastada päev?",
     "signMessage": "Päevale lisatakse sinu nimi ja aeg.",

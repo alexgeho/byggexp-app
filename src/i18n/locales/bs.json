@@ -1887,6 +1887,7 @@
     "notes": "Bilješke",
     "sign": "Potpiši dan",
     "signed": "Potpisano",
+    "unsigned": "Nepotpisano",
     "signedBy": "Potpisao {{who}}",
     "signTitle": "Potpisati dan?",
     "signMessage": "Danu se dodaju vaše ime i vrijeme.",

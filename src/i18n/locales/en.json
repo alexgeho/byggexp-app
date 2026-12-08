@@ -1861,6 +1861,7 @@
     "notes": "Notes",
     "sign": "Sign the day",
     "signed": "Signed",
+    "unsigned": "Unsigned",
     "signedBy": "Signed by {{who}}",
     "signTitle": "Sign the day?",
     "signMessage": "Your name and the time are added to the day.",

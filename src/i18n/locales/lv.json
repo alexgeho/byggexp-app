@@ -1886,6 +1886,7 @@
     "notes": "Piezīmes",
     "sign": "Parakstīt dienu",
     "signed": "Parakstīts",
+    "unsigned": "Neparakstīts",
     "signedBy": "Parakstīja {{who}}",
     "signTitle": "Parakstīt dienu?",
     "signMessage": "Dienai tiks pievienots jūsu vārds un laiks.",

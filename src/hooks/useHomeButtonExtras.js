@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   chatService,
   checklistService,
+  dagbokService,
   invoiceService,
   offerService,
   projectService,
@@ -151,6 +152,13 @@ const LOADERS = {
     return {
       draft: countBy(docs, (d) => d?.status !== "signed"),
       signed: countBy(docs, (d) => d?.status === "signed"),
+    };
+  },
+  dagbok: async ({ projectId }) => {
+    const days = asList(await dagbokService.getAll(projectId || undefined));
+    return {
+      unsigned: countBy(days, (d) => !d?.signedAt),
+      signed: countBy(days, (d) => !!d?.signedAt),
     };
   },
   offer: async ({ projectId }) => {

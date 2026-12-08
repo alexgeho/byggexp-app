@@ -1888,6 +1888,7 @@
     "notes": "Pastabos",
     "sign": "Pasirašyti dieną",
     "signed": "Pasirašyta",
+    "unsigned": "Nepasirašyta",
     "signedBy": "Pasirašė {{who}}",
     "signTitle": "Pasirašyti dieną?",
     "signMessage": "Prie dienos bus pridėtas jūsų vardas ir laikas.",

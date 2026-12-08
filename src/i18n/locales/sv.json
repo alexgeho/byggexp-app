@@ -1861,6 +1861,7 @@
     "notes": "Anteckningar",
     "sign": "Signera dagen",
     "signed": "Signerad",
+    "unsigned": "Osignerad",
     "signedBy": "Signerad av {{who}}",
     "signTitle": "Signera dagen?",
     "signMessage": "Ditt namn och tiden läggs till på dagen.",

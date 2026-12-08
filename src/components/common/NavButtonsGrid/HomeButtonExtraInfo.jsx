@@ -127,6 +127,13 @@ function badgesFor(buttonId, props, t) {
             n(t("egenkontroll.status.signed"), x.signed, "live"),
           ]
         : [];
+    case "dagbok":
+      return x
+        ? [
+            n(t("dagbok.unsigned"), x.unsigned, "deadline"),
+            n(t("dagbok.signed"), x.signed, "live"),
+          ]
+        : [];
     case "offer":
       return x
         ? [

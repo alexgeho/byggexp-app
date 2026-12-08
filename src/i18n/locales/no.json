@@ -1861,6 +1861,7 @@
     "notes": "Notater",
     "sign": "Signer dagen",
     "signed": "Signert",
+    "unsigned": "Usignert",
     "signedBy": "Signert av {{who}}",
     "signTitle": "Signere dagen?",
     "signMessage": "Navnet ditt og tidspunktet legges til på dagen.",

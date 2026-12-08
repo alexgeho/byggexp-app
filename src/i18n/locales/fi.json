@@ -1861,6 +1861,7 @@
     "notes": "Muistiinpanot",
     "sign": "Allekirjoita päivä",
     "signed": "Allekirjoitettu",
+    "unsigned": "Allekirjoittamaton",
     "signedBy": "Allekirjoittanut {{who}}",
     "signTitle": "Allekirjoitetaanko päivä?",
     "signMessage": "Nimesi ja aika lisätään päivään.",
