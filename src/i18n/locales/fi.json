@@ -1843,5 +1843,31 @@
     "routeFrom": "Mistä",
     "routeTo": "Minne",
     "routeCorridor": "Sallittu poikkeama"
+  },
+  "dagbok": {
+    "title": "Työmaapäiväkirja",
+    "empty": "Ei vielä päiviä",
+    "newDay": "Uusi päivä",
+    "date": "Päivämäärä",
+    "weather": "Sää",
+    "temperature": "Lämpötila",
+    "crewCount": "Miehitys",
+    "crewShort": "{{count}} hlö",
+    "personnel": "Henkilöstö",
+    "workPerformed": "Tehty työ",
+    "deviations": "Poikkeamat / esteet",
+    "materials": "Toimitukset / materiaalit",
+    "notes": "Muistiinpanot",
+    "sign": "Allekirjoita päivä",
+    "signed": "Allekirjoitettu",
+    "signedBy": "Allekirjoittanut {{who}}",
+    "signTitle": "Allekirjoitetaanko päivä?",
+    "signMessage": "Nimesi ja aika lisätään päivään.",
+    "deleteTitle": "Poistetaanko päivä?",
+    "saveFailed": "Päivän tallennus epäonnistui.",
+    "loadFailed": "Päiväkirjan lataus epäonnistui.",
+    "photoFailed": "Kuvan lataus epäonnistui.",
+    "pdfFailed": "PDF:n lataus epäonnistui.",
+    "noOrders": "Luo ensin tilaus"
   }
 }

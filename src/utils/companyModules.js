@@ -21,15 +21,28 @@ const CORE = [
   "modules",
 ];
 
-// Solo "Egenkontroll" mode: the plan itself, or a company whose only enabled
-// modules are egenkontroll (+ projects). The app then shows just that.
+// Solo mode: a plan that is just one module (+ projects + core), or a company
+// whose only enabled toggleable modules are that one (+ projects). The app
+// then opens straight on that module and shows nothing else. One rule for
+// every solo plan — Egenkontroll (module "kma") and Dagbok.
+export const isSoloModule = (snap, plan, moduleKey) =>
+  !!snap &&
+  (snap.plan === plan ||
+    (Array.isArray(snap.enabled) &&
+      snap.enabled.includes(moduleKey) &&
+      snap.enabled.every(
+        (k) => CORE.includes(k) || k === moduleKey || k === "projects",
+      )));
+
 export const isEgenkontrollOnly = (snap = state) =>
-  snap.plan === "egenkontroll" ||
-  (Array.isArray(snap.enabled) &&
-    snap.enabled.includes("kma") &&
-    snap.enabled.every(
-      (k) => CORE.includes(k) || k === "kma" || k === "projects",
-    ));
+  isSoloModule(snap, "egenkontroll", "kma");
+
+export const isDagbokOnly = (snap = state) =>
+  isSoloModule(snap, "dagbok", "dagbok");
+
+// Any solo plan: home is that module's list, not the dashboard.
+export const isSoloMode = (snap = state) =>
+  isEgenkontrollOnly(snap) || isDagbokOnly(snap);
 
 export async function loadCompanyModules(companyId) {
   if (!companyId) {

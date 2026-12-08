@@ -5,6 +5,7 @@ import {
   canManageEmployees,
   canManageTasks,
   canCompleteTasks,
+  canSignDagbok,
   getCreatableRoles,
   isUserAssignedToProject,
 } from "../userRoles";
@@ -26,6 +27,14 @@ describe("userRoles permissions", () => {
     expect(canCreateTasks(USER_ROLES.WORKER)).toBe(true);
     expect(canCompleteTasks(USER_ROLES.WORKER)).toBe(true);
     expect(canManageTasks(USER_ROLES.WORKER)).toBe(false);
+  });
+
+  it("only foreman / admin sign a Dagbok day (backend 403s workers)", () => {
+    expect(canSignDagbok(USER_ROLES.SUPERADMIN)).toBe(true);
+    expect(canSignDagbok(USER_ROLES.COMPANY_ADMIN)).toBe(true);
+    expect(canSignDagbok(USER_ROLES.PROJECT_ADMIN)).toBe(true);
+    expect(canSignDagbok(USER_ROLES.WORKER)).toBe(false);
+    expect(canSignDagbok(undefined)).toBe(false);
   });
 
   it("returns the roles each role may create", () => {

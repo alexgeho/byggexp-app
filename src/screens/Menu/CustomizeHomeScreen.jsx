@@ -44,7 +44,7 @@ import { createStyles } from "./CustomizeHomeScreen.styles";
 import { DraggablePillList } from "./DraggablePillList";
 import { isHomeButtonCustomizable } from "../../utils/userRoles";
 import { setOnboardingCustomizeOpened } from "../../utils/onboardingStorage";
-import { isEgenkontrollOnly } from "../../utils/companyModules";
+import { isSoloMode } from "../../utils/companyModules";
 
 // `embedded` renders the panel without its own BottomBar and routes the header
 // button to `onClose` — used by the 70% slide-in drawer over Home, so theme
@@ -61,7 +61,7 @@ export default function CustomizeHomeScreen({
   const navigation = useNavigation();
   const { t } = useTranslation();
   const handleClose = embedded ? onClose : navigation.goBack;
-  const themeOnly = isEgenkontrollOnly();
+  const themeOnly = isSoloMode();
 
   // "Anpassa startsidan" counts as done once the user actually changes
   // something here — merely opening the drawer to look is not customising it.

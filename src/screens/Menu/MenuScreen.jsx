@@ -31,6 +31,7 @@ import { Badge } from "../../components/common/ui/Badge";
 import {
   isEgenkontrollOnly,
   isModuleEnabled,
+  isSoloMode,
 } from "../../utils/companyModules";
 
 // Menu entry → web module key (company plan / module settings).
@@ -41,6 +42,7 @@ const MENU_MODULES = {
   tools: "tools",
   projects: "projects",
   egenkontroll: "kma",
+  dagbok: "dagbok",
   planning: "schedule",
   economy: "invoices",
 };
@@ -57,6 +59,7 @@ const MENU_ICONS = {
   employees: "user-plus",
   tools: "tool",
   korjournal: "car",
+  dagbok: "book",
   planning: "calendar",
   economy: "dollar-sign",
   tasks: "check-square",
@@ -210,9 +213,9 @@ export default function MenuScreen() {
         id: "customizeHome",
         // Open Home and slide the customize drawer in over it, so theme /
         // layout changes preview live on the visible part of the home screen.
-        // Solo Egenkontroll: home is the list (no drawer) — open the theme
-        // picker as its own screen instead.
-        ...(isEgenkontrollOnly()
+        // Solo plan (Egenkontroll, Dagbok): home is the list (no drawer) —
+        // open the theme picker as its own screen instead.
+        ...(isSoloMode()
           ? { screen: "CustomizeHomeScreen", title: t("home.themes") }
           : {
               screen: "Main",
@@ -425,6 +428,13 @@ export default function MenuScreen() {
   // module settings) — e.g. the solo Egenkontroll plan shows just that.
   const visibleMenuItems = [
     ...menuItems,
+    // Dagbok (site diary) — everyone; hidden when the module is off.
+    {
+      id: "dagbok",
+      screen: "DagbokList",
+      title: t("dagbok.title"),
+      color: theme.colors.primary,
+    },
     // Körjournal (owner 04.12) — for everyone whose employer keeps mileage.
     ...(showMileage
       ? [
@@ -586,6 +596,7 @@ export default function MenuScreen() {
         [
           "projects",
           "egenkontroll",
+          "dagbok",
           "planning",
           "tasks",
           "shifts",

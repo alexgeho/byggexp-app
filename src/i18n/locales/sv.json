@@ -1843,5 +1843,31 @@
     "routeFrom": "Från",
     "routeTo": "Till",
     "routeCorridor": "Tillåten avvikelse"
+  },
+  "dagbok": {
+    "title": "Dagbok",
+    "empty": "Inga dagar än",
+    "newDay": "Ny dag",
+    "date": "Datum",
+    "weather": "Väder",
+    "temperature": "Temperatur",
+    "crewCount": "Bemanning",
+    "crewShort": "{{count}} pers.",
+    "personnel": "Personal",
+    "workPerformed": "Utfört arbete",
+    "deviations": "Avvikelser / hinder",
+    "materials": "Leveranser / material",
+    "notes": "Anteckningar",
+    "sign": "Signera dagen",
+    "signed": "Signerad",
+    "signedBy": "Signerad av {{who}}",
+    "signTitle": "Signera dagen?",
+    "signMessage": "Ditt namn och tiden läggs till på dagen.",
+    "deleteTitle": "Ta bort dagen?",
+    "saveFailed": "Kunde inte spara dagen.",
+    "loadFailed": "Kunde inte läsa in dagboken.",
+    "photoFailed": "Kunde inte ladda upp fotot.",
+    "pdfFailed": "Kunde inte ladda ner PDF:en.",
+    "noOrders": "Skapa en order först"
   }
 }

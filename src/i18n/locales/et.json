@@ -1843,5 +1843,31 @@
     "routeFrom": "Kust",
     "routeTo": "Kuhu",
     "routeCorridor": "Lubatud kõrvalekalle"
+  },
+  "dagbok": {
+    "title": "Päevik",
+    "empty": "Päevi veel pole",
+    "newDay": "Uus päev",
+    "date": "Kuupäev",
+    "weather": "Ilm",
+    "temperature": "Temperatuur",
+    "crewCount": "Mehitatus objektil",
+    "crewShort": "{{count}} in",
+    "personnel": "Personal",
+    "workPerformed": "Tehtud töö",
+    "deviations": "Kõrvalekalded / takistused",
+    "materials": "Tarned / materjalid",
+    "notes": "Märkmed",
+    "sign": "Allkirjasta päev",
+    "signed": "Allkirjastatud",
+    "signedBy": "Allkirjastas {{who}}",
+    "signTitle": "Allkirjastada päev?",
+    "signMessage": "Päevale lisatakse sinu nimi ja aeg.",
+    "deleteTitle": "Kustutada päev?",
+    "saveFailed": "Päeva salvestamine ebaõnnestus.",
+    "loadFailed": "Päeviku laadimine ebaõnnestus.",
+    "photoFailed": "Foto üleslaadimine ebaõnnestus.",
+    "pdfFailed": "PDF-i allalaadimine ebaõnnestus.",
+    "noOrders": "Loo esmalt tellimus"
   }
 }

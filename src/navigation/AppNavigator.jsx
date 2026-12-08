@@ -8,7 +8,11 @@ import ThemeHomeScreen from "../screens/Main/HomeVariants/ThemeHomeScreen";
 import AuthContext from "../contexts/AuthContext";
 import { useTheme } from "../theme/ThemeContext";
 import { navigationRef } from "./navigationRef";
-import { isEgenkontrollOnly, useCompanyModules } from "../utils/companyModules";
+import {
+  isDagbokOnly,
+  isEgenkontrollOnly,
+  useCompanyModules,
+} from "../utils/companyModules";
 import { flushPendingNotificationNavigation } from "../services/notifications.service";
 import {
   canCreateProjects as checkCanCreateProjects,
@@ -25,8 +29,8 @@ import {
 
 const Stack = createNativeStackNavigator();
 
-// Home: the regular dashboard, or — for the solo "Egenkontroll" plan — the
-// egenkontroll list itself (that plan has nothing else to show).
+// Home: the regular dashboard, or — for a solo plan ("Egenkontroll",
+// "Dagbok") — that module's list itself (the plan has nothing else to show).
 function MainScreen(props) {
   const { user } = useContext(AuthContext);
   const modules = useCompanyModules(user?.companyId);
@@ -34,6 +38,11 @@ function MainScreen(props) {
     const EgenkontrollListScreen =
       require("../screens/Egenkontroll/EgenkontrollListScreen").default;
     return <EgenkontrollListScreen {...props} isHome />;
+  }
+  if (isDagbokOnly(modules)) {
+    const DagbokListScreen =
+      require("../screens/Dagbok/DagbokListScreen").default;
+    return <DagbokListScreen {...props} isHome />;
   }
   return <ThemeHomeScreen {...props} />;
 }
@@ -101,6 +110,18 @@ export default function AppNavigator() {
               name="Egenkontroll"
               getComponent={() =>
                 require("../screens/Egenkontroll/EgenkontrollScreen").default
+              }
+            />
+            <Stack.Screen
+              name="DagbokList"
+              getComponent={() =>
+                require("../screens/Dagbok/DagbokListScreen").default
+              }
+            />
+            <Stack.Screen
+              name="DagbokDay"
+              getComponent={() =>
+                require("../screens/Dagbok/DagbokDayScreen").default
               }
             />
             <Stack.Screen

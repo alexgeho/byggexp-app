@@ -1889,5 +1889,31 @@
     "routeFrom": "Skąd",
     "routeTo": "Dokąd",
     "routeCorridor": "Dopuszczalne odchylenie"
+  },
+  "dagbok": {
+    "title": "Dziennik budowy",
+    "empty": "Brak dni",
+    "newDay": "Nowy dzień",
+    "date": "Data",
+    "weather": "Pogoda",
+    "temperature": "Temperatura",
+    "crewCount": "Obsada na budowie",
+    "crewShort": "{{count}} os.",
+    "personnel": "Personel",
+    "workPerformed": "Wykonana praca",
+    "deviations": "Odchylenia / przeszkody",
+    "materials": "Dostawy / materiały",
+    "notes": "Notatki",
+    "sign": "Podpisz dzień",
+    "signed": "Podpisany",
+    "signedBy": "Podpisał(a) {{who}}",
+    "signTitle": "Podpisać dzień?",
+    "signMessage": "Do dnia zostaną dodane Twoje imię i godzina.",
+    "deleteTitle": "Usunąć dzień?",
+    "saveFailed": "Nie udało się zapisać dnia.",
+    "loadFailed": "Nie udało się wczytać dziennika.",
+    "photoFailed": "Nie udało się przesłać zdjęcia.",
+    "pdfFailed": "Nie udało się pobrać PDF.",
+    "noOrders": "Najpierw utwórz zlecenie"
   }
 }

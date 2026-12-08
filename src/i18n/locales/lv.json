@@ -1868,5 +1868,31 @@
     "routeFrom": "No",
     "routeTo": "Uz",
     "routeCorridor": "Pieļaujamā novirze"
+  },
+  "dagbok": {
+    "title": "Būvdienasgrāmata",
+    "empty": "Vēl nav dienu",
+    "newDay": "Jauna diena",
+    "date": "Datums",
+    "weather": "Laikapstākļi",
+    "temperature": "Temperatūra",
+    "crewCount": "Brigāde objektā",
+    "crewShort": "{{count}} pers.",
+    "personnel": "Personāls",
+    "workPerformed": "Paveiktais darbs",
+    "deviations": "Novirzes / šķēršļi",
+    "materials": "Piegādes / materiāli",
+    "notes": "Piezīmes",
+    "sign": "Parakstīt dienu",
+    "signed": "Parakstīts",
+    "signedBy": "Parakstīja {{who}}",
+    "signTitle": "Parakstīt dienu?",
+    "signMessage": "Dienai tiks pievienots jūsu vārds un laiks.",
+    "deleteTitle": "Dzēst dienu?",
+    "saveFailed": "Neizdevās saglabāt dienu.",
+    "loadFailed": "Neizdevās ielādēt dienasgrāmatu.",
+    "photoFailed": "Neizdevās augšupielādēt fotoattēlu.",
+    "pdfFailed": "Neizdevās lejupielādēt PDF.",
+    "noOrders": "Vispirms izveidojiet pasūtījumu"
   }
 }

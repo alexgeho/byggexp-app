@@ -98,6 +98,11 @@ export function canAddProjectContent(role) {
   return hasRole(role, [...MANAGEMENT_ROLES, USER_ROLES.WORKER]);
 }
 
+/** Sign a Dagbok day — foreman / admin; the backend answers 403 to workers. */
+export function canSignDagbok(role) {
+  return hasRole(role, MANAGEMENT_ROLES);
+}
+
 export function canManageDocuments(role) {
   return hasRole(role, MANAGEMENT_ROLES);
 }

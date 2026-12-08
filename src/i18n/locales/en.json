@@ -1843,5 +1843,31 @@
     "routeFrom": "From",
     "routeTo": "To",
     "routeCorridor": "Allowed deviation"
+  },
+  "dagbok": {
+    "title": "Site diary",
+    "empty": "No days yet",
+    "newDay": "New day",
+    "date": "Date",
+    "weather": "Weather",
+    "temperature": "Temperature",
+    "crewCount": "Crew on site",
+    "crewShort": "{{count}} on site",
+    "personnel": "Personnel",
+    "workPerformed": "Work performed",
+    "deviations": "Deviations / obstacles",
+    "materials": "Deliveries / materials",
+    "notes": "Notes",
+    "sign": "Sign the day",
+    "signed": "Signed",
+    "signedBy": "Signed by {{who}}",
+    "signTitle": "Sign the day?",
+    "signMessage": "Your name and the time are added to the day.",
+    "deleteTitle": "Delete the day?",
+    "saveFailed": "Could not save the day.",
+    "loadFailed": "Could not load the diary.",
+    "photoFailed": "Could not upload the photo.",
+    "pdfFailed": "Could not download the PDF.",
+    "noOrders": "Create an order first"
   }
 }

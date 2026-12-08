@@ -1870,5 +1870,31 @@
     "routeFrom": "Iš",
     "routeTo": "Į",
     "routeCorridor": "Leistinas nukrypimas"
+  },
+  "dagbok": {
+    "title": "Statybos dienoraštis",
+    "empty": "Dienų dar nėra",
+    "newDay": "Nauja diena",
+    "date": "Data",
+    "weather": "Oras",
+    "temperature": "Temperatūra",
+    "crewCount": "Brigada objekte",
+    "crewShort": "{{count}} asm.",
+    "personnel": "Personalas",
+    "workPerformed": "Atliktas darbas",
+    "deviations": "Nukrypimai / kliūtys",
+    "materials": "Pristatymai / medžiagos",
+    "notes": "Pastabos",
+    "sign": "Pasirašyti dieną",
+    "signed": "Pasirašyta",
+    "signedBy": "Pasirašė {{who}}",
+    "signTitle": "Pasirašyti dieną?",
+    "signMessage": "Prie dienos bus pridėtas jūsų vardas ir laikas.",
+    "deleteTitle": "Pašalinti dieną?",
+    "saveFailed": "Nepavyko išsaugoti dienos.",
+    "loadFailed": "Nepavyko įkelti dienoraščio.",
+    "photoFailed": "Nepavyko įkelti nuotraukos.",
+    "pdfFailed": "Nepavyko atsisiųsti PDF.",
+    "noOrders": "Pirmiausia sukurkite užsakymą"
   }
 }

@@ -1843,5 +1843,31 @@
     "routeFrom": "Fra",
     "routeTo": "Til",
     "routeCorridor": "Tillatt avvik"
+  },
+  "dagbok": {
+    "title": "Dagbok",
+    "empty": "Ingen dager ennå",
+    "newDay": "Ny dag",
+    "date": "Dato",
+    "weather": "Vær",
+    "temperature": "Temperatur",
+    "crewCount": "Bemanning",
+    "crewShort": "{{count}} pers.",
+    "personnel": "Personale",
+    "workPerformed": "Utført arbeid",
+    "deviations": "Avvik / hindringer",
+    "materials": "Leveranser / materiell",
+    "notes": "Notater",
+    "sign": "Signer dagen",
+    "signed": "Signert",
+    "signedBy": "Signert av {{who}}",
+    "signTitle": "Signere dagen?",
+    "signMessage": "Navnet ditt og tidspunktet legges til på dagen.",
+    "deleteTitle": "Slette dagen?",
+    "saveFailed": "Kunne ikke lagre dagen.",
+    "loadFailed": "Kunne ikke laste dagboken.",
+    "photoFailed": "Kunne ikke laste opp bildet.",
+    "pdfFailed": "Kunne ikke laste ned PDF-en.",
+    "noOrders": "Opprett en ordre først"
   }
 }

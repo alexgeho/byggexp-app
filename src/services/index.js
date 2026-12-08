@@ -20,3 +20,4 @@ export { notesService } from "./notes.service";
 export { checklistService } from "./checklist.service";
 export { logUserActivity } from "./user-activity.service";
 export { hoursService } from "./hours.service";
+export { dagbokService } from "./dagbok.service";

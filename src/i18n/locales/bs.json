@@ -1869,5 +1869,31 @@
     "routeFrom": "Od",
     "routeTo": "Do",
     "routeCorridor": "Dozvoljeno odstupanje"
+  },
+  "dagbok": {
+    "title": "Dnevnik",
+    "empty": "Još nema dana",
+    "newDay": "Novi dan",
+    "date": "Datum",
+    "weather": "Vrijeme",
+    "temperature": "Temperatura",
+    "crewCount": "Ekipa na gradilištu",
+    "crewShort": "{{count}} os.",
+    "personnel": "Osoblje",
+    "workPerformed": "Obavljeni radovi",
+    "deviations": "Odstupanja / prepreke",
+    "materials": "Isporuke / materijal",
+    "notes": "Bilješke",
+    "sign": "Potpiši dan",
+    "signed": "Potpisano",
+    "signedBy": "Potpisao {{who}}",
+    "signTitle": "Potpisati dan?",
+    "signMessage": "Danu se dodaju vaše ime i vrijeme.",
+    "deleteTitle": "Obrisati dan?",
+    "saveFailed": "Nije moguće sačuvati dan.",
+    "loadFailed": "Nije moguće učitati dnevnik.",
+    "photoFailed": "Nije moguće otpremiti fotografiju.",
+    "pdfFailed": "Nije moguće preuzeti PDF.",
+    "noOrders": "Prvo kreirajte radni nalog"
   }
 }

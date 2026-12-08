@@ -90,7 +90,7 @@ const ensureMediaLibraryAccess = async () => {
   return true;
 };
 
-const pickFromPhotoLibrary = async ({
+export const pickFromPhotoLibrary = async ({
   allowsMultipleSelection,
   fileNamePrefix,
   allowVideos = false,
