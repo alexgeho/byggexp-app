@@ -16,13 +16,10 @@ export const DAGBOK_FIELDS = [
   "notes",
 ];
 
-// The fields /dagbok/prefill may suggest.
-export const PREFILL_FIELDS = [
-  "weather",
-  "temperature",
-  "crewCount",
-  "personnel",
-];
+// The fields /dagbok/prefill may suggest — the crew from that day's shifts,
+// kept on the day (and its PDF) without a field to fill. Weather is not
+// prefilled any more (owner 08.12: «причём тут Väder»).
+export const PREFILL_FIELDS = ["crewCount", "personnel"];
 
 const str = (value) =>
   value === null || value === undefined ? "" : String(value);

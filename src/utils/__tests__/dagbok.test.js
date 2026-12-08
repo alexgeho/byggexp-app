@@ -28,12 +28,10 @@ const prefill = {
 };
 
 describe("mergePrefill", () => {
-  it("fills every empty field", () => {
+  it("fills the empty crew fields, never the weather (owner 08.12)", () => {
     const form = emptyDagbokForm("2026-12-08");
     expect(mergePrefill(form, prefill)).toEqual({
       ...form,
-      weather: "Molnigt",
-      temperature: "+4°C",
       crewCount: "3",
       personnel: "Anna, Bo, Cecilia",
     });
@@ -48,13 +46,13 @@ describe("mergePrefill", () => {
     const next = mergePrefill(form, prefill);
     expect(next.weather).toBe("Sol");
     expect(next.crewCount).toBe("5");
-    expect(next.temperature).toBe("+4°C");
+    expect(next.temperature).toBe("");
     expect(next.personnel).toBe("Anna, Bo, Cecilia");
   });
 
   it("whitespace-only counts as empty", () => {
-    const form = { ...emptyDagbokForm(), weather: "  " };
-    expect(mergePrefill(form, prefill).weather).toBe("Molnigt");
+    const form = { ...emptyDagbokForm(), personnel: "  " };
+    expect(mergePrefill(form, prefill).personnel).toBe("Anna, Bo, Cecilia");
   });
 
   it("skips empty prefill parts and a crew of 0", () => {
@@ -107,10 +105,10 @@ describe("clearPrefilled (date changed on a new day)", () => {
   });
 
   it("then a new prefill fills the cleared fields only", () => {
-    const form = { ...emptyDagbokForm(), weather: "Molnigt", personnel: "Jag" };
-    const cleared = clearPrefilled(form, { weather: "Molnigt" });
-    const next = mergePrefill(cleared, { ...prefill, weather: "Snö" });
-    expect(next.weather).toBe("Snö");
+    const form = { ...emptyDagbokForm(), crewCount: "3", personnel: "Jag" };
+    const cleared = clearPrefilled(form, { crewCount: "3" });
+    const next = mergePrefill(cleared, { ...prefill, crewCount: 5 });
+    expect(next.crewCount).toBe("5");
     expect(next.personnel).toBe("Jag");
   });
 

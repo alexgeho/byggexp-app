@@ -47,10 +47,11 @@ import {
   ymdToDate,
 } from "../../utils/dagbok";
 
-// One Dagbok day: date, weather, crew, what was done, deviations, deliveries,
-// notes and photos; the foreman signs it; the day's PDF from the round button.
-// A new day is prefilled (weather from the order's address, crew from that
-// day's shifts) — only into empty fields, never over what was typed.
+// One Dagbok day — only what a byggdagbok is for (AB 04/ABT 06: the record
+// of what matters for the contract): date, what was done, ÄTA and delays,
+// photos; the foreman signs it; the day's PDF from the round button. The
+// crew comes from that day's shifts without a field (owner 08.12: «не надо
+// столько шагов», no weather). Old days keep what they had on the server.
 export default function DagbokDayScreen() {
   const navigation = useNavigation();
   const { params = {} } = useRoute();
@@ -252,20 +253,8 @@ export default function DagbokDayScreen() {
             value={ymdToDate(form.date)}
             onChange={(date) => set("date")(isoDate(date))}
           />
-          {input("weather", { autoCapitalize: "sentences" })}
-          {input("temperature")}
-          {input("crewCount", {
-            keyboardType: "number-pad",
-            inputProps: { selectTextOnFocus: true },
-          })}
-          {input("personnel", { autoCapitalize: "words", isLast: true })}
-        </FieldCard>
-
-        <FieldCard>
           {input("workPerformed", { multiline: true })}
-          {input("deviations", { multiline: true })}
-          {input("materials", { multiline: true })}
-          {input("notes", { multiline: true, isLast: true })}
+          {input("deviations", { multiline: true, isLast: true })}
         </FieldCard>
 
         <FieldCard>

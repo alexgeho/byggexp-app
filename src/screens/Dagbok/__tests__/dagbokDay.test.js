@@ -89,8 +89,8 @@ const render = async (role = "projectAdmin") => {
   return tree;
 };
 
-// The inputs in form order: weather, temperature, crew, personnel, then the
-// four long texts.
+// The inputs in form order: what was done, ÄTA and delays (owner 08.12:
+// no weather, crew from the shifts without a field).
 const inputs = (tree) => tree.root.findAllByType(TextInput);
 const texts = (tree) =>
   tree.root
@@ -102,42 +102,33 @@ beforeEach(() => {
   mockParams = { projectId: "p1", projectName: "Villa" };
 });
 
-it("a new day is prefilled into empty fields", async () => {
+it("a new day asks the crew from the shifts and shows no weather field", async () => {
   dagbokService.prefill.mockResolvedValue({
     weather: "Molnigt",
-    temperature: "+4°C",
     crewCount: 3,
     personnel: "Anna, Bo, Cecilia",
   });
+  dagbokService.create.mockImplementation(async (body) => ({
+    _id: "e1",
+    ...body,
+  }));
   const tree = await render();
   expect(dagbokService.prefill).toHaveBeenCalledWith(
     "p1",
     expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
   );
-  const [w, temp, crew, people] = inputs(tree);
-  expect(w.props.value).toBe("Molnigt");
-  expect(temp.props.value).toBe("+4°C");
-  expect(crew.props.value).toBe("3");
-  expect(people.props.value).toBe("Anna, Bo, Cecilia");
-});
-
-it("what was typed before the prefill came back stays", async () => {
-  let answer;
-  dagbokService.prefill.mockReturnValue(
-    new Promise((resolve) => {
-      answer = resolve;
+  expect(inputs(tree)).toHaveLength(2);
+  await act(async () => inputs(tree)[0].props.onChangeText("Gjutning"));
+  await act(async () =>
+    tree.root.findByProps({ testID: "save" }).props.onPress(),
+  );
+  expect(dagbokService.create).toHaveBeenCalledWith(
+    expect.objectContaining({
+      crewCount: 3,
+      personnel: "Anna, Bo, Cecilia",
+      weather: "",
     }),
   );
-  const tree = await render();
-  await act(async () => inputs(tree)[0].props.onChangeText("Sol"));
-  await act(async () =>
-    answer({ weather: "Molnigt", temperature: "+4°C", crewCount: 0 }),
-  );
-  await flush();
-  const [w, temp, crew] = inputs(tree);
-  expect(w.props.value).toBe("Sol");
-  expect(temp.props.value).toBe("+4°C");
-  expect(crew.props.value).toBe("");
 });
 
 it("✓ creates the day on the order and goes back", async () => {
@@ -147,7 +138,7 @@ it("✓ creates the day on the order and goes back", async () => {
     ...body,
   }));
   const tree = await render();
-  await act(async () => inputs(tree)[4].props.onChangeText("Gjutning"));
+  await act(async () => inputs(tree)[0].props.onChangeText("Gjutning"));
   await act(async () =>
     tree.root.findByProps({ testID: "save" }).props.onPress(),
   );

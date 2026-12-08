@@ -1,4 +1,10 @@
-import React, { useCallback, useContext, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { Alert } from "react-native";
 import {
   useFocusEffect,
@@ -98,6 +104,17 @@ export default function DagbokListScreen({ isHome = false }) {
 
   const project = projects.find((p) => getEntityId(p) === projectId);
   const projectName = project ? projectDisplayName(project, t) : "";
+
+  // Tap on Dagbok = today's day at once (owner 08.12: «минимизируем шаги»);
+  // the list of days and the PDF are one «back» away. Once per visit.
+  const openedTodayRef = useRef(false);
+  useEffect(() => {
+    if (openedTodayRef.current || !projectsLoaded || loading) return;
+    if (!projectId || wantedRef.current !== projectId) return;
+    openedTodayRef.current = true;
+    add();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectsLoaded, loading, projectId]);
 
   const openDay = (entry) =>
     navigation.navigate("DagbokDay", { projectId, projectName, entry });
