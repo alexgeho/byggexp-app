@@ -1854,9 +1854,9 @@
     "temperature": "Temperatuur",
     "crewCount": "Mehitatus objektil",
     "crewShort": "{{count}} in",
-    "personnel": "Personal",
+    "personnel": "Personal ja tunnid",
     "workPerformed": "Tehtud töö",
-    "deviations": "Lisatööd ja takistused",
+    "deviations": "ÄTA (muudatus- ja lisatööd)",
     "materials": "Tarned / materjalid",
     "notes": "Märkmed",
     "sign": "Allkirjasta päev",
@@ -1870,6 +1870,9 @@
     "loadFailed": "Päeviku laadimine ebaõnnestus.",
     "photoFailed": "Foto üleslaadimine ebaõnnestus.",
     "pdfFailed": "PDF-i allalaadimine ebaõnnestus.",
-    "noOrders": "Loo esmalt tellimus"
+    "noOrders": "Loo esmalt tellimus",
+    "hinder": "Takistused (Hinder)",
+    "ata": "ÄTA",
+    "hinderShort": "Takistused"
   }
 }

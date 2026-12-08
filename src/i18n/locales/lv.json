@@ -1879,9 +1879,9 @@
     "temperature": "Temperatūra",
     "crewCount": "Brigāde objektā",
     "crewShort": "{{count}} pers.",
-    "personnel": "Personāls",
+    "personnel": "Personāls un stundas",
     "workPerformed": "Paveiktais darbs",
-    "deviations": "Papildu darbi un šķēršļi",
+    "deviations": "ÄTA (izmaiņas un papildu darbi)",
     "materials": "Piegādes / materiāli",
     "notes": "Piezīmes",
     "sign": "Parakstīt dienu",
@@ -1895,6 +1895,9 @@
     "loadFailed": "Neizdevās ielādēt dienasgrāmatu.",
     "photoFailed": "Neizdevās augšupielādēt fotoattēlu.",
     "pdfFailed": "Neizdevās lejupielādēt PDF.",
-    "noOrders": "Vispirms izveidojiet pasūtījumu"
+    "noOrders": "Vispirms izveidojiet pasūtījumu",
+    "hinder": "Šķēršļi (Hinder)",
+    "ata": "ÄTA",
+    "hinderShort": "Šķēršļi"
   }
 }

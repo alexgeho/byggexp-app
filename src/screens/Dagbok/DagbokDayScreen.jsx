@@ -82,7 +82,9 @@ export default function DagbokDayScreen() {
       : params.projectName || "";
   const [entry, setEntry] = useState(params.entry || null);
   const [form, setForm] = useState(() =>
-    params.entry ? entryToForm(params.entry) : emptyDagbokForm(),
+    params.entry
+      ? entryToForm(params.entry)
+      : emptyDagbokForm(params.date || undefined),
   );
   // Which action is running: "save" | "sign" | "photo" | "pdf".
   const [pending, setPending] = useState(null);
@@ -313,8 +315,10 @@ export default function DagbokDayScreen() {
             value={ymdToDate(form.date)}
             onChange={(date) => set("date")(isoDate(date))}
           />
+          {input("personnel", { multiline: true })}
           {input("workPerformed", { multiline: true })}
-          {input("deviations", { multiline: true, isLast: true })}
+          {input("deviations", { multiline: true })}
+          {input("hinder", { multiline: true, isLast: true })}
         </FieldCard>
 
         <FieldCard>

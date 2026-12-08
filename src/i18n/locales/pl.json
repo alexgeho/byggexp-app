@@ -1900,9 +1900,9 @@
     "temperature": "Temperatura",
     "crewCount": "Obsada na budowie",
     "crewShort": "{{count}} os.",
-    "personnel": "Personel",
+    "personnel": "Personel i godziny",
     "workPerformed": "Wykonana praca",
-    "deviations": "Roboty dodatkowe i przeszkody",
+    "deviations": "ÄTA (zmiany i prace dodatkowe)",
     "materials": "Dostawy / materiały",
     "notes": "Notatki",
     "sign": "Podpisz dzień",
@@ -1916,6 +1916,9 @@
     "loadFailed": "Nie udało się wczytać dziennika.",
     "photoFailed": "Nie udało się przesłać zdjęcia.",
     "pdfFailed": "Nie udało się pobrać PDF.",
-    "noOrders": "Najpierw utwórz zlecenie"
+    "noOrders": "Najpierw utwórz zlecenie",
+    "hinder": "Przeszkody (Hinder)",
+    "ata": "ÄTA",
+    "hinderShort": "Przeszkody"
   }
 }

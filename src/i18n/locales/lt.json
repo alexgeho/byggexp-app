@@ -1881,9 +1881,9 @@
     "temperature": "Temperatūra",
     "crewCount": "Brigada objekte",
     "crewShort": "{{count}} asm.",
-    "personnel": "Personalas",
+    "personnel": "Personalas ir valandos",
     "workPerformed": "Atliktas darbas",
-    "deviations": "Papildomi darbai ir kliūtys",
+    "deviations": "ÄTA (pakeitimai ir papildomi darbai)",
     "materials": "Pristatymai / medžiagos",
     "notes": "Pastabos",
     "sign": "Pasirašyti dieną",
@@ -1897,6 +1897,9 @@
     "loadFailed": "Nepavyko įkelti dienoraščio.",
     "photoFailed": "Nepavyko įkelti nuotraukos.",
     "pdfFailed": "Nepavyko atsisiųsti PDF.",
-    "noOrders": "Pirmiausia sukurkite užsakymą"
+    "noOrders": "Pirmiausia sukurkite užsakymą",
+    "hinder": "Kliūtys (Hinder)",
+    "ata": "ÄTA",
+    "hinderShort": "Kliūtys"
   }
 }

@@ -1854,9 +1854,9 @@
     "temperature": "Temperatur",
     "crewCount": "Bemanning",
     "crewShort": "{{count}} pers.",
-    "personnel": "Personale",
+    "personnel": "Personell og timer",
     "workPerformed": "Utført arbeid",
-    "deviations": "Endringer og hindringer",
+    "deviations": "ÄTA (endrings- og tilleggsarbeid)",
     "materials": "Leveranser / materiell",
     "notes": "Notater",
     "sign": "Signer dagen",
@@ -1870,6 +1870,9 @@
     "loadFailed": "Kunne ikke laste dagboken.",
     "photoFailed": "Kunne ikke laste opp bildet.",
     "pdfFailed": "Kunne ikke laste ned PDF-en.",
-    "noOrders": "Opprett en ordre først"
+    "noOrders": "Opprett en ordre først",
+    "hinder": "Hindringer",
+    "ata": "ÄTA",
+    "hinderShort": "Hindringer"
   }
 }

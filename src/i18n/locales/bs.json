@@ -1880,9 +1880,9 @@
     "temperature": "Temperatura",
     "crewCount": "Ekipa na gradilištu",
     "crewShort": "{{count}} os.",
-    "personnel": "Osoblje",
+    "personnel": "Osoblje i sati",
     "workPerformed": "Obavljeni radovi",
-    "deviations": "Dodatni radovi i prepreke",
+    "deviations": "ÄTA (izmjene i dodatni radovi)",
     "materials": "Isporuke / materijal",
     "notes": "Bilješke",
     "sign": "Potpiši dan",
@@ -1896,6 +1896,9 @@
     "loadFailed": "Nije moguće učitati dnevnik.",
     "photoFailed": "Nije moguće otpremiti fotografiju.",
     "pdfFailed": "Nije moguće preuzeti PDF.",
-    "noOrders": "Prvo kreirajte radni nalog"
+    "noOrders": "Prvo kreirajte radni nalog",
+    "hinder": "Smetnje (Hinder)",
+    "ata": "ÄTA",
+    "hinderShort": "Smetnje"
   }
 }

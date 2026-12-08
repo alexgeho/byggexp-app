@@ -1854,9 +1854,9 @@
     "temperature": "Temperatur",
     "crewCount": "Bemanning",
     "crewShort": "{{count}} pers.",
-    "personnel": "Personal",
+    "personnel": "Personal och timmar",
     "workPerformed": "Utfört arbete",
-    "deviations": "ÄTA och hinder",
+    "deviations": "ÄTA (ändrings- och tilläggsarbeten)",
     "materials": "Leveranser / material",
     "notes": "Anteckningar",
     "sign": "Signera dagen",
@@ -1870,6 +1870,9 @@
     "loadFailed": "Kunde inte läsa in dagboken.",
     "photoFailed": "Kunde inte ladda upp fotot.",
     "pdfFailed": "Kunde inte ladda ner PDF:en.",
-    "noOrders": "Skapa en order först"
+    "noOrders": "Skapa en order först",
+    "hinder": "Hinder",
+    "ata": "ÄTA",
+    "hinderShort": "Hinder"
   }
 }

@@ -124,8 +124,11 @@ it("a new day asks the crew from the shifts and shows no weather field", async (
     "p1",
     expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
   );
-  expect(inputs(tree)).toHaveLength(2);
-  await act(async () => inputs(tree)[0].props.onChangeText("Gjutning"));
+  // Personal och timmar (from the shifts), Utfört arbete, ÄTA, Hinder.
+  expect(inputs(tree)).toHaveLength(4);
+  expect(inputs(tree)[0].props.value).toBe("Anna, Bo, Cecilia");
+  await act(async () => inputs(tree)[1].props.onChangeText("Gjutning"));
+  await act(async () => inputs(tree)[3].props.onChangeText("Regn, stopp 2 h"));
   await act(async () =>
     tree.root.findByProps({ testID: "save" }).props.onPress(),
   );
@@ -133,6 +136,7 @@ it("a new day asks the crew from the shifts and shows no weather field", async (
     expect.objectContaining({
       crewCount: 3,
       personnel: "Anna, Bo, Cecilia",
+      hinder: "Regn, stopp 2 h",
       weather: "",
     }),
   );
@@ -145,7 +149,7 @@ it("✓ creates the day on the order and goes back", async () => {
     ...body,
   }));
   const tree = await render();
-  await act(async () => inputs(tree)[0].props.onChangeText("Gjutning"));
+  await act(async () => inputs(tree)[1].props.onChangeText("Gjutning"));
   await act(async () =>
     tree.root.findByProps({ testID: "save" }).props.onPress(),
   );
@@ -198,7 +202,7 @@ it("no order yet: «+ Ny order» with an address creates the order, then the day
   const tree = await render();
   expect(dagbokService.prefill).not.toHaveBeenCalled();
   expect(texts(tree)).toContain("egenkontroll.newProject");
-  const [addr, work] = inputs(tree);
+  const [addr, , work] = inputs(tree);
   await act(async () => addr.props.onChangeText("Storgatan 1"));
   await act(async () => work.props.onChangeText("Rivning"));
   await act(async () =>

@@ -1854,9 +1854,9 @@
     "temperature": "Temperature",
     "crewCount": "Crew on site",
     "crewShort": "{{count}} on site",
-    "personnel": "Personnel",
+    "personnel": "Crew and hours",
     "workPerformed": "Work performed",
-    "deviations": "Changes (ÄTA) and delays",
+    "deviations": "ÄTA (changes and additional work)",
     "materials": "Deliveries / materials",
     "notes": "Notes",
     "sign": "Sign the day",
@@ -1870,6 +1870,9 @@
     "loadFailed": "Could not load the diary.",
     "photoFailed": "Could not upload the photo.",
     "pdfFailed": "Could not download the PDF.",
-    "noOrders": "Create an order first"
+    "noOrders": "Create an order first",
+    "hinder": "Delays (hinder)",
+    "ata": "ÄTA",
+    "hinderShort": "Delays"
   }
 }

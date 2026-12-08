@@ -12,6 +12,7 @@ export const DAGBOK_FIELDS = [
   "personnel",
   "workPerformed",
   "deviations",
+  "hinder",
   "materials",
   "notes",
 ];
@@ -113,7 +114,11 @@ export const signedLine = (entry) => {
   return [name, when].filter(Boolean).join(", ");
 };
 
-// Card line 2: weather · temperature · crew (crewLabel(n) gives "4 pers.").
+// Card line 2: the crew (crewLabel(n) gives "4 pers.").
+export const crewLine = (entry, crewLabel) =>
+  Number(entry?.crewCount) > 0 ? crewLabel(Number(entry.crewCount)) : "";
+
+// Card line 2 (old): weather · temperature · crew (crewLabel(n) gives "4 pers.").
 export const weatherCrewLine = (entry, crewLabel) =>
   [
     str(entry?.weather).trim(),
@@ -125,7 +130,7 @@ export const weatherCrewLine = (entry, crewLabel) =>
 
 // Card line 3: the first line of what was done (else deviations, notes).
 export const workLine = (entry) => {
-  const text = ["workPerformed", "deviations", "materials", "notes"]
+  const text = ["workPerformed", "deviations", "hinder", "materials", "notes"]
     .map((k) => str(entry?.[k]).trim())
     .find(Boolean);
   return text ? text.split(/\r?\n/)[0] : "";

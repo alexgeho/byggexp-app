@@ -156,6 +156,7 @@ describe("form <-> entry", () => {
       personnel: "A, B",
       workPerformed: "Gjutning",
       deviations: "",
+      hinder: "",
       materials: "Betong",
       notes: "",
     });

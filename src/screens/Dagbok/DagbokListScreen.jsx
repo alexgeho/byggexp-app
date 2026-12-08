@@ -2,6 +2,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -14,7 +15,20 @@ import {
 import { useTranslation } from "react-i18next";
 
 import AuthContext from "../../contexts/AuthContext";
-import { dagbokService, projectService } from "../../services";
+import {
+  dagbokService,
+  projectService,
+  shiftService,
+} from "../../services";
+import { useTheme } from "../../theme/ThemeContext";
+import {
+  effectiveDurationMs,
+  getCurrentMonthKey,
+  getTodayDateKey,
+} from "../../utils/shifts";
+import { monthKeyOf, weekDateKeys } from "../../utils/shiftsCalendar";
+import { ShiftWeekPicker } from "../Main/Shifts/ShiftsScreen.parts";
+import { createStyles as createShiftStyles } from "../Main/Shifts/ShiftsScreen.styles";
 import { EntityListScreen } from "../../components/common/EntityListScreen/EntityListScreen";
 import { ListCard } from "../../components/common/ListCard/ListCard";
 import { ProjectFilterSelector } from "../../components/common/ProjectFilterSelector/ProjectFilterSelector";
@@ -24,11 +38,18 @@ import { isoDate } from "../../utils/dateLocale";
 import { isDagbokOnly } from "../../utils/companyModules";
 import { canCreateProjects } from "../../utils/userRoles";
 import { projectDisplayName } from "../../utils/internalProject";
-import { daysNewestFirst, weatherCrewLine, workLine } from "../../utils/dagbok";
+import { daysNewestFirst, crewLine, workLine } from "../../utils/dagbok";
 
-// Dagbok list — like every list of the app (owner 08.12): «Alla order» by
-// default with the shared order filter on top; cards: date + «Signerad»,
-// order · crew, what was done. PDF of the whole order once one is filtered.
+const monthEnd = (monthKey) => {
+  const [y, m] = monthKey.split("-").map(Number);
+  return `${monthKey}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`;
+};
+
+// Dagbok — «Alla order» filter, then THE week calendar of Arbetspass /
+// Körjournal with the hours worked per day (owner 08.12: «позаимствовать
+// элементы»), and under it the chosen day's diary (one card per order):
+// date + «Signerad», order · crew, what was done, ÄTA / Hinder.
+// PDF of the whole order once one is filtered.
 // «+» opens a new day (today's, if it already exists), «PDF» the whole diary.
 // For the solo Dagbok plan it is the home screen (no back button).
 export default function DagbokListScreen({ isHome = false }) {
@@ -36,7 +57,16 @@ export default function DagbokListScreen({ isHome = false }) {
   const route = useRoute();
   const { t } = useTranslation();
   const { user, selectedProject } = useContext(AuthContext);
+  const { theme } = useTheme();
   const home = isHome || isDagbokOnly();
+  const shiftStyles = useMemo(
+    () => createShiftStyles(theme.content, theme.colors.primary),
+    [theme.content, theme.colors.primary],
+  );
+  const todayKey = getTodayDateKey();
+  const maxMonthKey = getCurrentMonthKey();
+  const [focusedDate, setFocusedDate] = useState(todayKey);
+  const [hoursByDay, setHoursByDay] = useState(() => new Map());
 
   const [projects, setProjects] = useState([]);
   const [projectId, setProjectId] = useState(route.params?.projectId || null);
@@ -95,6 +125,35 @@ export default function DagbokListScreen({ isHome = false }) {
     }, [loadEntries, projectId]),
   );
 
+  // Hours worked per day on the order (all orders under «Alla order»), for
+  // the month and the shown week — the same numbers as in Arbetspass.
+  const selectedMonth = monthKeyOf(focusedDate);
+  const weekKeys = weekDateKeys(focusedDate);
+  const from = [`${selectedMonth}-01`, weekKeys[0]].sort()[0];
+  const to = [monthEnd(selectedMonth), weekKeys[6]].sort()[1];
+  useFocusEffect(
+    useCallback(() => {
+      let live = true;
+      shiftService
+        .list({ from, to, ...(projectId ? { projectId } : {}) })
+        .then((list) => {
+          if (!live) return;
+          const shifts = Array.isArray(list) ? list : list?.shifts || [];
+          const map = new Map();
+          shifts.forEach((sh) => {
+            const key = String(sh?.shiftDate || "").slice(0, 10);
+            map.set(key, (map.get(key) || 0) + effectiveDurationMs(sh));
+          });
+          setHoursByDay(map);
+        })
+        .catch(() => live && setHoursByDay(new Map()));
+      return () => {
+        live = false;
+      };
+    }, [from, to, projectId]),
+  );
+  const dayEntries = entries.filter((e) => e.date === focusedDate);
+
   const nameOf = (id) => {
     const p = projects.find((x) => getEntityId(x) === String(id || ""));
     return p ? projectDisplayName(p, t) : "";
@@ -108,7 +167,7 @@ export default function DagbokListScreen({ isHome = false }) {
     if (openedTodayRef.current || !projectsLoaded || loading) return;
     if (wantedRef.current !== projectId) return;
     openedTodayRef.current = true;
-    add();
+    add(todayKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectsLoaded, loading, projectId]);
 
@@ -123,7 +182,7 @@ export default function DagbokListScreen({ isHome = false }) {
   // new one. No order yet → the day itself offers «+ Ny order» (owner 08.12).
   // The order: the filtered one, else the one chosen on Home, else the
   // newest; none at all → the day offers «+ Ny order».
-  const add = () => {
+  const add = (date) => {
     const ids = projects.map(getEntityId);
     const homeId = getEntityId(selectedProject);
     const pid =
@@ -132,15 +191,17 @@ export default function DagbokListScreen({ isHome = false }) {
       Alert.alert(t("dagbok.title"), t("dagbok.noOrders"));
       return;
     }
-    const today = isoDate(new Date());
+    const day = date || focusedDate || isoDate(new Date());
     const existing = entries.find(
-      (e) => e.date === today && String(e.projectId) === String(pid),
+      (e) => e.date === day && String(e.projectId) === String(pid),
     );
     if (existing) openDay(existing);
     else
       navigation.navigate(
         "DagbokDay",
-        pid ? { projectId: pid, projectName: nameOf(pid) } : {},
+        pid
+          ? { projectId: pid, projectName: nameOf(pid), date: day }
+          : { date: day },
       );
   };
 
@@ -193,24 +254,51 @@ export default function DagbokListScreen({ isHome = false }) {
         ) : null
       }
       beforeList={
-        projects.length ? (
-          <ProjectFilterSelector
-            projects={projects}
-            selectedProjectId={projectId}
-            onSelect={(id) => {
-              // Old days must not show under the new order's name.
-              if ((id || null) === projectId) return;
-              setEntries([]);
-              setProjectId(id || null);
-            }}
+        <>
+          {projects.length ? (
+            <ProjectFilterSelector
+              projects={projects}
+              selectedProjectId={projectId}
+              onSelect={(id) => {
+                // Old days must not show under the new order's name.
+                if ((id || null) === projectId) return;
+                setEntries([]);
+                setProjectId(id || null);
+              }}
+            />
+          ) : null}
+          <ShiftWeekPicker
+            styles={shiftStyles}
+            t={t}
+            semiBoldFontFamily={theme.text.fontFamily.semiBold}
+            focusedDate={focusedDate}
+            todayDateKey={todayKey}
+            selectedMonth={selectedMonth}
+            maxMonthKey={maxMonthKey}
+            weekdayLabels={t("shifts.weekdays", { returnObjects: true })}
+            dayMap={hoursByDay}
+            daySourceMs={(ms) => ms || 0}
+            sourceColor={theme.colors.primary}
+            hoursSource="dagbok"
+            pendingManual={{}}
+            selectMode={false}
+            selectedDates={[]}
+            onDayPress={setFocusedDate}
+            onFocusDate={setFocusedDate}
+            onPickMonth={(monthKey) =>
+              setFocusedDate(
+                monthKey === maxMonthKey ? todayKey : `${monthKey}-01`,
+              )
+            }
+            showBars={false}
           />
-        ) : null
+        </>
       }
-      data={entries}
+      data={dayEntries}
       loading={!projectsLoaded || (loading && !entries.length)}
       keyExtractor={(item) => getEntityId(item)}
       emptyText={projects.length ? t("dagbok.empty") : t("dagbok.noOrders")}
-      onAdd={add}
+      onAdd={() => add(focusedDate)}
       onDelete={remove}
       renderCard={(item) => (
         <ListCard
@@ -220,7 +308,9 @@ export default function DagbokListScreen({ isHome = false }) {
           badgeTone="success"
           line2={[
             projectId ? "" : nameOf(item.projectId),
-            weatherCrewLine(item, (count) => t("dagbok.crewShort", { count })),
+            crewLine(item, (count) => t("dagbok.crewShort", { count })),
+            item.deviations?.trim() ? t("dagbok.ata") : "",
+            item.hinder?.trim() ? t("dagbok.hinderShort") : "",
           ]
             .filter(Boolean)
             .join(" · ")}

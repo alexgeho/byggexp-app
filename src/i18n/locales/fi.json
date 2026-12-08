@@ -1854,9 +1854,9 @@
     "temperature": "Lämpötila",
     "crewCount": "Miehitys",
     "crewShort": "{{count}} hlö",
-    "personnel": "Henkilöstö",
+    "personnel": "Henkilöstö ja tunnit",
     "workPerformed": "Tehty työ",
-    "deviations": "Muutostyöt ja esteet",
+    "deviations": "ÄTA (muutos- ja lisätyöt)",
     "materials": "Toimitukset / materiaalit",
     "notes": "Muistiinpanot",
     "sign": "Allekirjoita päivä",
@@ -1870,6 +1870,9 @@
     "loadFailed": "Päiväkirjan lataus epäonnistui.",
     "photoFailed": "Kuvan lataus epäonnistui.",
     "pdfFailed": "PDF:n lataus epäonnistui.",
-    "noOrders": "Luo ensin tilaus"
+    "noOrders": "Luo ensin tilaus",
+    "hinder": "Esteet (Hinder)",
+    "ata": "ÄTA",
+    "hinderShort": "Esteet"
   }
 }
