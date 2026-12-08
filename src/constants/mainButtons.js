@@ -101,7 +101,7 @@ export const mainButtons = [
     id: "dagbok",
     module: "dagbok",
     title: "Dagbok",
-    vectorIcon: "book",
+    vectorIcon: "book-today",
     screen: "DagbokList",
   },
   // The planning calendar (Schema) — the same people who see it in the menu.

@@ -1,6 +1,6 @@
 import React from "react";
 import * as Feather from "react-native-feather";
-import Svg, { Circle, Path, Rect } from "react-native-svg";
+import Svg, { Circle, Path, Rect, Text as SvgText } from "react-native-svg";
 
 // SVG Feather icons with a thin, iOS-like stroke (default 1.5 vs the font
 // Feather's baked-in 2). Accepts the same kebab-case names as
@@ -38,6 +38,26 @@ const CUSTOM = {
       <Circle cx="17" cy="17" r="2" />
     </>
   ),
+  // Dagbok (owner 08.12): Feather's book with today's day of the month on
+  // the cover, like the iOS Calendar icon. A function: the date is read on
+  // every render, so the number turns over at midnight.
+  "book-today": ({ color }) => (
+    <>
+      <Path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+      <Path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+      <SvgText
+        x="13.25"
+        y="12.6"
+        fill={color}
+        stroke="none"
+        fontSize="8.5"
+        fontWeight="700"
+        textAnchor="middle"
+      >
+        {new Date().getDate()}
+      </SvgText>
+    </>
+  ),
   // Bankgiro/Plusgiro — a bank.
   bank: (
     <>
@@ -69,7 +89,9 @@ export function AppIcon({
         strokeLinejoin="round"
         {...rest}
       >
-        {CUSTOM[name]}
+        {typeof CUSTOM[name] === "function"
+          ? CUSTOM[name]({ color })
+          : CUSTOM[name]}
       </Svg>
     );
   }

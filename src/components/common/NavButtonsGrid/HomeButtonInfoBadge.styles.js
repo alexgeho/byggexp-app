@@ -3,12 +3,15 @@ import { StyleSheet } from "react-native";
 // Base colour per variant; the fill is that colour at `fillAlpha` (the theme
 // decides how strong — Figma's colourful home paints these at 60%, the calmer
 // themes at 20%).
+// The left edge is the same white line on every badge (owner 08.12: the
+// green and orange ones showed no edge — a coloured 1px line vanished into
+// its own fill). The colour lives in the fill only.
 const BADGE_VARIANTS = {
-  live: { color: "4, 178, 81", borderLeftColor: "#04B251" },
-  notAtWork: { color: "252, 29, 44", borderLeftColor: "#FC1D2C" },
+  live: { color: "4, 178, 81", borderLeftColor: "#FFFFFF" },
+  notAtWork: { color: "252, 29, 44", borderLeftColor: "#FFFFFF" },
   shift: { color: "7, 133, 244", borderLeftColor: "#FFFFFF" },
-  deadline: { color: "255, 149, 0", borderLeftColor: "#FF9500" },
-  overdue: { color: "252, 29, 44", borderLeftColor: "#FC1D2C" },
+  deadline: { color: "255, 149, 0", borderLeftColor: "#FFFFFF" },
+  overdue: { color: "252, 29, 44", borderLeftColor: "#FFFFFF" },
 };
 
 export function createStyles(variant, fillAlpha = 0.2, textColor = "#FFFFFF") {

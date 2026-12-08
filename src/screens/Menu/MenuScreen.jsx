@@ -59,7 +59,7 @@ const MENU_ICONS = {
   employees: "user-plus",
   tools: "tool",
   korjournal: "car",
-  dagbok: "book",
+  dagbok: "book-today",
   planning: "calendar",
   economy: "dollar-sign",
   tasks: "check-square",
