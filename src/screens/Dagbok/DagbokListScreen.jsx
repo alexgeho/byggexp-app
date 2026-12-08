@@ -26,8 +26,9 @@ import { canCreateProjects } from "../../utils/userRoles";
 import { projectDisplayName } from "../../utils/internalProject";
 import { daysNewestFirst, weatherCrewLine, workLine } from "../../utils/dagbok";
 
-// Dagbok list — the order on top (the shared order field), its days below as
-// the app's list cards: date + «Signerad», weather · crew, what was done.
+// Dagbok list — like every list of the app (owner 08.12): «Alla order» by
+// default with the shared order filter on top; cards: date + «Signerad»,
+// order · crew, what was done. PDF of the whole order once one is filtered.
 // «+» opens a new day (today's, if it already exists), «PDF» the whole diary.
 // For the solo Dagbok plan it is the home screen (no back button).
 export default function DagbokListScreen({ isHome = false }) {
@@ -54,27 +55,19 @@ export default function DagbokListScreen({ isHome = false }) {
     const arr = Array.isArray(list) ? list : [];
     setProjects(arr);
     setProjectsLoaded(true);
-    setProjectId((current) => {
-      const ids = arr.map(getEntityId);
-      if (current && ids.includes(current)) return current;
-      const homeId = getEntityId(selectedProject);
-      if (homeId && ids.includes(homeId)) return homeId;
-      return ids[0] || null;
-    });
+    // «Alla order» unless a known order was asked for (like every list).
+    setProjectId((current) =>
+      current && arr.map(getEntityId).includes(current) ? current : null,
+    );
     return arr;
-  }, [selectedProject]);
+  }, []);
 
   const loadEntries = useCallback(
     async (pid) => {
       wantedRef.current = pid;
-      if (!pid) {
-        setEntries([]);
-        setLoading(false);
-        return;
-      }
       try {
         setLoading(true);
-        const list = await dagbokService.getAll(pid);
+        const list = await dagbokService.getAll(pid || undefined);
         if (wantedRef.current === pid) setEntries(daysNewestFirst(list));
       } catch (error) {
         if (wantedRef.current !== pid) return;
@@ -102,35 +95,53 @@ export default function DagbokListScreen({ isHome = false }) {
     }, [loadEntries, projectId]),
   );
 
-  const project = projects.find((p) => getEntityId(p) === projectId);
-  const projectName = project ? projectDisplayName(project, t) : "";
+  const nameOf = (id) => {
+    const p = projects.find((x) => getEntityId(x) === String(id || ""));
+    return p ? projectDisplayName(p, t) : "";
+  };
+  const projectName = nameOf(projectId);
 
   // Tap on Dagbok = today's day at once (owner 08.12: «минимизируем шаги»);
   // the list of days and the PDF are one «back» away. Once per visit.
   const openedTodayRef = useRef(false);
   useEffect(() => {
     if (openedTodayRef.current || !projectsLoaded || loading) return;
-    if (projectId && wantedRef.current !== projectId) return;
+    if (wantedRef.current !== projectId) return;
     openedTodayRef.current = true;
     add();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectsLoaded, loading, projectId]);
 
   const openDay = (entry) =>
-    navigation.navigate("DagbokDay", { projectId, projectName, entry });
+    navigation.navigate("DagbokDay", {
+      projectId: String(entry.projectId || projectId),
+      projectName: nameOf(entry.projectId || projectId),
+      entry,
+    });
 
   // «+»: today's day if it is already written (one day = one page), else a
   // new one. No order yet → the day itself offers «+ Ny order» (owner 08.12).
+  // The order: the filtered one, else the one chosen on Home, else the
+  // newest; none at all → the day offers «+ Ny order».
   const add = () => {
-    if (!projectId) {
-      if (canCreateProjects(user?.role)) navigation.navigate("DagbokDay", {});
-      else Alert.alert(t("dagbok.title"), t("dagbok.noOrders"));
+    const ids = projects.map(getEntityId);
+    const homeId = getEntityId(selectedProject);
+    const pid =
+      projectId || (homeId && ids.includes(homeId) ? homeId : ids[0]) || null;
+    if (!pid && !canCreateProjects(user?.role)) {
+      Alert.alert(t("dagbok.title"), t("dagbok.noOrders"));
       return;
     }
     const today = isoDate(new Date());
-    const existing = entries.find((e) => e.date === today);
+    const existing = entries.find(
+      (e) => e.date === today && String(e.projectId) === String(pid),
+    );
     if (existing) openDay(existing);
-    else navigation.navigate("DagbokDay", { projectId, projectName });
+    else
+      navigation.navigate(
+        "DagbokDay",
+        pid ? { projectId: pid, projectName: nameOf(pid) } : {},
+      );
   };
 
   const remove = (entry) =>
@@ -172,7 +183,7 @@ export default function DagbokListScreen({ isHome = false }) {
       hideBack={home}
       onNavigateHome={home ? () => loadEntries(projectId) : undefined}
       headerRight={
-        entries.length ? (
+        entries.length && projectId ? (
           <HeaderTextButton
             title="PDF"
             onPress={sharePdf}
@@ -188,13 +199,10 @@ export default function DagbokListScreen({ isHome = false }) {
             selectedProjectId={projectId}
             onSelect={(id) => {
               // Old days must not show under the new order's name.
-              if (!id || id === projectId) return;
+              if ((id || null) === projectId) return;
               setEntries([]);
-              setProjectId(id);
+              setProjectId(id || null);
             }}
-            allOption={false}
-            placeholder={t("createTask.projectLabel")}
-            title={t("createTask.projectLabel")}
           />
         ) : null
       }
@@ -210,9 +218,12 @@ export default function DagbokListScreen({ isHome = false }) {
           title={item.date}
           badgeLabel={item.signedAt ? t("dagbok.signed") : undefined}
           badgeTone="success"
-          line2={weatherCrewLine(item, (count) =>
-            t("dagbok.crewShort", { count }),
-          )}
+          line2={[
+            projectId ? "" : nameOf(item.projectId),
+            weatherCrewLine(item, (count) => t("dagbok.crewShort", { count })),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
           line3={workLine(item)}
         />
       )}
