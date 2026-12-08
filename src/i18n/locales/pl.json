@@ -743,7 +743,8 @@
       "invoice": "Faktura",
       "egenkontroll": "Kontrola własna",
       "planning": "Planowanie",
-      "korjournal": "Ewidencja przebiegu"
+      "korjournal": "Ewidencja przebiegu",
+      "dagbok": "Dziennik budowy"
     },
     "sections": {
       "shift-history": "Raport dzienny",

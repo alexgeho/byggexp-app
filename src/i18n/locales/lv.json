@@ -728,7 +728,8 @@
       "invoice": "Rēķins",
       "egenkontroll": "Paškontrole",
       "planning": "Plānošana",
-      "korjournal": "Braucienu žurnāls"
+      "korjournal": "Braucienu žurnāls",
+      "dagbok": "Būvdienasgrāmata"
     },
     "sections": {
       "shift-history": "Dienas atskaite",

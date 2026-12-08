@@ -729,7 +729,8 @@
       "invoice": "Faktura",
       "egenkontroll": "Samokontrola",
       "planning": "Planiranje",
-      "korjournal": "Putna knjiga"
+      "korjournal": "Putna knjiga",
+      "dagbok": "Dnevnik"
     },
     "sections": {
       "shift-history": "Dnevni izvještaj",

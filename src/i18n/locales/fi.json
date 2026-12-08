@@ -713,7 +713,8 @@
       "invoice": "Lasku",
       "egenkontroll": "Omavalvonta",
       "planning": "Suunnittelu",
-      "korjournal": "Ajopäiväkirja"
+      "korjournal": "Ajopäiväkirja",
+      "dagbok": "Työmaapäiväkirja"
     },
     "sections": {
       "shift-history": "Päiväraportti",

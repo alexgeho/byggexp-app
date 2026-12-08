@@ -713,7 +713,8 @@
       "invoice": "Invoice",
       "egenkontroll": "Egenkontroll",
       "planning": "Planning",
-      "korjournal": "Mileage log"
+      "korjournal": "Mileage log",
+      "dagbok": "Site diary"
     },
     "sections": {
       "shift-history": "Daily report",

@@ -713,7 +713,8 @@
       "invoice": "Faktura",
       "egenkontroll": "Egenkontroll",
       "planning": "Planering",
-      "korjournal": "Körjournal"
+      "korjournal": "Körjournal",
+      "dagbok": "Dagbok"
     },
     "sections": {
       "shift-history": "Dagsrapport",

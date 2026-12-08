@@ -743,7 +743,8 @@
       "invoice": "Счёт",
       "egenkontroll": "Самопроверка",
       "planning": "Планирование",
-      "korjournal": "Журнал поездок"
+      "korjournal": "Журнал поездок",
+      "dagbok": "Журнал объекта"
     },
     "sections": {
       "shift-history": "Дневной отчёт",

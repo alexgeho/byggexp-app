@@ -95,6 +95,15 @@ export const mainButtons = [
     vectorIcon: "car",
     screen: "Korjournal",
   },
+  // Dagbok (site diary, owner 08.12): the day list of the order. Off by
+  // default: it is added from Customize, like Körjournal.
+  {
+    id: "dagbok",
+    module: "dagbok",
+    title: "Dagbok",
+    vectorIcon: "book",
+    screen: "DagbokList",
+  },
   // The planning calendar (Schema) — the same people who see it in the menu.
   // Off by default: it is added from Customize.
   {

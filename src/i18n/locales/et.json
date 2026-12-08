@@ -713,7 +713,8 @@
       "invoice": "Arve",
       "egenkontroll": "Enesekontroll",
       "planning": "Planeerimine",
-      "korjournal": "Sõidupäevik"
+      "korjournal": "Sõidupäevik",
+      "dagbok": "Päevik"
     },
     "sections": {
       "shift-history": "Päevaraport",

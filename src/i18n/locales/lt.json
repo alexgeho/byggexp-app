@@ -730,7 +730,8 @@
       "invoice": "Sąskaita",
       "egenkontroll": "Savikontrolė",
       "planning": "Planavimas",
-      "korjournal": "Kelionių žurnalas"
+      "korjournal": "Kelionių žurnalas",
+      "dagbok": "Statybos dienoraštis"
     },
     "sections": {
       "shift-history": "Dienos ataskaita",
