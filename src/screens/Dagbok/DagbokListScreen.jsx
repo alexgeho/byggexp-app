@@ -110,7 +110,7 @@ export default function DagbokListScreen({ isHome = false }) {
   const openedTodayRef = useRef(false);
   useEffect(() => {
     if (openedTodayRef.current || !projectsLoaded || loading) return;
-    if (!projectId || wantedRef.current !== projectId) return;
+    if (projectId && wantedRef.current !== projectId) return;
     openedTodayRef.current = true;
     add();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -120,10 +120,10 @@ export default function DagbokListScreen({ isHome = false }) {
     navigation.navigate("DagbokDay", { projectId, projectName, entry });
 
   // «+»: today's day if it is already written (one day = one page), else a
-  // new one. No order yet → create one first.
+  // new one. No order yet → the day itself offers «+ Ny order» (owner 08.12).
   const add = () => {
     if (!projectId) {
-      if (canCreateProjects(user?.role)) navigation.navigate("CreateProject");
+      if (canCreateProjects(user?.role)) navigation.navigate("DagbokDay", {});
       else Alert.alert(t("dagbok.title"), t("dagbok.noOrders"));
       return;
     }

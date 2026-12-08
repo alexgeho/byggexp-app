@@ -22,11 +22,12 @@ import { useTranslation } from "react-i18next";
 
 import AuthContext from "../../contexts/AuthContext";
 import { useTheme } from "../../theme/ThemeContext";
-import { dagbokService } from "../../services";
+import { dagbokService, projectService } from "../../services";
 import { Screen } from "../../components/common/Screen/Screen";
 import { BottomBar } from "../../components/common/BottomBar/BottomBar";
 import { FieldCard, FieldRow } from "../../components/common/FieldRow/FieldRow";
 import { DateField } from "../../components/common/DateField/DateField";
+import { ProjectPicker } from "../../components/common/ProjectPicker/ProjectPicker";
 import { ImagePreviewModal } from "../../components/common/ImagePreviewModal/ImagePreviewModal";
 import { Badge, Button, FormFooter } from "../../components/common/ui";
 import { layout, space } from "../../theme/spacing";
@@ -35,6 +36,7 @@ import { getEntityId } from "../../utils/entityId";
 import { isoDate } from "../../utils/dateLocale";
 import { resolveUploadUrl } from "../../utils/shifts";
 import { canSignDagbok } from "../../utils/userRoles";
+import { projectDisplayName } from "../../utils/internalProject";
 import { pickFromCamera, pickFromPhotoLibrary } from "../../utils/uploadPicker";
 import {
   clearPrefilled,
@@ -46,6 +48,8 @@ import {
   signedLine,
   ymdToDate,
 } from "../../utils/dagbok";
+
+const NEW_ORDER = "__new__";
 
 // One Dagbok day — only what a byggdagbok is for (AB 04/ABT 06: the record
 // of what matters for the contract): date, what was done, ÄTA and delays,
@@ -62,8 +66,20 @@ export default function DagbokDayScreen() {
   const styles = useMemo(() => createStyles(c), [c]);
   const { user } = useContext(AuthContext);
 
-  const projectId = params.projectId;
-  const projectName = params.projectName || "";
+  // The order: the one it was opened on, or picked / created right here with
+  // the shared ProjectPicker (owner 08.12: «либо выбрать ордер, либо создать
+  // новый прям на странице» — as in Egenkontroll, no detour to Projects).
+  const [projectId, setProjectId] = useState(params.projectId || NEW_ORDER);
+  const [projects, setProjects] = useState([]);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [address, setAddress] = useState("");
+  const isNewOrder = projectId === NEW_ORDER;
+  const pickedProject = projects.find((p) => getEntityId(p) === projectId);
+  const projectName = isNewOrder
+    ? ""
+    : pickedProject
+      ? projectDisplayName(pickedProject, t)
+      : params.projectName || "";
   const [entry, setEntry] = useState(params.entry || null);
   const [form, setForm] = useState(() =>
     params.entry ? entryToForm(params.entry) : emptyDagbokForm(),
@@ -71,6 +87,14 @@ export default function DagbokDayScreen() {
   // Which action is running: "save" | "sign" | "photo" | "pdf".
   const [pending, setPending] = useState(null);
   const [preview, setPreview] = useState(null);
+
+  useEffect(() => {
+    if (params.entry) return;
+    projectService
+      .getMyProjects({ sort: "newest" })
+      .then((list) => setProjects(Array.isArray(list) ? list : []))
+      .catch(() => {});
+  }, [params.entry]);
 
   const set = (key) => (value) =>
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -81,7 +105,7 @@ export default function DagbokDayScreen() {
   // last prefill put in (and nobody edited) make way for the new date's.
   const prefilledRef = useRef({});
   useEffect(() => {
-    if (entry || !projectId) return undefined;
+    if (entry || !projectId || isNewOrder) return undefined;
     let active = true;
     const date = form.date;
     dagbokService
@@ -110,14 +134,26 @@ export default function DagbokDayScreen() {
 
   // Save the form (create or update). Returns the saved entry or null.
   const persist = useCallback(async () => {
-    const payload = formToPayload(form, entry ? undefined : projectId);
+    let pid = projectId;
+    if (!entry && pid === NEW_ORDER) {
+      // A new order from the address typed here (name = the address).
+      const site = address.replace(/\s+/g, " ").trim();
+      const project = await projectService.create({
+        name: site || `${t("dagbok.title")} ${form.date}`,
+        location: site || undefined,
+      });
+      pid = getEntityId(project);
+      setProjects((prev) => [project, ...prev]);
+      setProjectId(pid);
+    }
+    const payload = formToPayload(form, entry ? undefined : pid);
     const saved = entry
       ? await dagbokService.update(getEntityId(entry), payload)
       : await dagbokService.create(payload);
     setEntry(saved);
     setForm(entryToForm(saved));
     return saved;
-  }, [entry, form, projectId]);
+  }, [entry, form, projectId, address, t]);
 
   // Runs one action; the matching button spins, the rest ignore taps.
   const run = async (what, fn, errorKey = "dagbok.saveFailed") => {
@@ -247,6 +283,30 @@ export default function DagbokDayScreen() {
           />
         ) : null}
 
+        {!entry ? (
+          <FieldCard>
+            <FieldRow
+              variant="select"
+              icon="briefcase"
+              label={t("createTask.projectLabel")}
+              value={isNewOrder ? t("egenkontroll.newProject") : projectName}
+              onPress={() => setPickerOpen(true)}
+              isLast={!isNewOrder}
+            />
+            {isNewOrder ? (
+              <FieldRow
+                variant="input"
+                floating
+                label={t("egenkontroll.address")}
+                value={address}
+                onChangeText={setAddress}
+                autoCapitalize="words"
+                isLast
+              />
+            ) : null}
+          </FieldCard>
+        ) : null}
+
         <FieldCard>
           <DateField
             label={t("dagbok.date")}
@@ -314,6 +374,18 @@ export default function DagbokDayScreen() {
         actionLoading={pending === "pdf"}
         onAddPress={sharePdf}
         addAccessibilityLabel={t("common.shareDocument")}
+      />
+
+      <ProjectPicker
+        visible={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        projects={projects}
+        selectedId={isNewOrder ? null : projectId}
+        noneLabel={t("egenkontroll.newProject")}
+        onSelect={(project) => {
+          setPickerOpen(false);
+          setProjectId(project ? getEntityId(project) : NEW_ORDER);
+        }}
       />
 
       <ImagePreviewModal uri={preview} onClose={() => setPreview(null)} />

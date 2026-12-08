@@ -61,6 +61,13 @@ jest.mock("../../../services", () => ({
     uploadPhoto: jest.fn(),
     downloadPdf: jest.fn(),
   },
+  projectService: {
+    getMyProjects: jest.fn(async () => [{ _id: "p1", name: "Villa" }]),
+    create: jest.fn(async (body) => ({ _id: "p9", ...body })),
+  },
+}));
+jest.mock("../../../components/common/ProjectPicker/ProjectPicker", () => ({
+  ProjectPicker: () => null,
 }));
 
 const AuthContext = require("../../../contexts/AuthContext").default;
@@ -179,4 +186,29 @@ it("«Signera dagen» is for foreman / admin only", async () => {
   expect(texts(admin)).toContain("dagbok.sign");
   const worker = await render("worker");
   expect(texts(worker)).not.toContain("dagbok.sign");
+});
+
+it("no order yet: «+ Ny order» with an address creates the order, then the day", async () => {
+  mockParams = {};
+  const { projectService } = require("../../../services");
+  dagbokService.create.mockImplementation(async (body) => ({
+    _id: "e2",
+    ...body,
+  }));
+  const tree = await render();
+  expect(dagbokService.prefill).not.toHaveBeenCalled();
+  expect(texts(tree)).toContain("egenkontroll.newProject");
+  const [addr, work] = inputs(tree);
+  await act(async () => addr.props.onChangeText("Storgatan 1"));
+  await act(async () => work.props.onChangeText("Rivning"));
+  await act(async () =>
+    tree.root.findByProps({ testID: "save" }).props.onPress(),
+  );
+  expect(projectService.create).toHaveBeenCalledWith({
+    name: "Storgatan 1",
+    location: "Storgatan 1",
+  });
+  expect(dagbokService.create).toHaveBeenCalledWith(
+    expect.objectContaining({ projectId: "p9", workPerformed: "Rivning" }),
+  );
 });
