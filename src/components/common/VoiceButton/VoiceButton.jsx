@@ -2,6 +2,9 @@ import React, { useRef, useState } from "react";
 import { Alert, StyleSheet, TouchableOpacity } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { AppIcon } from "../AppIcon";
+import { useTheme } from "../../../theme/ThemeContext";
+
 // An installed app without the native module (built before 09.12, updated
 // over the air) shows no mic instead of crashing.
 let speech = null;
@@ -13,9 +16,6 @@ try {
 }
 const noop = () => {};
 const useSpeechEvent = speech ? speech.useSpeechRecognitionEvent : noop;
-
-import { AppIcon } from "../AppIcon";
-import { useTheme } from "../../../theme/ThemeContext";
 
 // The app's language → the phone's speech locale (Swedish site talk by
 // default: the diary is written in Swedish).
