@@ -92,5 +92,9 @@
     <string>Light</string>
     <key>UIViewControllerBasedStatusBarAppearance</key>
     <false/>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Allow ByggExp to use the microphone so you can dictate the site diary and other notes.</string>
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>Allow ByggExp to turn your speech into text in the site diary and other notes.</string>
   </dict>
 </plist>
