@@ -81,9 +81,10 @@ export function createStyles(c) {
     inputLine: {
       lineHeight: 20,
     },
+    // Owner 09.12: a text field starts one standard line high and grows with
+    // what is typed — never a big empty box up front.
     inputMultiline: {
-      minHeight: 96,
-      paddingTop: 4,
+      minHeight: 20,
     },
     value: {
       fontSize: 16,
