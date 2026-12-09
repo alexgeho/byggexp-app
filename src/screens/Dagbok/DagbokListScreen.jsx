@@ -6,7 +6,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Alert } from "react-native";
+import { Alert, View } from "react-native";
 import {
   useFocusEffect,
   useNavigation,
@@ -15,11 +15,7 @@ import {
 import { useTranslation } from "react-i18next";
 
 import AuthContext from "../../contexts/AuthContext";
-import {
-  dagbokService,
-  projectService,
-  shiftService,
-} from "../../services";
+import { dagbokService, projectService, shiftService } from "../../services";
 import { useTheme } from "../../theme/ThemeContext";
 import {
   effectiveDurationMs,
@@ -59,10 +55,12 @@ export default function DagbokListScreen({ isHome = false }) {
   const { user, selectedProject } = useContext(AuthContext);
   const { theme } = useTheme();
   const home = isHome || isDagbokOnly();
-  const shiftStyles = useMemo(
-    () => createShiftStyles(theme.content, theme.colors.primary),
-    [theme.content, theme.colors.primary],
-  );
+  // Spacing as on Arbetspass (owner 09.12): 10 under the order filter, 12
+  // under the week card — that 12 is the list's own gap, so the card adds 0.
+  const shiftStyles = useMemo(() => {
+    const s = createShiftStyles(theme.content, theme.colors.primary);
+    return { ...s, weekCard: [s.weekCard, { marginBottom: 0 }] };
+  }, [theme.content, theme.colors.primary]);
   const todayKey = getTodayDateKey();
   const maxMonthKey = getCurrentMonthKey();
   const [focusedDate, setFocusedDate] = useState(todayKey);
@@ -256,16 +254,18 @@ export default function DagbokListScreen({ isHome = false }) {
       beforeList={
         <>
           {projects.length ? (
-            <ProjectFilterSelector
-              projects={projects}
-              selectedProjectId={projectId}
-              onSelect={(id) => {
-                // Old days must not show under the new order's name.
-                if ((id || null) === projectId) return;
-                setEntries([]);
-                setProjectId(id || null);
-              }}
-            />
+            <View style={shiftStyles.filtersRow}>
+              <ProjectFilterSelector
+                projects={projects}
+                selectedProjectId={projectId}
+                onSelect={(id) => {
+                  // Old days must not show under the new order's name.
+                  if ((id || null) === projectId) return;
+                  setEntries([]);
+                  setProjectId(id || null);
+                }}
+              />
+            </View>
           ) : null}
           <ShiftWeekPicker
             styles={shiftStyles}

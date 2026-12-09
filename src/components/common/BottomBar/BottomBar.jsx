@@ -98,6 +98,10 @@ export function BottomBar({
   // one FAB_ICON_SIZE. `actionLoading` swaps it for a spinner.
   actionIcon,
   actionLoading = false,
+  // Secondary look for the round button: the pill's own surface and edge with
+  // a blue glyph — for a screen whose main step is elsewhere on the page
+  // (Dagbok: «Signera dagen» first, the PDF lights up once signed; owner 09.12).
+  actionMuted = false,
   addDisabled = false,
   showBackground = true,
   showText = false,
@@ -393,18 +397,31 @@ export function BottomBar({
 
       {showAddButton && (
         <TouchableOpacity
-          style={styles.actionButton}
+          style={[
+            styles.actionButton,
+            actionMuted && {
+              backgroundColor: effectivePillColor || themedPill,
+              borderWidth: 1,
+              borderColor: effectivePillBorder || themedBorder,
+            },
+          ]}
           onPress={handleActionPress}
           disabled={addDisabled}
           accessibilityRole="button"
           accessibilityLabel={addAccessibilityLabel || t("a11y.add")}
         >
           {actionLoading ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
+            <ActivityIndicator
+              size="small"
+              color={actionMuted ? theme.colors.primary : "#FFFFFF"}
+            />
           ) : actionContent ? (
             actionContent()
           ) : (
-            <FabIcon name={actionIcon || "plus"} />
+            <FabIcon
+              name={actionIcon || "plus"}
+              color={actionMuted ? theme.colors.primary : "#FFFFFF"}
+            />
           )}
         </TouchableOpacity>
       )}

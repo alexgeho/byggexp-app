@@ -359,7 +359,6 @@ export default function DagbokDayScreen() {
         {canSign ? (
           <FormFooter inline>
             <Button
-              variant="outline"
               icon="edit-3"
               title={t("dagbok.sign")}
               loading={pending === "sign"}
@@ -369,12 +368,15 @@ export default function DagbokDayScreen() {
         ) : null}
       </ScrollView>
 
-      {/* The day's PDF from the round bar button, as on Egenkontroll. */}
+      {/* The day's PDF from the round bar button, as on Egenkontroll. Not
+          signed yet → «Signera dagen» is the blue step and this one is quiet;
+          signed → it is the blue one (owner 09.12). */}
       <BottomBar
         onLeftPress={() => navigation.navigate("Main")}
         onRightPress={() => navigation.navigate("Menu")}
         showAddButton={!!entry}
         actionIcon="share"
+        actionMuted={canSign}
         actionLoading={pending === "pdf"}
         onAddPress={sharePdf}
         addAccessibilityLabel={t("common.shareDocument")}
