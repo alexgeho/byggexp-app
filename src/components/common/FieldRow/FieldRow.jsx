@@ -6,6 +6,7 @@ import Icon from "react-native-vector-icons/Feather";
 import { AppIcon } from "../AppIcon";
 import { useTheme } from "../../../theme/ThemeContext";
 import { createStyles } from "./FieldRow.styles";
+import { VoiceButton } from "../VoiceButton/VoiceButton";
 
 // The single source of truth for user-facing "info field rows" (icon + gray
 // label + value), grouped inside a FieldCard. Extracted from the Redigera
@@ -52,6 +53,9 @@ export function FieldRow({
   floating = false,
   // Extra TextInput props (selectTextOnFocus, autoCorrect…) for "input".
   inputProps,
+  // A mic on the right to dictate (owner 09.12). On by default for every
+  // multiline text field — the ones where people write sentences.
+  voice = multiline,
 }) {
   const { theme } = useTheme();
   const c = theme.content;
@@ -118,6 +122,9 @@ export function FieldRow({
                 {...inputProps}
               />
             </View>
+            {voice && onChangeText ? (
+              <VoiceButton value={value} onChangeText={onChangeText} />
+            ) : null}
           </View>
         </View>
         {sep}

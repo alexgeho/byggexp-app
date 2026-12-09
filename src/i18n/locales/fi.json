@@ -1874,5 +1874,11 @@
     "hinder": "Esteet (Hinder)",
     "ata": "ÄTA",
     "hinderShort": "Esteet"
+  },
+  "voice": {
+    "start": "Sanele",
+    "stop": "Lopeta",
+    "failed": "Puhetta ei tunnistettu.",
+    "noPermission": "Salli mikrofoni ja puheentunnistus Asetuksissa."
   }
 }

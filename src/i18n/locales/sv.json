@@ -1874,5 +1874,11 @@
     "hinder": "Hinder",
     "ata": "ÄTA",
     "hinderShort": "Hinder"
+  },
+  "voice": {
+    "start": "Tala in",
+    "stop": "Sluta lyssna",
+    "failed": "Kunde inte känna igen talet.",
+    "noPermission": "Tillåt mikrofon och taligenkänning i Inställningar."
   }
 }

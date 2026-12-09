@@ -1899,5 +1899,11 @@
     "hinder": "Šķēršļi (Hinder)",
     "ata": "ÄTA",
     "hinderShort": "Šķēršļi"
+  },
+  "voice": {
+    "start": "Diktēt",
+    "stop": "Apturēt",
+    "failed": "Neizdevās atpazīt runu.",
+    "noPermission": "Atļaujiet mikrofonu un runas atpazīšanu Iestatījumos."
   }
 }

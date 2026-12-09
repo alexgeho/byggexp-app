@@ -1901,5 +1901,11 @@
     "hinder": "Kliūtys (Hinder)",
     "ata": "ÄTA",
     "hinderShort": "Kliūtys"
+  },
+  "voice": {
+    "start": "Diktuoti",
+    "stop": "Sustabdyti",
+    "failed": "Nepavyko atpažinti kalbos.",
+    "noPermission": "Leiskite mikrofoną ir kalbos atpažinimą Nustatymuose."
   }
 }

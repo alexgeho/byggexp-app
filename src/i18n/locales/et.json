@@ -1874,5 +1874,11 @@
     "hinder": "Takistused (Hinder)",
     "ata": "ÄTA",
     "hinderShort": "Takistused"
+  },
+  "voice": {
+    "start": "Dikteeri",
+    "stop": "Peata",
+    "failed": "Kõnet ei õnnestunud tuvastada.",
+    "noPermission": "Luba mikrofon ja kõnetuvastus Seadetes."
   }
 }

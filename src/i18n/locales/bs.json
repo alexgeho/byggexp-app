@@ -1900,5 +1900,11 @@
     "hinder": "Smetnje (Hinder)",
     "ata": "ÄTA",
     "hinderShort": "Smetnje"
+  },
+  "voice": {
+    "start": "Diktiraj",
+    "stop": "Zaustavi",
+    "failed": "Govor nije prepoznat.",
+    "noPermission": "Dozvolite mikrofon i prepoznavanje govora u Postavkama."
   }
 }

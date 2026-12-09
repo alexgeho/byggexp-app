@@ -1874,5 +1874,11 @@
     "hinder": "Delays (hinder)",
     "ata": "ÄTA",
     "hinderShort": "Delays"
+  },
+  "voice": {
+    "start": "Dictate",
+    "stop": "Stop listening",
+    "failed": "Could not recognise the speech.",
+    "noPermission": "Allow microphone and speech recognition in Settings."
   }
 }

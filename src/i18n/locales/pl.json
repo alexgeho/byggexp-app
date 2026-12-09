@@ -1920,5 +1920,11 @@
     "hinder": "Przeszkody (Hinder)",
     "ata": "ÄTA",
     "hinderShort": "Przeszkody"
+  },
+  "voice": {
+    "start": "Dyktuj",
+    "stop": "Zatrzymaj",
+    "failed": "Nie udało się rozpoznać mowy.",
+    "noPermission": "Zezwól na mikrofon i rozpoznawanie mowy w Ustawieniach."
   }
 }

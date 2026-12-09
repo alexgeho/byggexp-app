@@ -81,7 +81,17 @@
           "cameraPermission": "Allow ByggExp to use your camera to take shift photos, scan receipts and tool QR codes."
         }
       ],
-      "@sentry/react-native"
+      "@sentry/react-native",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow ByggExp to use the microphone so you can dictate the site diary and other notes.",
+          "speechRecognitionPermission": "Allow ByggExp to turn your speech into text in the site diary and other notes.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
+          ]
+        }
+      ]
     ],
     "extra": {
       "eas": {

@@ -1874,5 +1874,11 @@
     "hinder": "Hindringer",
     "ata": "ÄTA",
     "hinderShort": "Hindringer"
+  },
+  "voice": {
+    "start": "Diktér",
+    "stop": "Stopp",
+    "failed": "Kunne ikke gjenkjenne talen.",
+    "noPermission": "Tillat mikrofon og talegjenkjenning i Innstillinger."
   }
 }
