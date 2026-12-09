@@ -1,10 +1,18 @@
 import React, { useRef, useState } from "react";
 import { Alert, StyleSheet, TouchableOpacity } from "react-native";
 import { useTranslation } from "react-i18next";
-import {
-  ExpoSpeechRecognitionModule,
-  useSpeechRecognitionEvent,
-} from "expo-speech-recognition";
+
+// An installed app without the native module (built before 09.12, updated
+// over the air) shows no mic instead of crashing.
+let speech = null;
+try {
+  speech = require("expo-speech-recognition");
+  if (!speech?.ExpoSpeechRecognitionModule?.start) speech = null;
+} catch {
+  speech = null;
+}
+const noop = () => {};
+const useSpeechEvent = speech ? speech.useSpeechRecognitionEvent : noop;
 
 import { AppIcon } from "../AppIcon";
 import { useTheme } from "../../../theme/ThemeContext";
@@ -25,6 +33,8 @@ const SPEECH_LOCALES = {
   bs: "bs-BA",
 };
 
+export const voiceAvailable = () => Boolean(speech);
+
 // THE mic of a text field (owner 09.12: «чтоб можно было войс заполнить»).
 // Tap → listen, the words go after what is already typed, tap again → stop.
 // On-device recognition (iOS Speech / Android SpeechRecognizer), no upload.
@@ -38,18 +48,18 @@ export function VoiceButton({ value, onChangeText, testID }) {
   const join = (said) =>
     [baseRef.current.trimEnd(), said.trim()].filter(Boolean).join(" ");
 
-  useSpeechRecognitionEvent("result", (event) => {
+  useSpeechEvent("result", (event) => {
     if (!activeRef.current) return;
     const said = event.results?.[0]?.transcript || "";
     onChangeText(join(said));
     if (event.isFinal) baseRef.current = join(said);
   });
-  useSpeechRecognitionEvent("end", () => {
+  useSpeechEvent("end", () => {
     if (!activeRef.current) return;
     activeRef.current = false;
     setListening(false);
   });
-  useSpeechRecognitionEvent("error", (event) => {
+  useSpeechEvent("error", (event) => {
     if (!activeRef.current) return;
     activeRef.current = false;
     setListening(false);
@@ -60,11 +70,11 @@ export function VoiceButton({ value, onChangeText, testID }) {
 
   const toggle = async () => {
     if (listening) {
-      ExpoSpeechRecognitionModule.stop();
+      speech.ExpoSpeechRecognitionModule.stop();
       return;
     }
     const { granted } =
-      await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+      await speech.ExpoSpeechRecognitionModule.requestPermissionsAsync();
     if (!granted) {
       Alert.alert(t("voice.noPermission"));
       return;
@@ -72,7 +82,7 @@ export function VoiceButton({ value, onChangeText, testID }) {
     baseRef.current = value || "";
     activeRef.current = true;
     setListening(true);
-    ExpoSpeechRecognitionModule.start({
+    speech.ExpoSpeechRecognitionModule.start({
       lang: SPEECH_LOCALES[(i18n.language || "sv").slice(0, 2)] || "sv-SE",
       interimResults: true,
       continuous: true,
@@ -80,6 +90,7 @@ export function VoiceButton({ value, onChangeText, testID }) {
     });
   };
 
+  if (!speech) return null;
   const color = theme.colors.primary;
   return (
     <TouchableOpacity
