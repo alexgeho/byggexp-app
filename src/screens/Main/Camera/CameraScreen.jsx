@@ -38,6 +38,8 @@ import {
 import { PeriodTabs } from "../../../components/common/PeriodTabs/PeriodTabs";
 import { useTheme } from "../../../theme/ThemeContext";
 import { formatShiftDayLabel, resolveUploadUrl } from "../../../utils/shifts";
+import { formatYmd } from "../../../utils/dateLocale";
+import PhotoCommentSheet from "./PhotoCommentSheet";
 import { formatMoney } from "../../../utils/format";
 import {
   IMAGE_DOCUMENT_TYPES,
@@ -57,21 +59,28 @@ const CAMERA_TABS = [
 ];
 
 // Build date-grouped photo sections (newest first) from shift history days.
-const buildPhotoSections = (days) =>
-  (days || [])
-    .map((day) => {
-      const photos = (day.shifts || []).flatMap((shift) =>
-        (shift.photos || []).map((photo) => ({ ...photo })),
-      );
-      return {
-        date: day.date,
-        label: formatShiftDayLabel(day.date),
-        count: photos.length,
-        photos,
-      };
-    })
-    .filter((section) => section.count > 0)
+// A photo sits under the day it was taken (owner 14.12) — a photo saved into
+// an older shift still shows under today.
+const buildPhotoSections = (days) => {
+  const groups = new Map();
+  (days || []).forEach((day) => {
+    (day.shifts || []).forEach((shift) => {
+      (shift.photos || []).forEach((photo) => {
+        const date = formatYmd(photo.uploadedAt) || day.date;
+        if (!groups.has(date)) groups.set(date, []);
+        groups.get(date).push({ ...photo });
+      });
+    });
+  });
+  return Array.from(groups.entries())
+    .map(([date, photos]) => ({
+      date,
+      label: formatShiftDayLabel(date),
+      count: photos.length,
+      photos,
+    }))
     .sort((a, b) => (a.date < b.date ? 1 : -1));
+};
 
 // Photos never wait for a running shift (owner 14.12): without one they go to
 // the worker's newest shift — today's if there is one, else the latest.
@@ -127,6 +136,8 @@ export default function CameraScreen() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [previewPhoto, setPreviewPhoto] = useState(null);
+  // Photos taken / picked and waiting for their comment (or «Hoppa över»).
+  const [pendingPhotos, setPendingPhotos] = useState(null);
   const [previewReceipt, setPreviewReceipt] = useState(null);
   const autoLaunchTriggeredRef = useRef(false);
   const cameraLaunchInFlightRef = useRef(false);
@@ -230,7 +241,7 @@ export default function CameraScreen() {
   const photoShiftId = shift?.id || lastShiftId;
 
   const uploadAssets = useCallback(
-    async (assets) => {
+    async (assets, comment = "") => {
       if (!photoShiftId || !assets?.length) {
         return;
       }
@@ -246,6 +257,7 @@ export default function CameraScreen() {
           mimeType: asset.mimeType || asset.type || "image/jpeg",
           type: asset.mimeType || asset.type || "image/jpeg",
         })),
+        comment,
       );
 
       if (shift?.id) {
@@ -311,11 +323,7 @@ export default function CameraScreen() {
         return;
       }
 
-      await uploadAssets(pickedAssets);
-      showSuccess({
-        title: t("camera.fileAttached"),
-        message: t("camera.fileAttachedMessage"),
-      });
+      setPendingPhotos(pickedAssets);
     } catch (error) {
       console.error("Failed to attach shift file:", error);
       Alert.alert(
@@ -327,7 +335,7 @@ export default function CameraScreen() {
     } finally {
       setUploading(false);
     }
-  }, [mode, photoShiftId, uploadAssets, handleExpensePhoto, showSuccess, t]);
+  }, [mode, photoShiftId, handleExpensePhoto, t]);
 
   const promptOpenSettings = useCallback(() => {
     Alert.alert(
@@ -415,11 +423,7 @@ export default function CameraScreen() {
         return;
       }
 
-      await uploadAssets(result.assets);
-      showSuccess({
-        title: t("camera.photoAttached"),
-        message: t("camera.photoAttachedMessage"),
-      });
+      setPendingPhotos(result.assets);
     } catch (error) {
       console.error("Failed to capture shift photo:", error);
       Alert.alert(
@@ -438,9 +442,7 @@ export default function CameraScreen() {
     handleExpensePhoto,
     promptOpenSettings,
     photoShiftId,
-    showSuccess,
     t,
-    uploadAssets,
     uploading,
   ]);
 
@@ -490,8 +492,12 @@ export default function CameraScreen() {
         if (section.label.toLowerCase().includes(query)) {
           return section;
         }
-        const photos = section.photos.filter((photo) =>
-          getPhotoFileName(photo).toLowerCase().includes(query),
+        const photos = section.photos.filter(
+          (photo) =>
+            getPhotoFileName(photo).toLowerCase().includes(query) ||
+            String(photo.comment || "")
+              .toLowerCase()
+              .includes(query),
         );
         return photos.length
           ? { ...section, photos, count: photos.length }
@@ -608,7 +614,7 @@ export default function CameraScreen() {
                   count: section.count,
                   items: section.photos,
                 }))}
-                onPressItem={(_photo, uri) => setPreviewPhoto(uri)}
+                onPressItem={(photo, uri) => setPreviewPhoto({ uri, photo })}
               />
             ) : (
               renderEmpty(
@@ -740,8 +746,31 @@ export default function CameraScreen() {
       />
 
       <ImagePreviewModal
-        uri={previewPhoto}
+        uri={previewPhoto?.uri}
+        caption={previewPhoto?.photo?.comment}
         onClose={() => setPreviewPhoto(null)}
+      />
+      <PhotoCommentSheet
+        assets={pendingPhotos}
+        onSubmit={async (comment) => {
+          try {
+            await uploadAssets(pendingPhotos, comment);
+            setPendingPhotos(null);
+            showSuccess({
+              title: t("camera.photoAttached"),
+              message: t("camera.photoAttachedMessage"),
+            });
+          } catch (error) {
+            console.error("Failed to upload shift photo:", error);
+            setPendingPhotos(null);
+            Alert.alert(
+              t("camera.attachErrorTitle"),
+              error?.response?.data?.message ||
+                error?.message ||
+                t("camera.attachPhotoError"),
+            );
+          }
+        }}
       />
       <ImagePreviewModal
         uri={

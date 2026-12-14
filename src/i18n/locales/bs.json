@@ -662,7 +662,12 @@
       "save": "Sačuvaj izdatak"
     },
     "deleteReceiptTitle": "Obrisati račun?",
-    "deleteReceiptLocked": "Račun je već pregledan i više se ne može obrisati."
+    "deleteReceiptLocked": "Račun je već pregledan i više se ne može obrisati.",
+    "photoComment": {
+      "title": "Komentar",
+      "placeholder": "Šta prikazuje fotografija?",
+      "skip": "Preskoči"
+    }
   },
   "chat": {
     "title": "Razgovori",

@@ -650,7 +650,12 @@
       "save": "Save expense"
     },
     "deleteReceiptTitle": "Delete receipt?",
-    "deleteReceiptLocked": "This receipt has been reviewed and can no longer be deleted."
+    "deleteReceiptLocked": "This receipt has been reviewed and can no longer be deleted.",
+    "photoComment": {
+      "title": "Comment",
+      "placeholder": "What does the photo show?",
+      "skip": "Skip"
+    }
   },
   "chat": {
     "title": "Chats",

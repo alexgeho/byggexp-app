@@ -189,9 +189,7 @@ export default function ExpenseReviewSheet({
             />
           </View>
           <View style={styles.col}>
-            <Text style={styles.label}>
-              {t("camera.expense.vat")}
-            </Text>
+            <Text style={styles.label}>{t("camera.expense.vat")}</Text>
             <TextInput
               style={styles.input}
               value={vat}

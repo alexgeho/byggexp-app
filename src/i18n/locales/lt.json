@@ -663,7 +663,12 @@
       "save": "Išsaugoti išlaidas"
     },
     "deleteReceiptTitle": "Ištrinti čekį?",
-    "deleteReceiptLocked": "Čekis jau patikrintas ir jo nebegalima ištrinti."
+    "deleteReceiptLocked": "Čekis jau patikrintas ir jo nebegalima ištrinti.",
+    "photoComment": {
+      "title": "Komentaras",
+      "placeholder": "Kas nuotraukoje?",
+      "skip": "Praleisti"
+    }
   },
   "chat": {
     "title": "Pokalbiai",

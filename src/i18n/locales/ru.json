@@ -672,7 +672,12 @@
       "save": "Сохранить расход"
     },
     "deleteReceiptTitle": "Удалить чек?",
-    "deleteReceiptLocked": "Чек уже проверен, удалить его нельзя."
+    "deleteReceiptLocked": "Чек уже проверен, удалить его нельзя.",
+    "photoComment": {
+      "title": "Комментарий",
+      "placeholder": "Что на фото?",
+      "skip": "Пропустить"
+    }
   },
   "chat": {
     "title": "Чаты",

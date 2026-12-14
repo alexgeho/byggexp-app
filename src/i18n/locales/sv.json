@@ -650,7 +650,12 @@
       "save": "Spara utlägg"
     },
     "deleteReceiptTitle": "Radera kvitto?",
-    "deleteReceiptLocked": "Kvittot är redan granskat och kan inte längre raderas."
+    "deleteReceiptLocked": "Kvittot är redan granskat och kan inte längre raderas.",
+    "photoComment": {
+      "title": "Kommentar",
+      "placeholder": "Vad visar fotot?",
+      "skip": "Hoppa över"
+    }
   },
   "chat": {
     "title": "Chattar",

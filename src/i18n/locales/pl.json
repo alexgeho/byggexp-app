@@ -672,7 +672,12 @@
       "save": "Zapisz wydatek"
     },
     "deleteReceiptTitle": "Usunąć paragon?",
-    "deleteReceiptLocked": "Ten paragon został już sprawdzony i nie można go usunąć."
+    "deleteReceiptLocked": "Ten paragon został już sprawdzony i nie można go usunąć.",
+    "photoComment": {
+      "title": "Komentarz",
+      "placeholder": "Co pokazuje zdjęcie?",
+      "skip": "Pomiń"
+    }
   },
   "chat": {
     "title": "Czaty",

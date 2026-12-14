@@ -238,8 +238,11 @@ export const shiftService = {
     return data;
   },
 
-  uploadPhotos: async (shiftId, files) => {
+  uploadPhotos: async (shiftId, files, comment = "") => {
     const formData = new FormData();
+    if (comment) {
+      formData.append("comment", comment);
+    }
 
     files.forEach((file, index) => {
       formData.append("photos", {

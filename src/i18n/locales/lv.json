@@ -661,7 +661,12 @@
       "save": "Saglabāt izdevumu"
     },
     "deleteReceiptTitle": "Dzēst čeku?",
-    "deleteReceiptLocked": "Čeks jau ir pārbaudīts, un to vairs nevar dzēst."
+    "deleteReceiptLocked": "Čeks jau ir pārbaudīts, un to vairs nevar dzēst.",
+    "photoComment": {
+      "title": "Komentārs",
+      "placeholder": "Ko rāda foto?",
+      "skip": "Izlaist"
+    }
   },
   "chat": {
     "title": "Tērzēšana",

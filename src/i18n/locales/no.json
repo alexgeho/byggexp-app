@@ -650,7 +650,12 @@
       "save": "Lagre utlegg"
     },
     "deleteReceiptTitle": "Slette kvittering?",
-    "deleteReceiptLocked": "Kvitteringen er allerede behandlet og kan ikke lenger slettes."
+    "deleteReceiptLocked": "Kvitteringen er allerede behandlet og kan ikke lenger slettes.",
+    "photoComment": {
+      "title": "Kommentar",
+      "placeholder": "Hva viser bildet?",
+      "skip": "Hopp over"
+    }
   },
   "chat": {
     "title": "Chatter",

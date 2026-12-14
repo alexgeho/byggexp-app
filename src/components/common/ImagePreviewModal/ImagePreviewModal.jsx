@@ -1,5 +1,5 @@
 import React, { useContext } from "react";
-import { Modal, TouchableOpacity, Image, StyleSheet } from "react-native";
+import { Modal, TouchableOpacity, Image, StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import Icon from "react-native-vector-icons/Feather";
@@ -8,11 +8,12 @@ import Icon from "react-native-vector-icons/Feather";
 // image `uri` (null/empty hides the modal) and an `onClose` handler. Used by
 // every photo (PhotoDateGrid on Camera / order / chat profile, Arbetspass day
 // photos). Optional `onDelete` shows a trash button in the top-right corner.
-export const ImagePreviewModal = ({ uri, onClose, onDelete }) => {
+// Optional `caption` — the photo's comment — sits under the photo (owner 14.12).
+export const ImagePreviewModal = ({ uri, onClose, onDelete, caption }) => {
   const { t } = useTranslation();
   // Context, not the hook: a screen rendered without the provider (tests)
   // still gets the preview, with a 0 inset.
-  const insets = useContext(SafeAreaInsetsContext) || { top: 0 };
+  const insets = useContext(SafeAreaInsetsContext) || { top: 0, bottom: 0 };
   return (
     <Modal
       visible={!!uri}
@@ -29,6 +30,14 @@ export const ImagePreviewModal = ({ uri, onClose, onDelete }) => {
       >
         {uri ? (
           <Image source={{ uri }} style={styles.image} resizeMode="contain" />
+        ) : null}
+        {caption ? (
+          <Text
+            style={[styles.caption, { bottom: (insets.bottom || 0) + 24 }]}
+            testID="image-preview-caption"
+          >
+            {caption}
+          </Text>
         ) : null}
         {onDelete ? (
           <TouchableOpacity
@@ -67,6 +76,15 @@ const styles = StyleSheet.create({
   image: {
     width: "100%",
     height: "100%",
+  },
+  caption: {
+    position: "absolute",
+    left: 16,
+    right: 16,
+    color: "#FFFFFF",
+    fontSize: 16,
+    lineHeight: 22,
+    textAlign: "center",
   },
 });
 

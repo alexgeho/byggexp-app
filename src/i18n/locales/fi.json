@@ -650,7 +650,12 @@
       "save": "Tallenna kulu"
     },
     "deleteReceiptTitle": "Poistetaanko kuitti?",
-    "deleteReceiptLocked": "Kuitti on jo tarkistettu, eikä sitä voi enää poistaa."
+    "deleteReceiptLocked": "Kuitti on jo tarkistettu, eikä sitä voi enää poistaa.",
+    "photoComment": {
+      "title": "Kommentti",
+      "placeholder": "Mitä kuvassa näkyy?",
+      "skip": "Ohita"
+    }
   },
   "chat": {
     "title": "Keskustelut",

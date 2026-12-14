@@ -650,7 +650,12 @@
       "save": "Salvesta kulutus"
     },
     "deleteReceiptTitle": "Kas kustutada tšekk?",
-    "deleteReceiptLocked": "Tšekk on juba üle vaadatud ja seda ei saa enam kustutada."
+    "deleteReceiptLocked": "Tšekk on juba üle vaadatud ja seda ei saa enam kustutada.",
+    "photoComment": {
+      "title": "Kommentaar",
+      "placeholder": "Mida foto näitab?",
+      "skip": "Jäta vahele"
+    }
   },
   "chat": {
     "title": "Vestlused",
