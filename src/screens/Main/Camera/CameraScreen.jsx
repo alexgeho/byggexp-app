@@ -73,6 +73,17 @@ const buildPhotoSections = (days) =>
     .filter((section) => section.count > 0)
     .sort((a, b) => (a.date < b.date ? 1 : -1));
 
+// Photos never wait for a running shift (owner 14.12): without one they go to
+// the worker's newest shift — today's if there is one, else the latest.
+const latestShiftId = (days) => {
+  const day = [...(days || [])]
+    .filter((d) => (d.shifts || []).some((s) => s?.id || s?._id))
+    .sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  const shifts = (day?.shifts || []).filter((s) => s?.id || s?._id);
+  const last = shifts[shifts.length - 1];
+  return last ? String(last.id || last._id) : null;
+};
+
 // Group saved receipts (utlägg) into date sections, newest first — mirrors
 // buildPhotoSections so the "Receipts" tab reads like the shift-photo gallery.
 const buildReceiptSections = (expenses) => {
@@ -105,6 +116,7 @@ export default function CameraScreen() {
   const { user } = useContext(AuthContext);
   const currentUserId = user?.id || user?._id || null;
   const [shift, setShift] = useState(null);
+  const [lastShiftId, setLastShiftId] = useState(null);
   const [photoSections, setPhotoSections] = useState([]);
   const [receiptSections, setReceiptSections] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -139,6 +151,7 @@ export default function CameraScreen() {
         currentUserId ? { workerId: currentUserId } : {},
       );
       setPhotoSections(buildPhotoSections(history?.days || []));
+      setLastShiftId(latestShiftId(history?.days));
     } catch (error) {
       console.error("Failed to load shift photos history:", error);
     }
@@ -214,14 +227,16 @@ export default function CameraScreen() {
     loadData();
   }, [loadData]);
 
+  const photoShiftId = shift?.id || lastShiftId;
+
   const uploadAssets = useCallback(
     async (assets) => {
-      if (!shift?.id || !assets?.length) {
+      if (!photoShiftId || !assets?.length) {
         return;
       }
 
       const updatedShift = await shiftService.uploadPhotos(
-        shift.id,
+        photoShiftId,
         assets.map((asset, index) => ({
           uri: asset.uri,
           name:
@@ -233,10 +248,12 @@ export default function CameraScreen() {
         })),
       );
 
-      setShift(updatedShift);
+      if (shift?.id) {
+        setShift(updatedShift);
+      }
       await refreshSections();
     },
-    [shift?.id, refreshSections],
+    [photoShiftId, shift?.id, refreshSections],
   );
 
   // Kvitto mode: scan the captured photo (or attached PDF/image), then open
@@ -268,7 +285,7 @@ export default function CameraScreen() {
   }, []);
 
   const handleAttachFile = useCallback(async () => {
-    if (mode === "shift" && !shift?.id) {
+    if (mode === "shift" && !photoShiftId) {
       Alert.alert(
         t("camera.shiftRequiredTitle"),
         t("camera.shiftRequiredFiles"),
@@ -310,7 +327,7 @@ export default function CameraScreen() {
     } finally {
       setUploading(false);
     }
-  }, [mode, shift?.id, uploadAssets, handleExpensePhoto, showSuccess, t]);
+  }, [mode, photoShiftId, uploadAssets, handleExpensePhoto, showSuccess, t]);
 
   const promptOpenSettings = useCallback(() => {
     Alert.alert(
@@ -331,7 +348,7 @@ export default function CameraScreen() {
       return;
     }
 
-    if (mode === "shift" && !shift?.id) {
+    if (mode === "shift" && !photoShiftId) {
       Alert.alert(
         t("camera.shiftRequiredTitle"),
         t("camera.shiftRequiredPhotos"),
@@ -420,7 +437,7 @@ export default function CameraScreen() {
     handleAttachFile,
     handleExpensePhoto,
     promptOpenSettings,
-    shift?.id,
+    photoShiftId,
     showSuccess,
     t,
     uploadAssets,
@@ -431,7 +448,7 @@ export default function CameraScreen() {
     if (
       !route.params?.autoOpen ||
       loading ||
-      !shift?.id ||
+      !photoShiftId ||
       autoLaunchTriggeredRef.current
     ) {
       return;
@@ -452,7 +469,7 @@ export default function CameraScreen() {
       }
       interactionTask.cancel();
     };
-  }, [handleTakePhoto, loading, route.params?.autoOpen, shift?.id]);
+  }, [handleTakePhoto, loading, route.params?.autoOpen, photoShiftId]);
 
   const toggleSearch = useCallback(() => {
     setSearchOpen((open) => {
