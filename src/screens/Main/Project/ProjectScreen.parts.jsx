@@ -74,7 +74,7 @@ export function ProjectPhotosTab({
         count: section.count,
         items: section.photos,
       }))}
-      onPressItem={(_photo, uri) => onPreview(uri)}
+      onPressItem={(photo, uri) => onPreview({ uri, caption: photo?.comment })}
     />
   );
 }

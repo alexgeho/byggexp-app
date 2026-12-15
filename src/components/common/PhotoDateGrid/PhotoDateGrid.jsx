@@ -24,7 +24,10 @@ const FALLBACK_WIDTH = Dimensions.get("window").width - 32;
 // «<day> · N foton» on top and a 3-up grid of square 6px-radius tiles under it.
 // Default tile = the photo (`item.url`), tap → onPressItem(item, uri) (the
 // screen opens ImagePreviewModal); a receipt (`item.isReceipt`) gets the small
-// orange tag. `renderTile(item)` replaces the tile's content (Camera receipts).
+// orange tag; a photo with a comment (`item.comment`) shows it as one line
+// with «…» on a dark strip along the tile's bottom (owner 15.12) — the full
+// text is in the preview. `renderTile(item)` replaces the tile's content
+// (Camera receipts).
 export function PhotoDateGrid({
   sections,
   onPressItem,
@@ -106,6 +109,19 @@ export function PhotoDateGrid({
                           cachePolicy="memory-disk"
                           transition={0}
                         />
+                        {item?.comment ? (
+                          <View style={styles.caption}>
+                            <Text
+                              style={[
+                                styles.captionText,
+                                { fontFamily: theme.text.fontFamily.medium },
+                              ]}
+                              numberOfLines={1}
+                            >
+                              {item.comment}
+                            </Text>
+                          </View>
+                        ) : null}
                         {item?.isReceipt ? (
                           <View style={styles.receiptTag}>
                             <Icon name="file-text" size={12} color="#FFFFFF" />
@@ -160,6 +176,20 @@ const createStyles = (c, thumb) =>
       overflow: "hidden",
       alignItems: "center",
       justifyContent: "center",
+    },
+    caption: {
+      position: "absolute",
+      left: 0,
+      right: 0,
+      bottom: 0,
+      paddingHorizontal: 8,
+      paddingVertical: 5,
+      backgroundColor: "rgba(0,0,0,0.55)",
+    },
+    captionText: {
+      color: "#FFFFFF",
+      fontSize: 12,
+      lineHeight: 16,
     },
     receiptTag: {
       position: "absolute",

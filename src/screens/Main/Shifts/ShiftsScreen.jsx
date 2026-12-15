@@ -1225,7 +1225,7 @@ export default function ShiftsScreen() {
   const handleOpenShiftPhoto = useCallback((photo) => {
     const resolvedUrl = resolveUploadUrl(photo?.url);
     if (resolvedUrl) {
-      setPreviewPhoto(resolvedUrl);
+      setPreviewPhoto({ uri: resolvedUrl, caption: photo?.comment });
     }
   }, []);
 
@@ -2315,7 +2315,8 @@ export default function ShiftsScreen() {
       />
 
       <ImagePreviewModal
-        uri={previewPhoto}
+        uri={previewPhoto?.uri}
+        caption={previewPhoto?.caption}
         onClose={() => setPreviewPhoto(null)}
       />
 

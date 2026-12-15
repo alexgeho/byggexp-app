@@ -879,7 +879,8 @@ export const ProjectScreen = () => {
       />
 
       <ImagePreviewModal
-        uri={previewPhoto}
+        uri={previewPhoto?.uri}
+        caption={previewPhoto?.caption}
         onClose={() => setPreviewPhoto(null)}
       />
     </Screen>
