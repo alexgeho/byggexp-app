@@ -31,6 +31,22 @@ export const ImagePreviewModal = ({ uri, onClose, onDelete, caption }) => {
         {uri ? (
           <Image source={{ uri }} style={styles.image} resizeMode="contain" />
         ) : null}
+        {/* A visible way out (owner 15.12): the ✕ in the top-left corner,
+            same round button as the trash on the right. */}
+        <TouchableOpacity
+          style={[
+            styles.roundButton,
+            styles.closeButton,
+            { top: insets.top + 8 },
+          ]}
+          onPress={onClose}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={t("a11y.close")}
+          testID="image-preview-close"
+        >
+          <Icon name="x" size={24} color="#FFFFFF" />
+        </TouchableOpacity>
         {caption ? (
           <Text
             style={[styles.caption, { bottom: (insets.bottom || 0) + 24 }]}
@@ -41,7 +57,11 @@ export const ImagePreviewModal = ({ uri, onClose, onDelete, caption }) => {
         ) : null}
         {onDelete ? (
           <TouchableOpacity
-            style={[styles.deleteButton, { top: insets.top + 8 }]}
+            style={[
+              styles.roundButton,
+              styles.deleteButton,
+              { top: insets.top + 8 },
+            ]}
             onPress={onDelete}
             hitSlop={8}
             accessibilityRole="button"
@@ -63,9 +83,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     padding: 16,
   },
+  closeButton: {
+    left: 16,
+  },
   deleteButton: {
-    position: "absolute",
     right: 16,
+  },
+  roundButton: {
+    position: "absolute",
     width: 44,
     height: 44,
     borderRadius: 22,
