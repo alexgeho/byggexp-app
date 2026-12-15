@@ -18,7 +18,11 @@ import {
 } from "react-native";
 import Icon from "react-native-vector-icons/Feather";
 import * as ImagePicker from "expo-image-picker";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import {
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { BackButton } from "../../../components/common/BackButton/BackButton";
 import { ScreenHeader } from "../../../components/common/ScreenHeader/ScreenHeader";
@@ -212,42 +216,70 @@ export default function CameraScreen() {
     [refreshReceipts, t],
   );
 
-  const loadData = useCallback(async () => {
-    try {
-      setLoading(true);
-      const [currentShift] = await Promise.all([
-        shiftService.getCurrent().catch(() => null),
-        refreshSections(),
-        refreshReceipts(),
-      ]);
+  const loadData = useCallback(
+    async ({ silent = false } = {}) => {
+      try {
+        if (!silent) setLoading(true);
+        const [currentShift] = await Promise.all([
+          shiftService.getCurrent().catch(() => null),
+          refreshSections(),
+          refreshReceipts(),
+        ]);
 
-      if (route.params?.shiftId && currentShift?.id !== route.params.shiftId) {
+        if (
+          route.params?.shiftId &&
+          currentShift?.id !== route.params.shiftId
+        ) {
+          setShift(null);
+        } else {
+          setShift(currentShift);
+        }
+      } catch (error) {
+        console.error("Failed to load camera data:", error);
         setShift(null);
-      } else {
-        setShift(currentShift);
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      console.error("Failed to load camera data:", error);
-      setShift(null);
-    } finally {
-      setLoading(false);
-    }
-  }, [refreshSections, refreshReceipts, route.params?.shiftId]);
+    },
+    [refreshSections, refreshReceipts, route.params?.shiftId],
+  );
 
   useEffect(() => {
     loadData();
   }, [loadData]);
 
+  // Kamera stays in the stack: coming back to it (a shift started meanwhile)
+  // re-reads the running shift and the photos quietly (owner 15.12).
+  const focusedOnceRef = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (!focusedOnceRef.current) {
+        focusedOnceRef.current = true;
+        return;
+      }
+      loadData({ silent: true });
+    }, [loadData]),
+  );
+
   const photoShiftId = shift?.id || lastShiftId;
 
   const uploadAssets = useCallback(
     async (assets, comment = "") => {
-      if (!photoShiftId || !assets?.length) {
+      if (!assets?.length) {
+        return;
+      }
+      // A running shift always gets the photo (owner 15.12: a photo taken
+      // during a shift was filed into an older one, because the screen still
+      // remembered «no shift» from when it was first opened). Asked right
+      // before saving; only without a running shift — the newest shift.
+      const running = await shiftService.getCurrent().catch(() => null);
+      const targetId = running?.id || photoShiftId;
+      if (!targetId) {
         return;
       }
 
       const updatedShift = await shiftService.uploadPhotos(
-        photoShiftId,
+        targetId,
         assets.map((asset, index) => ({
           uri: asset.uri,
           name:
@@ -260,12 +292,12 @@ export default function CameraScreen() {
         comment,
       );
 
-      if (shift?.id) {
+      if (running?.id) {
         setShift(updatedShift);
       }
       await refreshSections();
     },
-    [photoShiftId, shift?.id, refreshSections],
+    [photoShiftId, refreshSections],
   );
 
   // Kvitto mode: scan the captured photo (or attached PDF/image), then open
