@@ -38,4 +38,28 @@ describe("PhotoDateGrid", () => {
     expect(caption).toBeTruthy();
     expect(caption.props.numberOfLines).toBe(1);
   });
+
+  it("marks a photo taken without a shift with the «!»", () => {
+    let tree;
+    act(() => {
+      tree = TestRenderer.create(
+        <ThemeProvider>
+          <PhotoDateGrid
+            sections={[
+              {
+                date: "2026-12-15",
+                items: [{ url: "/a.jpg", loose: true }, { url: "/b.jpg" }],
+              },
+            ]}
+          />
+        </ThemeProvider>,
+      );
+    });
+    const tags = tree.root.findAll(
+      (node) =>
+        node.props.testID === "photo-tile-loose" &&
+        typeof node.type === "string",
+    );
+    expect(tags).toHaveLength(1);
+  });
 });

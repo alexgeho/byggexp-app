@@ -655,6 +655,12 @@
       "title": "Kommentaar",
       "placeholder": "Mida foto näitab?",
       "skip": "Jäta vahele"
+    },
+    "assign": {
+      "action": "Lisa vahetusse",
+      "title": "Vali vahetus",
+      "empty": "Valitavaid vahetusi pole",
+      "done": "Foto on nüüd vahetuses"
     }
   },
   "chat": {

@@ -666,6 +666,12 @@
       "title": "Komentārs",
       "placeholder": "Ko rāda foto?",
       "skip": "Izlaist"
+    },
+    "assign": {
+      "action": "Pievienot maiņai",
+      "title": "Izvēlieties maiņu",
+      "empty": "Nav maiņu, ko izvēlēties",
+      "done": "Foto tagad ir maiņā"
     }
   },
   "chat": {

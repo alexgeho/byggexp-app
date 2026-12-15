@@ -655,6 +655,12 @@
       "title": "Kommentar",
       "placeholder": "Vad visar fotot?",
       "skip": "Hoppa över"
+    },
+    "assign": {
+      "action": "Lägg till i arbetspass",
+      "title": "Välj arbetspass",
+      "empty": "Inga arbetspass att välja",
+      "done": "Fotot ligger nu i arbetspasset"
     }
   },
   "chat": {

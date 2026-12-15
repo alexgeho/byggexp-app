@@ -677,6 +677,12 @@
       "title": "Komentarz",
       "placeholder": "Co pokazuje zdjęcie?",
       "skip": "Pomiń"
+    },
+    "assign": {
+      "action": "Dodaj do zmiany",
+      "title": "Wybierz zmianę",
+      "empty": "Brak zmian do wyboru",
+      "done": "Zdjęcie jest teraz w zmianie"
     }
   },
   "chat": {

@@ -24,7 +24,7 @@ const FALLBACK_WIDTH = Dimensions.get("window").width - 32;
 // «<day> · N foton» on top and a 3-up grid of square 6px-radius tiles under it.
 // Default tile = the photo (`item.url`), tap → onPressItem(item, uri) (the
 // screen opens ImagePreviewModal); a receipt (`item.isReceipt`) gets the small
-// orange tag; a photo with a comment (`item.comment`) shows it as one line
+// orange tag; a photo taken without a shift (`item.loose`) the red «!»; a photo with a comment (`item.comment`) shows it as one line
 // with «…» on a dark strip along the tile's bottom (owner 15.12) — the full
 // text is in the preview. `renderTile(item)` replaces the tile's content
 // (Camera receipts).
@@ -122,6 +122,16 @@ export function PhotoDateGrid({
                             </Text>
                           </View>
                         ) : null}
+                        {item?.loose ? (
+                          // Taken without a shift (owner 15.12): the «!»,
+                          // same round tag as the receipt one.
+                          <View
+                            style={[styles.receiptTag, styles.looseTag]}
+                            testID="photo-tile-loose"
+                          >
+                            <Text style={styles.looseTagText}>!</Text>
+                          </View>
+                        ) : null}
                         {item?.isReceipt ? (
                           <View style={styles.receiptTag}>
                             <Icon name="file-text" size={12} color="#FFFFFF" />
@@ -190,6 +200,15 @@ const createStyles = (c, thumb) =>
       color: "#FFFFFF",
       fontSize: 12,
       lineHeight: 16,
+    },
+    looseTag: {
+      backgroundColor: "#EF4444",
+    },
+    looseTagText: {
+      color: "#FFFFFF",
+      fontSize: 14,
+      lineHeight: 16,
+      fontWeight: "800",
     },
     receiptTag: {
       position: "absolute",

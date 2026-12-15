@@ -667,6 +667,12 @@
       "title": "Komentar",
       "placeholder": "Šta prikazuje fotografija?",
       "skip": "Preskoči"
+    },
+    "assign": {
+      "action": "Dodaj u smjenu",
+      "title": "Odaberi smjenu",
+      "empty": "Nema smjena za odabir",
+      "done": "Fotografija je sada u smjeni"
     }
   },
   "chat": {

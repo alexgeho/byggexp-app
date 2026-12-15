@@ -238,6 +238,39 @@ export const shiftService = {
     return data;
   },
 
+  // A photo taken with no running shift stays on its own (owner 15.12).
+  uploadLoosePhotos: async (files, comment = "") => {
+    const formData = new FormData();
+    if (comment) {
+      formData.append("comment", comment);
+    }
+    files.forEach((file, index) => {
+      formData.append("photos", {
+        uri: file.uri,
+        name: file.name || `shift-photo-${index + 1}.jpg`,
+        type: file.mimeType || file.type || "image/jpeg",
+      });
+    });
+    const { data } = await api.post(
+      "/shifts/photos",
+      formData,
+      getMultipartConfig(formData),
+    );
+    return data;
+  },
+
+  listLoosePhotos: async () => {
+    const { data } = await api.get("/shifts/photos/loose");
+    return data;
+  },
+
+  assignLoosePhoto: async (photoId, shiftId) => {
+    const { data } = await api.post(`/shifts/photos/loose/${photoId}/assign`, {
+      shiftId,
+    });
+    return data;
+  },
+
   uploadPhotos: async (shiftId, files, comment = "") => {
     const formData = new FormData();
     if (comment) {

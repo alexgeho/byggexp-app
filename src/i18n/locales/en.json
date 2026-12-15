@@ -655,6 +655,12 @@
       "title": "Comment",
       "placeholder": "What does the photo show?",
       "skip": "Skip"
+    },
+    "assign": {
+      "action": "Add to a shift",
+      "title": "Choose a shift",
+      "empty": "No shifts to choose",
+      "done": "The photo is now in the shift"
     }
   },
   "chat": {

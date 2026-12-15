@@ -44,7 +44,9 @@ import { useTheme } from "../../../theme/ThemeContext";
 import { formatShiftDayLabel, resolveUploadUrl } from "../../../utils/shifts";
 import { formatYmd } from "../../../utils/dateLocale";
 import PhotoCommentSheet from "./PhotoCommentSheet";
-import { formatMoney } from "../../../utils/format";
+import { formatHoursMs, formatMoney } from "../../../utils/format";
+import { PickerSheet } from "../../../components/common/PickerSheet/PickerSheet";
+import { ListCard } from "../../../components/common/ListCard/ListCard";
 import {
   IMAGE_DOCUMENT_TYPES,
   RECEIPT_DOCUMENT_TYPES,
@@ -62,20 +64,31 @@ const CAMERA_TABS = [
   { key: "expense", labelKey: "camera.modeExpense" },
 ];
 
-// Build date-grouped photo sections (newest first) from shift history days.
-// A photo sits under the day it was taken (owner 14.12) — a photo saved into
-// an older shift still shows under today.
-const buildPhotoSections = (days) => {
+// Build date-grouped photo sections (newest first) from shift history days
+// and the photos taken without a shift (`loose`, owner 15.12 — they carry the
+// «!» on the tile). A photo sits under the day it was taken.
+const buildPhotoSections = (days, loosePhotos = []) => {
   const groups = new Map();
+  const add = (date, photo) => {
+    if (!date) return;
+    if (!groups.has(date)) groups.set(date, []);
+    groups.get(date).push(photo);
+  };
   (days || []).forEach((day) => {
     (day.shifts || []).forEach((shift) => {
       (shift.photos || []).forEach((photo) => {
-        const date = formatYmd(photo.uploadedAt) || day.date;
-        if (!groups.has(date)) groups.set(date, []);
-        groups.get(date).push({ ...photo });
+        add(formatYmd(photo.uploadedAt) || day.date, { ...photo });
       });
     });
   });
+  (loosePhotos || []).forEach((photo) => {
+    add(formatYmd(photo.uploadedAt), { ...photo, loose: true });
+  });
+  groups.forEach((photos) =>
+    photos.sort((a, b) =>
+      String(a.uploadedAt || "") < String(b.uploadedAt || "") ? -1 : 1,
+    ),
+  );
   return Array.from(groups.entries())
     .map(([date, photos]) => ({
       date,
@@ -84,17 +97,6 @@ const buildPhotoSections = (days) => {
       photos,
     }))
     .sort((a, b) => (a.date < b.date ? 1 : -1));
-};
-
-// Photos never wait for a running shift (owner 14.12): without one they go to
-// the worker's newest shift — today's if there is one, else the latest.
-const latestShiftId = (days) => {
-  const day = [...(days || [])]
-    .filter((d) => (d.shifts || []).some((s) => s?.id || s?._id))
-    .sort((a, b) => (a.date < b.date ? 1 : -1))[0];
-  const shifts = (day?.shifts || []).filter((s) => s?.id || s?._id);
-  const last = shifts[shifts.length - 1];
-  return last ? String(last.id || last._id) : null;
 };
 
 // Group saved receipts (utlägg) into date sections, newest first — mirrors
@@ -129,7 +131,10 @@ export default function CameraScreen() {
   const { user } = useContext(AuthContext);
   const currentUserId = user?.id || user?._id || null;
   const [shift, setShift] = useState(null);
-  const [lastShiftId, setLastShiftId] = useState(null);
+  // The worker's shifts (history) — the choice when a loose photo is moved
+  // into a shift.
+  const [historyDays, setHistoryDays] = useState([]);
+  const [assignPhoto, setAssignPhoto] = useState(null);
   const [photoSections, setPhotoSections] = useState([]);
   const [receiptSections, setReceiptSections] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -162,11 +167,19 @@ export default function CameraScreen() {
     try {
       // The camera gallery shows only the current user's own shift photos,
       // never the whole project/company (admins would otherwise see everyone).
-      const history = await shiftService.getHistory(
-        currentUserId ? { workerId: currentUserId } : {},
+      const [history, loose] = await Promise.all([
+        shiftService.getHistory(
+          currentUserId ? { workerId: currentUserId } : {},
+        ),
+        shiftService.listLoosePhotos().catch(() => []),
+      ]);
+      setHistoryDays(history?.days || []);
+      setPhotoSections(
+        buildPhotoSections(
+          history?.days || [],
+          Array.isArray(loose) ? loose : [],
+        ),
       );
-      setPhotoSections(buildPhotoSections(history?.days || []));
-      setLastShiftId(latestShiftId(history?.days));
     } catch (error) {
       console.error("Failed to load shift photos history:", error);
     }
@@ -261,43 +274,39 @@ export default function CameraScreen() {
     }, [loadData]),
   );
 
-  const photoShiftId = shift?.id || lastShiftId;
-
   const uploadAssets = useCallback(
     async (assets, comment = "") => {
       if (!assets?.length) {
         return;
       }
-      // A running shift always gets the photo (owner 15.12: a photo taken
-      // during a shift was filed into an older one, because the screen still
-      // remembered «no shift» from when it was first opened). Asked right
-      // before saving; only without a running shift — the newest shift.
+      // A running shift always gets the photo — asked right before saving
+      // (owner 15.12). Without one the photo stays on its own (no shift) and
+      // can be moved into a shift later; never into some older shift.
       const running = await shiftService.getCurrent().catch(() => null);
-      const targetId = running?.id || photoShiftId;
-      if (!targetId) {
+      const files = assets.map((asset, index) => ({
+        uri: asset.uri,
+        name:
+          asset.fileName ||
+          asset.name ||
+          `shift-photo-${Date.now()}-${index + 1}.jpg`,
+        mimeType: asset.mimeType || asset.type || "image/jpeg",
+        type: asset.mimeType || asset.type || "image/jpeg",
+      }));
+      if (!running?.id) {
+        await shiftService.uploadLoosePhotos(files, comment);
+        await refreshSections();
         return;
       }
 
       const updatedShift = await shiftService.uploadPhotos(
-        targetId,
-        assets.map((asset, index) => ({
-          uri: asset.uri,
-          name:
-            asset.fileName ||
-            asset.name ||
-            `shift-photo-${Date.now()}-${index + 1}.jpg`,
-          mimeType: asset.mimeType || asset.type || "image/jpeg",
-          type: asset.mimeType || asset.type || "image/jpeg",
-        })),
+        running.id,
+        files,
         comment,
       );
-
-      if (running?.id) {
-        setShift(updatedShift);
-      }
+      setShift(updatedShift);
       await refreshSections();
     },
-    [photoShiftId, refreshSections],
+    [refreshSections],
   );
 
   // Kvitto mode: scan the captured photo (or attached PDF/image), then open
@@ -329,14 +338,6 @@ export default function CameraScreen() {
   }, []);
 
   const handleAttachFile = useCallback(async () => {
-    if (mode === "shift" && !photoShiftId) {
-      Alert.alert(
-        t("camera.shiftRequiredTitle"),
-        t("camera.shiftRequiredFiles"),
-      );
-      return;
-    }
-
     try {
       setUploading(true);
       const pickedAssets = await pickUploadAssets({
@@ -367,7 +368,7 @@ export default function CameraScreen() {
     } finally {
       setUploading(false);
     }
-  }, [mode, photoShiftId, handleExpensePhoto, t]);
+  }, [mode, handleExpensePhoto, t]);
 
   const promptOpenSettings = useCallback(() => {
     Alert.alert(
@@ -385,14 +386,6 @@ export default function CameraScreen() {
 
   const handleTakePhoto = useCallback(async () => {
     if (cameraLaunchInFlightRef.current || uploading) {
-      return;
-    }
-
-    if (mode === "shift" && !photoShiftId) {
-      Alert.alert(
-        t("camera.shiftRequiredTitle"),
-        t("camera.shiftRequiredPhotos"),
-      );
       return;
     }
 
@@ -473,18 +466,12 @@ export default function CameraScreen() {
     handleAttachFile,
     handleExpensePhoto,
     promptOpenSettings,
-    photoShiftId,
     t,
     uploading,
   ]);
 
   useEffect(() => {
-    if (
-      !route.params?.autoOpen ||
-      loading ||
-      !photoShiftId ||
-      autoLaunchTriggeredRef.current
-    ) {
+    if (!route.params?.autoOpen || loading || autoLaunchTriggeredRef.current) {
       return;
     }
 
@@ -503,7 +490,44 @@ export default function CameraScreen() {
       }
       interactionTask.cancel();
     };
-  }, [handleTakePhoto, loading, route.params?.autoOpen, photoShiftId]);
+  }, [handleTakePhoto, loading, route.params?.autoOpen]);
+
+  // The worker's shifts, newest first — where a photo without a shift goes.
+  const assignableShifts = useMemo(
+    () =>
+      (historyDays || [])
+        .flatMap((day) =>
+          (day.shifts || []).map((item) => ({
+            id: String(item.id || item._id),
+            projectName: item.projectName,
+            durationMs: item.durationMs,
+            date: item.shiftDate || day.date,
+            label: formatShiftDayLabel(item.shiftDate || day.date),
+          })),
+        )
+        .filter((item) => item.id && item.id !== "undefined")
+        .sort((a, b) => (a.date < b.date ? 1 : -1)),
+    [historyDays],
+  );
+
+  const assignToShift = useCallback(
+    async (shiftId) => {
+      const photo = assignPhoto;
+      if (!photo?.id) return;
+      try {
+        await shiftService.assignLoosePhoto(photo.id, shiftId);
+        setAssignPhoto(null);
+        await refreshSections();
+        showSuccess({ title: t("camera.assign.done") });
+      } catch (error) {
+        Alert.alert(
+          t("common.error"),
+          error?.response?.data?.message || t("common.tryAgain"),
+        );
+      }
+    },
+    [assignPhoto, refreshSections, showSuccess, t],
+  );
 
   const toggleSearch = useCallback(() => {
     setSearchOpen((open) => {
@@ -781,6 +805,40 @@ export default function CameraScreen() {
         uri={previewPhoto?.uri}
         caption={previewPhoto?.photo?.comment}
         onClose={() => setPreviewPhoto(null)}
+        action={
+          previewPhoto?.photo?.loose
+            ? {
+                title: t("camera.assign.action"),
+                icon: "plus",
+                onPress: () => {
+                  const photo = previewPhoto.photo;
+                  setPreviewPhoto(null);
+                  // One modal at a time on iOS: the list opens once the
+                  // preview has faded out.
+                  setTimeout(() => setAssignPhoto(photo), 350);
+                },
+              }
+            : null
+        }
+      />
+      <PickerSheet
+        visible={!!assignPhoto}
+        onClose={() => setAssignPhoto(null)}
+        title={t("camera.assign.title")}
+        items={assignableShifts}
+        keyOf={(item) => item.id}
+        searchOf={(item) => [item.projectName, item.label]}
+        searchPlaceholder={t("common.search")}
+        emptyText={t("camera.assign.empty")}
+        renderRow={(item) => (
+          <ListCard
+            title={item.projectName || "—"}
+            line2={item.label}
+            line3={formatHoursMs(item.durationMs)}
+            onPress={() => assignToShift(item.id)}
+          />
+        )}
+        testID="assign-shift-sheet"
       />
       <PhotoCommentSheet
         assets={pendingPhotos}

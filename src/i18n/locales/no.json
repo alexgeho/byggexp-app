@@ -655,6 +655,12 @@
       "title": "Kommentar",
       "placeholder": "Hva viser bildet?",
       "skip": "Hopp over"
+    },
+    "assign": {
+      "action": "Legg til i arbeidsøkt",
+      "title": "Velg arbeidsøkt",
+      "empty": "Ingen arbeidsøkter å velge",
+      "done": "Bildet ligger nå i arbeidsøkten"
     }
   },
   "chat": {

@@ -655,6 +655,12 @@
       "title": "Kommentti",
       "placeholder": "Mitä kuvassa näkyy?",
       "skip": "Ohita"
+    },
+    "assign": {
+      "action": "Lisää työvuoroon",
+      "title": "Valitse työvuoro",
+      "empty": "Ei valittavia työvuoroja",
+      "done": "Kuva on nyt työvuorossa"
     }
   },
   "chat": {

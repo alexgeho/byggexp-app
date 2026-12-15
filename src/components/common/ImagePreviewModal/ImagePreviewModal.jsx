@@ -3,13 +3,22 @@ import { Modal, TouchableOpacity, Image, StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import Icon from "react-native-vector-icons/Feather";
+import { Button } from "../ui/Button";
 
 // THE photo preview of the app: full-screen, tap-anywhere-to-dismiss. Pass the
 // image `uri` (null/empty hides the modal) and an `onClose` handler. Used by
 // every photo (PhotoDateGrid on Camera / order / chat profile, Arbetspass day
 // photos). Optional `onDelete` shows a trash button in the top-right corner.
 // Optional `caption` — the photo's comment — sits under the photo (owner 14.12).
-export const ImagePreviewModal = ({ uri, onClose, onDelete, caption }) => {
+// Optional `action` { title, icon, onPress } — one button at the bottom (a
+// photo without a shift: «Lägg till i arbetspass», owner 15.12).
+export const ImagePreviewModal = ({
+  uri,
+  onClose,
+  onDelete,
+  caption,
+  action,
+}) => {
   const { t } = useTranslation();
   // Context, not the hook: a screen rendered without the provider (tests)
   // still gets the preview, with a 0 inset.
@@ -49,11 +58,23 @@ export const ImagePreviewModal = ({ uri, onClose, onDelete, caption }) => {
         </TouchableOpacity>
         {caption ? (
           <Text
-            style={[styles.caption, { bottom: (insets.bottom || 0) + 24 }]}
+            style={[
+              styles.caption,
+              { bottom: (insets.bottom || 0) + 24 + (action ? 60 : 0) },
+            ]}
             testID="image-preview-caption"
           >
             {caption}
           </Text>
+        ) : null}
+        {action ? (
+          <Button
+            title={action.title}
+            icon={action.icon}
+            onPress={action.onPress}
+            style={[styles.action, { bottom: (insets.bottom || 0) + 16 }]}
+            testID="image-preview-action"
+          />
         ) : null}
         {onDelete ? (
           <TouchableOpacity
@@ -101,6 +122,11 @@ const styles = StyleSheet.create({
   image: {
     width: "100%",
     height: "100%",
+  },
+  action: {
+    position: "absolute",
+    left: 16,
+    right: 16,
   },
   caption: {
     position: "absolute",

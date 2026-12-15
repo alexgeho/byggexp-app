@@ -668,6 +668,12 @@
       "title": "Komentaras",
       "placeholder": "Kas nuotraukoje?",
       "skip": "Praleisti"
+    },
+    "assign": {
+      "action": "Pridėti prie pamainos",
+      "title": "Pasirinkite pamainą",
+      "empty": "Nėra pamainų pasirinkti",
+      "done": "Nuotrauka dabar pamainoje"
     }
   },
   "chat": {
