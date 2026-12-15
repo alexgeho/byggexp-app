@@ -1,7 +1,7 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Animated,
-  KeyboardAvoidingView,
+  Keyboard,
   Modal,
   Platform,
   Pressable,
@@ -32,6 +32,11 @@ export function BottomSheet({
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme.content), [theme.content]);
   const enter = useSheetEnter(visible);
+  // iOS: the sheet's bottom stands on the keyboard's top edge (owner 15.12 —
+  // KeyboardAvoidingView inside a Modal left the last button ~12pt under the
+  // keyboard). Android resizes the window itself (softwareKeyboardLayoutMode
+  // resize), so nothing to add there.
+  const keyboardHeight = useIosKeyboardHeight(visible);
   return (
     <Modal
       visible={visible}
@@ -40,17 +45,19 @@ export function BottomSheet({
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <KeyboardAvoidingView
-        style={styles.root}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
+      <View style={styles.root}>
         <Pressable
           style={styles.backdrop}
           onPress={closeOnBackdrop ? onClose : undefined}
           testID={testID ? `${testID}-backdrop` : undefined}
         />
         <Animated.View
-          style={[styles.sheet, sheetStyle, enter]}
+          style={[
+            styles.sheet,
+            keyboardHeight ? { paddingBottom: keyboardHeight + 16 } : null,
+            sheetStyle,
+            enter,
+          ]}
           testID={testID}
         >
           <View style={[styles.content, contentStyle]}>
@@ -68,9 +75,28 @@ export function BottomSheet({
             {children}
           </View>
         </Animated.View>
-      </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
+}
+
+function useIosKeyboardHeight(active) {
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    if (Platform.OS !== "ios" || !active) {
+      setHeight(0);
+      return undefined;
+    }
+    const show = Keyboard.addListener("keyboardWillShow", (event) =>
+      setHeight(event?.endCoordinates?.height || 0),
+    );
+    const hide = Keyboard.addListener("keyboardWillHide", () => setHeight(0));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, [active]);
+  return height;
 }
 
 export const createStyles = (c) =>
