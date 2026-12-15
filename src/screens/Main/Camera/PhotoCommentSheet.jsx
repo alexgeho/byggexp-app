@@ -1,15 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ActivityIndicator,
-  Image,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Image, TextInput, View } from "react-native";
 
 import { BottomSheet } from "../../../components/common/BottomSheet/BottomSheet";
+import { Button } from "../../../components/common/ui";
 import { useTheme } from "../../../theme/ThemeContext";
 import { createStyles } from "./ExpenseReviewSheet.styles";
 
@@ -69,27 +63,23 @@ export default function PhotoCommentSheet({ assets, onSubmit }) {
         testID="photo-comment-input"
       />
 
-      <View style={styles.actions}>
-        <TouchableOpacity
-          style={styles.cancelBtn}
+      {/* Owner 15.12: both buttons full width, one under the other — the
+          blue «Spara» with a check is the step, «Hoppa över» is just as big. */}
+      <View style={{ gap: 12 }}>
+        <Button
+          title={t("common.save")}
+          icon="check"
+          onPress={() => submit(comment.trim())}
+          loading={saving}
+          testID="photo-comment-save"
+        />
+        <Button
+          title={t("camera.photoComment.skip")}
+          variant="outline"
           onPress={() => submit("")}
           disabled={saving}
           testID="photo-comment-skip"
-        >
-          <Text style={styles.cancelText}>{t("camera.photoComment.skip")}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.saveBtn}
-          onPress={() => submit(comment.trim())}
-          disabled={saving}
-          testID="photo-comment-save"
-        >
-          {saving ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text style={styles.saveText}>{t("common.save")}</Text>
-          )}
-        </TouchableOpacity>
+        />
       </View>
     </BottomSheet>
   );
