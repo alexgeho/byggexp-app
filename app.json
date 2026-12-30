@@ -15,7 +15,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.anonymous.totbygghubmobileapp",
-      "buildNumber": "204",
+      "buildNumber": "205",
       "associatedDomains": [
         "applinks:api.byggexp.se"
       ],
@@ -30,7 +30,7 @@
       },
       "edgeToEdgeEnabled": true,
       "package": "se.byggexp.app",
-      "versionCode": 42,
+      "versionCode": 43,
       "googleServicesFile": "./google-services.json",
       "intentFilters": [
         {
