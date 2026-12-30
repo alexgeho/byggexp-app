@@ -1147,3 +1147,5 @@ _Обновлено 2026-12-07. Начинать с «07.12 — СЛЕДУЮЩИ
 - 30.12 Mitt konto: убраны Registreringsnummer, CO₂, Körjournal-PDF
 - 30.12 Google Play: доступно во всех странах (на проверке). App Store — проверить страны
 При «собирай»: версия 1.1.11, iOS 205, Android 43, сборка из main; «Nyheter» sv — по списку выше. Описание сторов (docs/STORE_LISTING_COPY.md) этим правкам не противоречит.
+- 30.12: App Store — 175 стран, всё ок. Сборка 1.1.11: iOS 205 → «Waiting for Review» (What's New на англ.), Android 43 AAB → ~/Desktop/byggexp-app/byggexp-1.1.11-43.aab, грузит владелец (файл 64 МБ, через браузер-инструмент не пролезает).
+- 30.12 backend 783b137 (prod, деплой success): одна активная фирма на e-mail — при активации аккаунта в новой фирме старые аккаунты с тем же e-mail → «väntar», movedAt, вход и сессии закрыты; вернуть — старый админ «skicka inbjudan igen».
