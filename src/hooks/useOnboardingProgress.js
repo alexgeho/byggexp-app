@@ -1,4 +1,5 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { DeviceEventEmitter } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import * as Location from "expo-location";
 
@@ -18,6 +19,7 @@ import {
   getOnboardingDismissed,
   getOnboardingCustomizeOpened,
   getOnboardingProfileSaved,
+  ONBOARDING_CUSTOMIZED_EVENT,
 } from "../utils/onboardingStorage";
 
 const asArray = (value) => (Array.isArray(value) ? value : []);
@@ -102,6 +104,16 @@ export function useOnboardingProgress({
     hasArticle: false,
     hasBilling: false,
   });
+
+  // The customize drawer opens over Home (no refocus): tick the step the
+  // moment anything there changes.
+  useEffect(() => {
+    const sub = DeviceEventEmitter.addListener(
+      ONBOARDING_CUSTOMIZED_EVENT,
+      () => setState((prev) => ({ ...prev, hasCustomized: true })),
+    );
+    return () => sub.remove();
+  }, []);
 
   useFocusEffect(
     useCallback(

@@ -1,4 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { DeviceEventEmitter } from "react-native";
+
+// Fired the moment the home is customised, so the "Kom igång" card on Home
+// ticks the step at once (the customize drawer opens over Home: no refocus).
+export const ONBOARDING_CUSTOMIZED_EVENT = "home-onboarding:customized";
 
 // The value-tour "seen" flag lives in WelcomeSlides but is reset here too, so
 // keep the single source of truth for the key in one place. Bumping the version
@@ -52,6 +57,7 @@ export async function getOnboardingCustomizeOpened() {
 }
 
 export async function setOnboardingCustomizeOpened() {
+  DeviceEventEmitter.emit(ONBOARDING_CUSTOMIZED_EVENT);
   try {
     await AsyncStorage.setItem(CUSTOMIZE_OPENED_KEY, "1");
   } catch {

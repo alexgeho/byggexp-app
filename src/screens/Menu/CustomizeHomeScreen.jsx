@@ -65,9 +65,8 @@ export default function CustomizeHomeScreen({
 
   // "Anpassa startsidan" counts as done once the user actually changes
   // something here — merely opening the drawer to look is not customising it.
-  const markCustomized = useCallback((patch) => {
+  const markCustomized = useCallback(() => {
     setOnboardingCustomizeOpened();
-    return patch;
   }, []);
 
   const { selectedProject, user, hasPermission } = useContext(AuthContext);
@@ -152,7 +151,8 @@ export default function CustomizeHomeScreen({
       });
 
       setEnabledButtons(updatedButtons);
-      onLiveChange?.(markCustomized({ enabledButtons: updatedButtons }));
+      markCustomized();
+      onLiveChange?.({ enabledButtons: updatedButtons });
 
       await saveEnabledButtons(updatedButtons);
 
@@ -162,7 +162,8 @@ export default function CustomizeHomeScreen({
     const updatedButtons = [...enabledButtons, buttonId];
 
     setEnabledButtons(updatedButtons);
-    onLiveChange?.(markCustomized({ enabledButtons: updatedButtons }));
+    markCustomized();
+    onLiveChange?.({ enabledButtons: updatedButtons });
 
     await saveEnabledButtons(updatedButtons);
   }
@@ -172,13 +173,15 @@ export default function CustomizeHomeScreen({
       ? hiddenCore.filter((id) => id !== part)
       : [...hiddenCore, part];
     setHiddenCore(updated);
-    onLiveChange?.(markCustomized({ hiddenCore: updated }));
+    markCustomized();
+    onLiveChange?.({ hiddenCore: updated });
     await saveHiddenCore(updated);
   }
 
   async function handlePickSecondary(action) {
     setSecondaryAction(action);
-    onLiveChange?.(markCustomized({ secondaryAction: action }));
+    markCustomized();
+    onLiveChange?.({ secondaryAction: action });
     await saveSecondaryAction(action);
   }
 
@@ -186,7 +189,8 @@ export default function CustomizeHomeScreen({
   // order — persist it as-is.
   function commitSectionsOrder(nextOrder) {
     setSectionsOrder(nextOrder);
-    onLiveChange?.(markCustomized({ sectionsOrder: nextOrder }));
+    markCustomized();
+    onLiveChange?.({ sectionsOrder: nextOrder });
     saveSectionsOrder(nextOrder);
   }
 
@@ -206,7 +210,8 @@ export default function CustomizeHomeScreen({
       nextOrder[slot] = nextVisibleIds[k];
     });
     setButtonsOrder(nextOrder);
-    onLiveChange?.(markCustomized({ buttonsOrder: nextOrder }));
+    markCustomized();
+    onLiveChange?.({ buttonsOrder: nextOrder });
     saveButtonsOrder(nextOrder);
   }
 
@@ -221,7 +226,8 @@ export default function CustomizeHomeScreen({
       );
 
       setEnabledSections(updatedSections);
-      onLiveChange?.(markCustomized({ enabledSections: updatedSections }));
+      markCustomized();
+      onLiveChange?.({ enabledSections: updatedSections });
 
       await saveEnabledSections(updatedSections);
 
@@ -231,7 +237,8 @@ export default function CustomizeHomeScreen({
     const updatedSections = [...enabledSections, sectionId];
 
     setEnabledSections(updatedSections);
-    onLiveChange?.(markCustomized({ enabledSections: updatedSections }));
+    markCustomized();
+    onLiveChange?.({ enabledSections: updatedSections });
 
     await saveEnabledSections(updatedSections);
 
@@ -242,6 +249,7 @@ export default function CustomizeHomeScreen({
     );
 
     setDismissedSections(updatedDismissedSections);
+    markCustomized();
 
     await saveDismissedSections(updatedDismissedSections);
   }
