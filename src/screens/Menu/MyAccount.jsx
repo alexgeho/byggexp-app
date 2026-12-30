@@ -28,9 +28,7 @@ import {
   openDocument,
 } from "../../utils/documentPreview";
 import { pickUploadAssets } from "../../utils/uploadPicker";
-import { shiftService, userService } from "../../services";
-import { PeriodSheet } from "../../components/common/PeriodSheet/PeriodSheet";
-import { parseDecimal } from "../../utils/parseDecimal";
+import { userService } from "../../services";
 import { resolveUploadUrl } from "../../utils/shifts";
 import { setOnboardingProfileSaved } from "../../utils/onboardingStorage";
 
@@ -112,26 +110,13 @@ export const MyAccount = () => {
     email: "",
     phoneAreaCode: "",
     phoneNumber: "",
-    carRegNumber: "",
-    carCo2GPerKm: "",
   });
-  // Körjournal: the period is picked in the shared PeriodSheet (opens on the
-  // current month), then the PDF goes to the share sheet.
-  const [korjournalOpen, setKorjournalOpen] = useState(false);
-  const [korjournalPeriod, setKorjournalPeriod] = useState({
-    from: "",
-    to: "",
-  });
-  const [downloadingKorjournal, setDownloadingKorjournal] = useState(false);
 
   const profileId = userId || user?._id || user?.id || null;
   const activeRole = profile?.role || user?.role;
   // Workers don't see their own role label ("Arbetare") — the rank can feel
   // demeaning and adds nothing for them. Admins still see roles.
   const isWorker = activeRole === "worker";
-  const carSupported = Boolean(profile) && "carCo2GPerKm" in profile;
-  // Subcontractors drive their own business — no körjournal from us.
-  const showKorjournal = carSupported && activeRole !== "subcontractor";
 
   const roleInfo = useMemo(() => {
     switch (activeRole) {
@@ -172,11 +157,6 @@ export const MyAccount = () => {
         ? String(userData.phoneAreaCode)
         : "+46",
       phoneNumber: userData?.phoneNumber ? String(userData.phoneNumber) : "",
-      carRegNumber: userData?.carRegNumber || "",
-      carCo2GPerKm:
-        userData?.carCo2GPerKm === null || userData?.carCo2GPerKm === undefined
-          ? ""
-          : String(userData.carCo2GPerKm),
     });
   }, []);
 
@@ -297,12 +277,6 @@ export const MyAccount = () => {
         name: trimmedName,
         profession: form.profession.trim(),
       };
-      // The car only once the backend has the fields (it always returns
-      // carCo2GPerKm, null when unset); an older backend has no such key.
-      if (carSupported) {
-        payload.carRegNumber = form.carRegNumber.trim().toUpperCase();
-        payload.carCo2GPerKm = parseDecimal(form.carCo2GPerKm);
-      }
       const phoneAreaCode = parseOptionalNumber(form.phoneAreaCode);
       const phoneNumber = parseOptionalNumber(form.phoneNumber);
 
@@ -337,21 +311,6 @@ export const MyAccount = () => {
       );
     } finally {
       setSaving(false);
-    }
-  };
-
-  const downloadKorjournal = async () => {
-    const { from, to } = korjournalPeriod;
-    if (!from || !to || downloadingKorjournal) return;
-    setKorjournalOpen(false);
-    try {
-      setDownloadingKorjournal(true);
-      await shiftService.downloadKorjournal({ from, to });
-    } catch (error) {
-      console.error("Failed to download körjournal:", error);
-      Alert.alert(t("common.error"), t("myAccount.korjournalFailed"));
-    } finally {
-      setDownloadingKorjournal(false);
     }
   };
 
@@ -607,66 +566,6 @@ export const MyAccount = () => {
           </View>
         </View>
 
-        {carSupported ? (
-          <>
-            <View style={styles.inputContainer}>
-              <View style={styles.inputLabelRow}>
-                <Text style={styles.inputLabel}>
-                  {t("myAccount.carRegNumber")}
-                </Text>
-              </View>
-              <TextInput
-                style={styles.textInput}
-                placeholder={t("myAccount.typePlaceholder")}
-                placeholderTextColor={placeholderColor}
-                value={form.carRegNumber}
-                onChangeText={(value) => handleChange("carRegNumber", value)}
-                autoCapitalize="characters"
-                autoCorrect={false}
-              />
-            </View>
-
-            <View style={styles.inputContainer}>
-              <View style={styles.inputLabelRow}>
-                <Text style={styles.inputLabel}>{t("myAccount.carCo2")}</Text>
-              </View>
-              <TextInput
-                style={styles.textInput}
-                placeholder={t("myAccount.typePlaceholder")}
-                placeholderTextColor={placeholderColor}
-                value={form.carCo2GPerKm}
-                onChangeText={(value) => handleChange("carCo2GPerKm", value)}
-                keyboardType="decimal-pad"
-                selectTextOnFocus
-              />
-            </View>
-
-            {showKorjournal ? (
-              <TouchableOpacity
-                testID="my-account-korjournal"
-                style={styles.inputContainer}
-                onPress={() => setKorjournalOpen(true)}
-                disabled={downloadingKorjournal}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-              >
-                <View style={styles.inputLabelRow}>
-                  <Text style={styles.inputLabel}>
-                    {t("myAccount.korjournal")}
-                  </Text>
-                </View>
-                {downloadingKorjournal ? (
-                  <Loader inline style={styles.korjournalSpinner} />
-                ) : (
-                  <Text style={[styles.textInput, styles.korjournalAction]}>
-                    {t("myAccount.korjournalDownload")}
-                  </Text>
-                )}
-              </TouchableOpacity>
-            ) : null}
-          </>
-        ) : null}
-
         <View style={styles.documentsContainer}>
           <Text style={styles.documentsLabel}>
             {t("myAccount.additionalDocs")}
@@ -762,15 +661,6 @@ export const MyAccount = () => {
           }`}
         </Text>
       </ScrollView>
-
-      <PeriodSheet
-        visible={korjournalOpen}
-        from={korjournalPeriod.from}
-        to={korjournalPeriod.to}
-        onChange={setKorjournalPeriod}
-        onApply={downloadKorjournal}
-        onClose={() => setKorjournalOpen(false)}
-      />
 
       <BottomBar
         onLeftPress={() => navigation.navigate("Main")}
